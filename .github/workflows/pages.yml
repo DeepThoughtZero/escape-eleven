@@ -23,6 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - run: test -f site/index.html && test -z "$(find site -type l -print -quit)"
+      - run: python3 -B tools/release.py --ci
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
