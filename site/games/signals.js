@@ -4,7 +4,7 @@ const green='#00f58a', red='#ff4856';
 const shapes=['▲','◆','●','✚'];
 
 export function reflex(l,rng,training){
-  const goal=[5,7,9,10,11,12,12,13,14,14,15,16][l-1];
+  const goal=[10,10,11,11,12,12,13,13,14,15,15,16][l-1];
   let charge=0,life,round=0;
   const g={cells:true,keys:{},you:0,ai:0,metrics:{errors:0}};
   const keys='1234qwerasdfyxcv';
@@ -14,10 +14,10 @@ export function reflex(l,rng,training){
     const pick=()=>available.splice(Math.floor(rng()*available.length),1)[0];
     g.target=pick();
     g.virus=rng()<Math.min(.55,.3+g.you*.03)?pick():-1;
-    g.decoy=l>=6?pick():-1;
+    g.decoy=l>=4?pick():-1;
     g.symbol=shapes[round++%4];
-    life=Math.max(.8,1.7-g.you*.09)*(1+(4-l)*.042)*(training?1.8:1);
-    g.message=l>=6?'Nur '+g.symbol+' antippen! × kostet einen Punkt.':'Tippe das helle Paket an. Meide das violette ×.';
+    life=Math.max(.8,1.7-g.you*.09)*(1-(l-1)*.03)*(training?1.8:1);
+    g.message=l>=4?'Nur '+g.symbol+' antippen! × kostet einen Punkt.':'Tippe das helle Paket an. Meide das violette ×.';
   }
   spawn();
   return Object.assign(g,{
@@ -53,13 +53,13 @@ export function reflex(l,rng,training){
 
 export function quick(l,rng,training){
   let t,delay,deadline,wait=0,signal,decoy;
-  const goal=l<3?2:l<=6?3:l<=9?4:5;
+  const goal=l<=4?3:l<=8?4:5;
   const g={labels:['FEUER'],keys:action,you:0,ai:0,metrics:{falseStarts:0,times:[]}};
   function arm(){
     t=0;delay=2+rng()*2.8;
-    deadline=([520,480,450,430,410][Math.min(4,g.you+g.ai)]+(4-l)*(l<4?85:12)+rng()*60)/1000*(training?1.7:1);
+    deadline=([520,480,450,430,410][Math.min(4,g.you+g.ai)]-(l-1)*9+rng()*60)/1000*(training?1.7:1);
     signal=shapes[Math.floor(rng()*4)];
-    decoy=l<3?0:l<6?Math.floor(rng()*3):2;
+    decoy=l<5?Math.floor(rng()*3):2;
     g.go=false;
     g.message=l>=7?'Nur bei Grün mit '+signal+' und Freigabeton!':'Nur bei Grün mit FEUER drücken!';
   }
@@ -95,14 +95,14 @@ export function quick(l,rng,training){
 
 export function energy(l,rng,training){
   let attempt=0,phase,base,t=0,wait=0;
-  const goal=l<4?l+1:l<8?5:l<11?6:7;
+  const goal=l<6?5:l<10?6:7;
   const g={labels:['HALTEN → LOSLASSEN'],keys:action,you:0,errors:0,metrics:{deviation:0}};
   function reset(){
     g.value=0;g.hold=false;t=0;
-    g.width=Math.max(.05,.15-attempt*.014)*(l<4?1+(4-l)*.24:1-(l-4)*.035)*(training?1.6:1);
+    g.width=Math.max(.05,.15-attempt*.014)*(1-(l-1)*.025)*(training?1.6:1);
     base=.42+g.width/2+rng()*(.48-g.width);phase=rng()*6;
-    g.speed=(.36+attempt*.04)*(1+(l-4)*.035)*(training?.67:1);
-    g.moving=attempt>=Math.max(0,6-l)?Math.min(.13,.05+attempt*.012):0;
+    g.speed=(.36+attempt*.04)*(1+(l-1)*.025)*(training?.67:1);
+    g.moving=attempt>=Math.max(0,3-l)?Math.min(.13,.05+attempt*.012):0;
     g.zone=base;
     g.message='Halte die Taste und lasse im gestreiften Feld los.';
   }
@@ -123,7 +123,7 @@ export function energy(l,rng,training){
     step(dt){
       if(wait){wait=Math.max(0,wait-dt);if(!wait)reset();return;}
       t+=dt;
-      const angle=t*(l>=9?2.3:1.55)+phase;
+      const angle=t*(l>=8?2.3:1.55)+phase;
       g.zone=clamp(base+Math.sin(angle)*g.moving,g.width/2,.98-g.width/2);
       g.dir=Math.cos(angle);
       if(g.hold){

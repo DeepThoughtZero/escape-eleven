@@ -13,14 +13,14 @@ function movement(g,vertical=false){
   };
 }
 export function pong(l,rng,training){
-  const goal=l<4?3:l<8?5:7;
+  const goal=l<7?5:7;
   const g={you:0,ai:0,direction:0,y:210,bot:210,metrics:{rally:0},
-    height:(92-(l-4)*4)*(training?1.38:1),message:'E.L.E.V.E.N. // Mein Toaster hat meinen Schläger trainiert.'};
+    height:(92-(l-1)*2.5)*(training?1.38:1),message:'E.L.E.V.E.N. // Mein Toaster hat meinen Schläger trainiert.'};
   let wait,elapsed,firstHit;
   const tail=[];
   function serve(dir){
     firstHit=false;
-    g.x=360;g.by=210;g.dx=dir*(275+9*l)*(training?.8:1);
+    g.x=360;g.by=210;g.dx=dir*(311+6.5*(l-1))*(training?.8:1);
     g.dy=(rng()<.5?-1:1)*(70+rng()*70);
     elapsed=0;wait=.85;tail.length=0;
   }
@@ -40,14 +40,14 @@ export function pong(l,rng,training){
     score:()=>`Du ${g.you} : ${g.ai} KI · Ziel ${goal}`,
     step(dt){
       g.y=clamp(g.y+(g.aim!=null?clamp(g.aim-g.y,-600*dt,600*dt):g.direction*485*dt),g.height/2,420-g.height/2);
-      const botSpeed=(l<=4?115+(l-4)*10:Math.min(158,115+(l-4)*6.5))*(training?.72:1);
+      const botSpeed=Math.min(152,115+(l-1)*3.4)*(training?.72:1);
       if(wait>0){
         g.bot=clamp(g.bot+clamp(210-g.bot,-dt*botSpeed,dt*botSpeed),46,374);
         wait-=dt;return;
       }
       elapsed+=dt;
       const speed=Math.min(2.1,1+elapsed*.018);
-      const target=g.dx>0?g.by+Math.max(0,l-4)*.009*g.dy:210;
+      const target=g.dx>0?g.by+(l-1)*.0065*g.dy:210;
       g.bot=clamp(g.bot+clamp(target-g.bot,-dt*botSpeed,dt*botSpeed),46,374);
       const ramp=firstHit?1:.35+.65*clamp(Math.abs(g.x-360)/316,0,1);
       tail.unshift([g.x,g.by]);
@@ -77,7 +77,7 @@ export function pong(l,rng,training){
 }
 
 export function catcher(l,rng,training){
-  const goal=[10,15,20,25,26,28,30,32,34,36,38,40][l-1];
+  const goal=[25,26,27,29,30,31,33,34,36,37,39,40][l-1];
   const g={x:360,direction:0,chips:0,hits:0,items:[],metrics:{gold:0},
     message:'Gold zählt doppelt. Lass den Brokkoli vorbeifliegen!'};
   let t=0,next=.2,lastBad=false;
@@ -90,7 +90,7 @@ export function catcher(l,rng,training){
         const bad=!lastBad&&rng()<Math.min(.52,.3+t*.009);
         const wind=l>=7?(rng()<.5?-1:1)*(l-5)*10:0;
         const x=55+rng()*610;
-        const speed=Math.min(365,130+t*6+rng()*80)*(1+(l-4)*.04)*(training?.68:1);
+        const speed=Math.min(365,130+t*6+rng()*80)*(1+(l-1)*.028)*(training?.68:1);
         // Keep dangerous arrivals apart and leave space around collectible paths.
         const eta=398/speed;
         const landing=clamp(x+wind*eta,24,696);
@@ -99,7 +99,7 @@ export function catcher(l,rng,training){
         if(safe){
           g.items.push({x,y:-20,speed,wind,bad,landing,gold:!bad&&rng()<.1});lastBad=bad;
         }
-        next=t+(safe?Math.max(.40,1.02-l*.032-t*.009):.12);
+        next=t+(safe?Math.max(.40,.89-(l-1)*.023-t*.009):.12);
       }
       for(const o of g.items){
         o.y+=o.speed*dt;o.x=clamp(o.x+o.wind*dt,24,696);
@@ -133,7 +133,7 @@ export function catcher(l,rng,training){
 }
 
 export function balance(l,rng,training){
-  const zone=(72-(l-4)*4)*(training?1.38:1), duration= l<=4?8+3*l:20+(l-4)*.75;
+  const zone=(72-(l-1)*2.9)*(training?1.38:1), duration=20+(l-1)*.55;
   let t=0,next=5,dir=1,until=0,cool=0;
   const g={x:(rng()-.5)*30,v:0,angle:0,direction:0,stable:0,falls:0,metrics:{},
     message:'E.L.E.V.E.N. // Ich puste nur ein kleines bisschen.'};
@@ -143,12 +143,12 @@ export function balance(l,rng,training){
       if(cool>0){cool-=dt;return;}
       t+=dt;
       if(t>=next){
-        dir=rng()>.5?1:-1;until=t+2+rng()*.8;next=until+5.5-l*.26;
+        dir=rng()>.5?1:-1;until=t+2+rng()*.8;next=until+4.46-(l-1)*.19;
         g.message=dir>0?'Wind von links! Gegensteuern.':'Wind von rechts! Gegensteuern.';
         g.note=250;
       }
       g.wind=t<until?dir:0;
-      const gust=g.wind && next-t<=next-until+1.1?dir*(125+13*l+Math.min(t,30)*3):0;
+      const gust=g.wind && next-t<=next-until+1.1?dir*(177+9.5*(l-1)+Math.min(t,30)*3):0;
       const target=g.aim!=null?clamp((g.aim-360)/205,-1,1):g.direction;
       g.angle+=(target*.34-g.angle)*dt*7;
       const gravity=1150+(l>=8?220*Math.sin(t*1.3):0);

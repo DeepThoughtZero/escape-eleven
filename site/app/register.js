@@ -8,11 +8,11 @@ import { reflex,energy,quick } from '../games/signals.js';
 export const levels=Array.from({length:12},(_,i)=>i+1);
 export const games=[
   {id:'pong',name:'Neon-Pong',icon:'◧',create:duel(pong),
-    help:l=>`Bewege den Stick hoch oder runter. Je weiter, desto schneller. Auch ↑ ↓, W/S oder Ziehen. Triff den Ball am Rand des Schlägers für einen Winkel. Wer zuerst ${l<4?3:l<8?5:7} Punkte hat, gewinnt.`},
+    help:l=>`Bewege den Stick hoch oder runter. Je weiter, desto schneller. Auch ↑ ↓, W/S oder Ziehen. Triff den Ball am Rand des Schlägers für einen Winkel. Wer zuerst ${l<7?5:7} Punkte hat, gewinnt.`},
   {id:'data',name:'Datenjagd',icon:'⬡',create:duel(maze),
-    help:l=>'Bewege den Stick in vier Richtungen. Loslassen stoppt. Auch Pfeile oder WASD. Sammle die hellen Pakete. Die Kreuze kosten ein Leben. Rauten schützen dich kurz.'+(l>=6?' S öffnet abwechselnd zwei Abkürzungen.':'')},
+    help:l=>'Bewege den Stick in vier Richtungen. Loslassen stoppt. Auch Pfeile oder WASD. Sammle die hellen Pakete. Die Kreuze kosten ein Leben. Rauten schützen dich kurz.'+(l>=4?' S öffnet abwechselnd zwei Abkürzungen.':'')},
   {id:'reflex',name:'Reaktion',icon:'✦',create:duel(reflex),
-    help:l=>'Tippe schneller als Eleven auf die Pakete oder drücke die passende Feldtaste. Violette Viren kosten Punkte.'+(l>=6?' Triff nur die Form aus der Anzeige!':'')},
+    help:l=>'Tippe schneller als Eleven auf die Pakete oder drücke die passende Feldtaste. Violette Viren kosten Punkte.'+(l>=4?' Triff nur die Form aus der Anzeige!':'')},
   {id:'echo',name:'Code-Echo',icon:'◉',create:echo,
     help:l=>'Merke dir die leuchtenden Tasten. Tippe sie danach in Reihenfolge an (1–6). Folgen: '+lengths[l-1].join(' · ')+'. Drei Fehler beenden das Spiel.'+(l>=9?' Letzte Folge rückwärts!':'')},
   {id:'energy',name:'Energie-Stopp',icon:'ϟ',create:duel(energy),

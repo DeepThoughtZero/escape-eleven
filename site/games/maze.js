@@ -20,14 +20,11 @@ export function maze(l,rng,training){
   const g={pos:0,foes:[98,54],lives:3,items:new Set(walkable.slice(1)),power:0,gate:0,
     keys:{arrowleft:0,a:0,arrowright:1,d:1,arrowup:2,w:2,arrowdown:3,s:3},
     labels:['←','→','↑','↓'],metrics:{},
-    message:'Sammle alle Pakete. Rauten schützen dich.'+(l>=6?' S schaltet Abkürzungen.':'')};
-  const tick=(.18+(4-l)*.007)*(training?1.38:1);
+    message:'Sammle alle Pakete. Rauten schützen dich.'+(l>=4?' S schaltet Abkürzungen.':'')};
+  const tick=(.18-(l-1)*.005)*(training?1.38:1);
   let t=0,steps=0,queued=-1,dir=-1,shield=9;
-  if(l<4)g.foes.pop();
-  if(l===1)g.items=new Set(walkable.filter(i=>i>0&&(i<11||i%11===10)));
-  if(l===2)g.items=new Set(walkable.filter(i=>i>0&&(i<11||i%11===10||i>=88)));
   function options(pos){
-    return moves.map(d=>pos+d).filter(i=>distance(pos,i)===1&&(walkable.includes(i)||i===g.gate&&l>=6));
+    return moves.map(d=>pos+d).filter(i=>distance(pos,i)===1&&(walkable.includes(i)||i===g.gate&&l>=4));
   }
   function collide(){
     const k=g.foes.indexOf(g.pos);
@@ -56,20 +53,20 @@ export function maze(l,rng,training){
       if(exits.includes(g.pos+moves[queued])){dir=queued;queued=-1;}
       if(exits.includes(g.pos+moves[dir])){
         g.pos+=moves[dir];
-        if(l>=6&&map.join('')[g.pos]==='s')g.gate=g.gate===47?51:47;
+        if(l>=4&&map.join('')[g.pos]==='s')g.gate=g.gate===47?51:47;
       }
       if(g.items.delete(g.pos)){
         g.note=540;
-        if(powers.includes(g.pos)){g.power=35+(4-l)*2;g.note=960;}
+        if(powers.includes(g.pos)){g.power=35-Math.round((l-1)*1.1);g.note=960;}
       }
       if(!g.items.size){g.outcome='win';return;}
       if(collide())return;
-      if(steps%(l<=2?3:2)===0)g.foes=g.foes.map((pos,k)=>{
+      if(steps%2===0)g.foes=g.foes.map((pos,k)=>{
         const list=options(pos);
-        const aim=g.pos+(k===1&&l>=5?(moves[dir]||0)*2:0);
+        const aim=g.pos+(k===1&&l>=3?(moves[dir]||0)*2:0);
         list.sort((a,b)=>distance(a,aim)-distance(b,aim));
         if(g.power)return list.at(-1);
-        return rng()<.42+l*.04?list[0]:list[Math.floor(rng()*list.length)];
+        return rng()<.54+(l-1)*.022?list[0]:list[Math.floor(rng()*list.length)];
       });
       collide();
     },
@@ -77,7 +74,7 @@ export function maze(l,rng,training){
       for(let i=0;i<99;i++){
         const x=60+i%11*60,y=27+Math.floor(i/11)*46;
         if(!walkable.includes(i)&&g.gate!==i)rect(x-29,y-22,58,44,'#293f52');
-        if(l>=6&&map.join('')[i]==='s')label('S',x,y,34,'#00f58a');
+        if(l>=4&&map.join('')[i]==='s')label('S',x,y,34,'#00f58a');
         else if(g.items.has(i)){
           if(powers.includes(i))label('◆',x,y,36,'#ffec69');
           else rect(x-5,y-5,10,10,'#b6e4f2');

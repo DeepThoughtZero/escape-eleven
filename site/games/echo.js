@@ -1,6 +1,6 @@
 export const lengths = [
-  [2,3],[3,3,4],[3,4,4,5],[3,4,4,5,6],[4,4,4,5,6],[4,5,4,5,6],
-  [4,5,5,5,6],[4,5,5,6,6],[4,5,5,6,6],[4,5,6,7,7],[5,6,6,7,8],[5,6,7,8,9]
+  [3,4,4,5,6],[3,4,5,5,6],[4,4,5,5,6],[4,5,5,5,6],[4,5,5,6,6],[4,5,6,6,6],
+  [4,5,6,6,7],[4,5,6,7,7],[4,5,5,6,6],[4,5,6,7,7],[5,6,6,7,8],[5,6,7,8,9]
 ];
 export function echo({level,seed,training,field,hud,input,beep,say,signal,clock,finish}) {
   const rounds = lengths[level-1];
@@ -33,7 +33,7 @@ export function echo({level,seed,training,field,hud,input,beep,say,signal,clock,
     say((retry?'Fehler. Gleiche Folge! ':'')+(reverse?'Merken und rückwärts tippen!':'Merke dir die Lichter.'));
   }
   function tick() {
-    const gap = ([1050,1000,960,920,880][step] + (4-level)*24)*(training?1.45:1);
+    const gap = ([1050,1000,960,920,880][step] - (level-1)*18)*(training?1.45:1);
     const t = clock()-start;
     if (!ready && t>=0) {
       const n = Math.floor(t/gap);

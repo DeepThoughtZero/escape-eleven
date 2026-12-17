@@ -22,12 +22,13 @@ function route(g,avoid){
     const [p,d]=queue.shift();
     if(g.items.has(p))return d;
     for(const n of g.options(p)){
-      if(seen.has(n)||(avoid&&!g.power&&p===g.pos&&g.foes.includes(n)&&g.options(p).length>1))continue;
+      if(seen.has(n)||(avoid&&!g.power&&p===g.pos&&g.foes.some(f=>f===n||Math.abs(f%11-n%11)+Math.abs(Math.floor(f/11)-Math.floor(n/11))<=1)&&g.options(p).length>1))continue;
       seen.add(n);
       queue.push([n,d<0?[-1,1,-11,11].indexOf(n-p):d]);
     }
   }
-  throw Error('unreachable');
+  const exits=g.options(g.pos);
+  return [-1,1,-11,11].indexOf(exits[0]-g.pos);
 }
 function play(type,l,win,avoid=true){
   const g=type(l,random(l*101+11),false);

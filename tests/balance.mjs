@@ -31,12 +31,12 @@ for (const rel of coreFiles) {
 assert.ok(gzBytes < 1_500_000, `Core gzip ${gzBytes} exceeds 1.5 MB`);
 console.log(`Core bundle: ${(rawBytes / 1024).toFixed(1)} KB raw / ${(gzBytes / 1024).toFixed(1)} KB gzip (budget: 1500 KB)`);
 
-// 2. Verify Level 4 party reference parameters match QUELLEN.md
-assert.deepEqual(lengths[3], [3, 4, 4, 5, 6], 'Echo Level 4 sequence');
-assert.equal(pong(4, random(1), false).height, 92, 'Pong Level 4 paddle height');
-assert.equal(maze(4, random(1), false).foes.length, 2, 'Maze Level 4 foes');
-assert.ok(Math.abs(maze(4, random(1), false).tick - 0.18) < 1e-6, 'Maze Level 4 tick');
-assert.ok(Math.abs(energy(4, random(1), false).width - 0.15) < 1e-6, 'Energy Level 4 width');
+// 2. Verify Level 1 party reference parameters match QUELLEN.md
+assert.deepEqual(lengths[0], [3, 4, 4, 5, 6], 'Echo Level 1 sequence');
+assert.equal(pong(1, random(1), false).height, 92, 'Pong Level 1 paddle height');
+assert.equal(maze(1, random(1), false).foes.length, 2, 'Maze Level 1 foes');
+assert.ok(Math.abs(maze(1, random(1), false).tick - 0.18) < 1e-6, 'Maze Level 1 tick');
+assert.ok(Math.abs(energy(1, random(1), false).width - 0.15) < 1e-6, 'Energy Level 1 width');
 assert.equal(boards.filter(b => b.level === 4).length, 3, '3 original Level 4 boards');
 
 // 3. Refresh-rate independence (30 Hz vs 60 Hz vs 120 Hz fixed-step accumulator)

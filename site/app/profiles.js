@@ -22,7 +22,7 @@ export function parse(raw,legacy=false){
   const data=JSON.parse(raw);
   const base=fresh();
   if(legacy&&(data.schema!==1||data.rules!==1||!fields(data,['schema','rules','team','level','sound','music','boards','wins'])))throw Error('Version');
-  const upgraded=!legacy&&data.schema===base.schema&&data.rules===2;
+  const upgraded=!legacy&&data.schema===base.schema&&data.rules>=2&&data.rules<base.rules;
   const p=legacy?{...base,...data,schema:base.schema,rules:base.rules}:upgraded?{...data,rules:base.rules,records:{}}:data;
   if(legacy&&p.wins?.final)delete p.wins.final;
   if(!fields(p,[...Object.keys(base),'chip','ice','comet','voice','sfx','lowData','fx'])||p.schema!==base.schema||p.rules!==base.rules||

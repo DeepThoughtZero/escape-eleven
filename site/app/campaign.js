@@ -30,10 +30,10 @@ export function awards(p){
     ['Funkenjäger','Erste Mission',Math.min(total,1)],
     ['Krümeljäger','Erstes Duell',Math.min(count(t=>!t.rows),1)],
     ['Komet','Pong ohne Gegentor',+!!p.comet],
-    ['Eiskristall','Echo fehlerfrei ab 4',+!!p.ice],
+    ['Eiskristall','Echo fehlerfrei',+!!p.ice],
     ['Drahtgitter','Originalnetz ohne Tipp',Math.min(count(t=>t.rows&&t.level===4&&regular(t)),1)],
     ['Sicherung sitzt','Originalnetze',count(t=>t.rows&&t.level===4),3],
-    ['Gemüseverweigerer','Kein Brokkoli ab 4',+!!p.chip],
+    ['Gemüseverweigerer','Kein Brokkoli',+!!p.chip],
     ['Alle Frequenzen','Drei Teams, drei verschiedene Siege',trio?3:Math.min(2,new Set(colors.map(c=>c[1])).size),3],
     ['Überstunden','Level 5 regulär',count(t=>t.level===5&&regular(t)),11],
     ['Netzarchitekt','Alle Netze',nets,36],
@@ -116,8 +116,8 @@ export function settle(p,t,e){
   p.colors[t.id]=(p.colors[t.id]||0)|(1<<p.team);
   if(!clean)return;
   if(t.clip==='pong'&&!m.against)p.comet=true;
-  if(t.clip==='echo'&&t.level>=4&&!m.errors)p.ice=true;
-  if(t.clip==='catch'&&t.level>=4&&!m.hits)p.chip=true;
+  if(t.clip==='echo'&&!m.errors)p.ice=true;
+  if(t.clip==='catch'&&!m.hits)p.chip=true;
   const key=code(t,e.seed),old=p.records[key],value=score(t,m,e.elapsed);
   if(!old||value[0]<old[0]||(value[0]===old[0]&&value[1]<old[1]))p.records[key]=value;
 }

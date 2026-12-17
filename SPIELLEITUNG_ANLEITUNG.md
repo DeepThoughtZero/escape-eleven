@@ -87,13 +87,13 @@ Einfacher Strich bedeutet eine Leitung, doppelter Strich zwei. Punkte ohne Zahl 
 
 | Duell | Bedienung und Ziel |
 |---|---|
-| Neon-Pong | Links abwehren. Stick hoch oder runter, der Ausschlag regelt das Tempo. Alternativ ↑ ↓, W/S oder Ziehen. Je nach Level 3, 5 oder 7 Punkte. |
-| Datenjagd | Stick in vier Richtungen, Pfeiltasten oder WASD. Loslassen des Sticks stoppt die Bewegung. Sammle alle Pakete. Rauten schützen kurz, ab Level 6 schaltet S auf dem Feld Abkürzungen um. Drei Leben. |
-| Reaktion | Helle Felder antippen oder Feldtaste drücken. Ab Level 6 muss das Symbol zur Anzeige passen. 5 bis 16 Punkte vor Eleven. |
+| Neon-Pong | Links abwehren. Stick hoch oder runter, der Ausschlag regelt das Tempo. Alternativ ↑ ↓, W/S oder Ziehen. Je nach Level 5 oder 7 Punkte. |
+| Datenjagd | Stick in vier Richtungen, Pfeiltasten oder WASD. Loslassen des Sticks stoppt die Bewegung. Sammle alle Pakete. Rauten schützen kurz, ab Level 4 schaltet S auf dem Feld Abkürzungen um. Drei Leben. |
+| Reaktion | Helle Felder antippen oder Feldtaste drücken. Ab Level 4 muss das Symbol zur Anzeige passen. 10 bis 16 Punkte vor Eleven. |
 | Code-Echo | Folge mit 1–6 oder Antippen wiedergeben. Drei Fehler beenden die Runde. |
-| Energie-Stopp | Leertaste oder Knopf halten und im Ziel loslassen. 2 bis 7 Treffer vor dem dritten Fehler. |
-| Schnellzieher | Leertaste oder FEUER bei Grün, ab Stufe 7 zusätzlich Symbol vergleichen. Wer zuerst 2 bis 5 Punkte hat, gewinnt. |
-| Brokkoli-Alarm | A/D, ← → oder Ziehen. 10 bis 40 Chips fangen. Gold zählt doppelt, drei Brokkoli beenden die Runde. |
+| Energie-Stopp | Leertaste oder Knopf halten und im Ziel loslassen. 5 bis 7 Treffer vor dem dritten Fehler. |
+| Schnellzieher | Leertaste oder FEUER bei Grün, ab Stufe 7 zusätzlich Symbol vergleichen. Wer zuerst 3 bis 5 Punkte hat, gewinnt. |
+| Brokkoli-Alarm | A/D, ← → oder Ziehen. 25 bis 40 Chips fangen. Gold zählt doppelt, drei Brokkoli beenden die Runde. |
 | Balance-Akt | A/D, ← → oder Ziehen. Den Balken durch Stabilität in der Mitte füllen. Drei Abstürze beenden die Runde. |
 
 **Schraubenbrett.** [Alle 37 Lösungen mit Prüfdaten](NETZE.md). Die Spalten heißen von links nach rechts A bis G, die Reihen von oben nach unten 1 bis 7. Eine Verbindung durch Antippen beider Schrauben, Ziehen oder Pfeiltasten und Enter ändern. Ist der Kontakt voll, entfernt die nächste Verbindung die Gummis dieser Strecke. Lupe vergrößert die Ansicht. Zum Verschieben bei aktiver Lupe zwischen den Schrauben wischen. Mit ↶ und ↷ korrigieren. Strom zeigt ab der markierten Schraube das verbundene Teilnetz. Tipp dreimal aufrufen für Prinzip, Stelle und konkreten Schritt. Die drei Originale haben ein Zahlenschloss, die anderen öffnen direkt das Lichtfenster. Zum Abschluss alles ausleuchten und bergen.
