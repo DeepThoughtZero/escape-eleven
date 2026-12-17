@@ -59,7 +59,8 @@ export function duel(factory) {
     function draw(){
       if(game.outcome){
         active=false;
-        return finish(game.outcome,{...game.metrics,summary:game.score()});
+        return finish(game.outcome,{...game.metrics,summary:game.score(),against:game.ai,lives:game.lives,
+          hits:game.hits,falls:game.falls,tries:game.you+game.errors});
       }
       const line=game.score();
       if(hud.textContent!==line)hud.textContent=line;
