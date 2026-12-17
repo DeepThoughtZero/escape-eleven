@@ -38,6 +38,9 @@ module.exports = async function(browser, url, dir) {
   await tap('.teams button');
   await page.selectOption('select','4');
   await shot('hub');
+  await tap('#map');await shot('atlas');await tap('dialog nav button');
+  await tap('#menu');await tap('dialog button:nth-child(4)');await shot('week');
+  await tap('dialog nav button:last-child');await tap('dialog button:last-child');
   assert.ok(await page.evaluate(()=>document.querySelector('video').paused));
   await tap('[data-id="net-4-0"]');
   await tap('dialog button');
@@ -67,6 +70,13 @@ module.exports = async function(browser, url, dir) {
   await tap('dialog button');
   await page.setViewportSize({width:1280,height:720});
   await shot('desktop');
+  await page.evaluate(async()=>{
+    const {tasks,fresh}=await import("./app/campaign.js");
+    const p=fresh();p.team=0;p.stage=2;
+    for(const t of tasks)p.wins[t.id]="regular";
+    localStorage.setItem("escape-eleven:slot-0",JSON.stringify(p));
+  });
+  await page.reload();await tap("#enter");
   for(const l of [4,12]){
     await page.selectOption('select',String(l));
     await tap('[data-id="echo-'+l+'"]');
@@ -110,6 +120,8 @@ module.exports = async function(browser, url, dir) {
       const select=document.querySelector('select');
       select.value=p.level;
       select.dispatchEvent(new Event('change'));
+      if(p.id==="final"){click("#menu");click("dialog button:nth-child(7)");click("dialog button");}
+      else
       click('[data-id="'+p.id+'"]');
       if(document.querySelector('dialog').open)click('dialog button');
       for(const [k,{i,j}] of topology(p.rows).edges.entries()){
@@ -127,6 +139,9 @@ module.exports = async function(browser, url, dir) {
       click('dialog button');
     }
   });
+  await shot('twelve');
+  await tap('dialog nav button');await tap('dialog nav button:first-child');
+  await shot('series');await tap('dialog button:last-child');await tap('dialog button:last-child');
   for(const [width,height] of [[844,390],[768,1024],[1280,720],[1920,1080]]){
     await page.setViewportSize({width,height});
     await shot('hub-'+width);
@@ -160,6 +175,38 @@ module.exports = async function(browser, url, dir) {
     await page.click('#pause');
     await page.click('dialog button:last-child');
   }
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('escape-eleven:slot-0')).stage===3);
+  assert.equal(await page.textContent('#storage'),'');
+  await page.setViewportSize({width:1280,height:720});
+  await tap('#map');await shot('map-wide');await tap('dialog nav button');
+  const hash=await page.evaluate(async()=>{
+    const {code,tasks}=await import('./app/campaign.js');
+    return code(tasks[124],182);
+  });
+  const guest=await browser.newPage({reducedMotion:'reduce'});
+  await guest.goto(url+'#'+hash);
+  await guest.click('#enter');await guest.click('.teams button');
+  assert.match(await guest.textContent('dialog'),/Gastprobe · ohne Wertung · Level 12/);
+  await guest.click('dialog button:last-child');
+  assert.equal(await guest.locator('select option').count(),2);
+  await guest.click('#menu');
+  await guest.getByText('Profile',{exact:true}).click();
+  const file=guest.waitForEvent('download');
+  await guest.getByText('Export',{exact:true}).click();
+  const path=await (await file).path();
+  await guest.click('dialog button:nth-child(2)');
+  await guest.click('#slots');
+  const picker=guest.waitForEvent('filechooser');
+  await guest.getByText('Import',{exact:true}).click();
+  await (await picker).setFiles(path);
+  await guest.getByText('Ersetzen',{exact:true}).click();
+  await guest.waitForFunction(()=>JSON.parse(localStorage.getItem('escape-eleven:slot-1'))?.team===0);
+  await guest.click('#slots');
+  await guest.getByText('Reset',{exact:true}).click();
+  await guest.getByText('Löschen',{exact:true}).click();
+  await guest.waitForFunction(()=>JSON.parse(localStorage.getItem('escape-eleven:slot-1')).team===null);
+  assert.equal(await guest.evaluate(()=>JSON.parse(localStorage.getItem('escape-eleven:slot-0')).team),0);
+  await guest.close();
   assert.deepEqual(errors,[]);
   await page.close();
 };

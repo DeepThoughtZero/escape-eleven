@@ -1,6 +1,6 @@
-# Nur für die Spielleitung · Welle 2
+# Nur für die Spielleitung · Welle 3
 
-Spielprobe mit Lösungen. Start und Tests stehen in der [README](README.md). „Funk starten“ beginnt die Ansage, „Weiterspielen“ öffnet den letzten Level. Ton schaltet alle Audiospuren, Musik nur den Synthesizer. Bei blockierten Medien bleiben die Texte und das Standbild verfügbar. Der Start eines Duells stoppt den laufenden Spruch. Ein Team auswählen und eine Mission antippen. Pause oder Escape bietet Fortsetzen, Neustart und Rückkehr. Beim Verlassen bleibt der letzte Brettzug gespeichert. Auf demselben Gerät und im selben Browser das Netz erneut öffnen. Duelle beginnen neu. Der Profil-Schlüssel ist `escape-eleven:pilot`.
+Spielprobe mit Lösungen. Start und Tests stehen in der [README](README.md). „Funk starten“ beginnt die Ansage, „Weiterspielen“ öffnet den letzten Level. Ton schaltet alle Audiospuren, Musik nur den Synthesizer. Bei blockierten Medien bleiben die Texte und das Standbild verfügbar. Der Start eines Duells stoppt den laufenden Spruch. Ein Team auswählen und eine Mission antippen. Pause oder Escape bietet Fortsetzen, Neustart und Rückkehr. Beim Verlassen bleibt der letzte Brettzug gespeichert. Auf demselben Gerät und im selben Browser das Netz erneut öffnen. Duelle beginnen neu. Die drei Symbole auf dem Startbild verwalten getrennte Plätze. Ein gültiger Pilotstand wandert automatisch in den ersten Platz.
 
 Code-Echo verwendet Tasten 1–6. Ab Stufe 9 wird die letzte Folge rückwärts abgefragt. Training gibt mehr Zeit und zwei zusätzliche Fehler. Beim roten Netz die Lösung unten spannen, 141 eingeben, ausleuchten und bergen. Mit Strom wird der erreichbare Teil angezeigt. Zahl wechselt zwischen Ziel und Restbedarf.
 
@@ -75,9 +75,15 @@ Einfacher Strich bedeutet eine Leitung, doppelter Strich zwei. Punkte ohne Zahl 
 3═2·3─1·1─2·1
 ```
 
-## Freies Spiel
+## Stadt und Werkstatt
 
-Alle zwölf Level sind direkt zugänglich. Jede Stufe enthält acht Duelle und je ein rotes, blaues und grünes Netz. Das zusätzliche Schlussnetz ist auf Level 12 separat spielbar. Ein Häkchen zeigt einen Sieg, ein Kreispfeil einen Zwischenstand. Der Teamwechsel erhält den Stand. Training erleichtert das gewählte Duell. Auch unterstützte Siege beleuchten die Stadt. Das voll ausgebaute Kampagnensystem folgt später.
+Über „Karte“ zum Level springen oder die Liste verwenden. Sieben verschiedene Siege öffnen das nächste Level, elf bringen Gold. Die Geburtstagsakte ist von Anfang an frei und zählt später mit. Ein Häkchen zeigt einen regulären Sieg, ein Plus einen Sieg mit Hilfe, ein Kreispfeil einen Zwischenstand. Training und Tipps zählen für die Karte. Ein regulärer Sieg wertet einen unterstützten auf. In Menü → Werkstatt öffnen zwei gelöste Netze einer Stufe die nächsten drei, unabhängig von der Kampagne.
+
+**Vergleich.** Nach einem regulären Sieg den Code vorlesen oder „Link“ wählen. Menü → Code eingeben startet dieselbe Aufgabe als Gastprobe. Nur die gleiche Regelversion, Aufgabe, Eingabeart und den gleichen Startwert vergleichen. Gastproben verändern die Karte nicht. Menü → Woche zeigt die Dreieraufgabe mit Archiv ab der ersten Kalenderwoche 2026. Ab Montag gibt es drei neue Aufgaben. Drei Siege ohne Hilfe in derselben Woche des Archivs ergeben eine Medaille, auch wenn sie später erspielt werden.
+
+**Licht an!** Nach sieben Siegen auf jeder Platine über das Menü starten. Rot lädt den Generator mit Energie-Stopp, Blau sendet Code-Echo, Grün verbindet das separate Schlussnetz. Die ersten beiden Aufgaben auf Stufe 4 haben Training, die letzte hat Tipps. Jede Etappe speichert ihren Abschluss. Über das Menü lässt sich danach die Enthüllung erneut aufrufen, bei 132 regulären Siegen mit zusätzlichem Schlussdialog. Die Meisterserie speichert zwischen den Aufgaben. Zwei Duelle und ein Netz ohne Hilfe erhöhen die Serie und die Klasse bis 12. Eine Niederlage setzt die Serie zurück, der Rekord bleibt.
+
+**Profile.** Unter Menü → Profile oder über das Symbol auf dem Titelbild wechseln. Export sichert nur den aktuellen Platz als lokale Datei. Import prüft Format und Größe, zeigt eine Vorschau und ersetzt nach Bestätigung den gewählten Platz. Das löscht auch dessen alte Sicherung. Private Fenster, andere Browser und andere Webadressen teilen keinen Stand. Bei „Nur für diese Sitzung“ vor dem Verlassen exportieren. Bei „Sicherung geladen“ den wiederhergestellten Stand prüfen. Die abschließenden Funksprüche liegen zunächst als Text vor.
 
 | Duell | Bedienung und Ziel |
 |---|---|
@@ -92,4 +98,4 @@ Alle zwölf Level sind direkt zugänglich. Jede Stufe enthält acht Duelle und j
 
 **Schraubenbrett.** [Alle 37 Lösungen mit Prüfdaten](NETZE.md). Die Spalten heißen von links nach rechts A bis G, die Reihen von oben nach unten 1 bis 7. Eine Verbindung durch Antippen beider Schrauben, Ziehen oder Pfeiltasten und Enter ändern. Ist der Kontakt voll, entfernt die nächste Verbindung die Gummis dieser Strecke. Lupe vergrößert die Ansicht. Zum Verschieben bei aktiver Lupe zwischen den Schrauben wischen. Mit ↶ und ↷ korrigieren. Strom zeigt ab der markierten Schraube das verbundene Teilnetz. Tipp dreimal aufrufen für Prinzip, Stelle und konkreten Schritt. Die drei Originale haben ein Zahlenschloss, die anderen öffnen direkt das Lichtfenster. Zum Abschluss alles ausleuchten und bergen.
 
-Bei Speicherproblemen bleibt die Sitzung spielbar. Für einen vollständigen Profilreset nur den oben genannten Profilschlüssel im Browser entfernen und neu laden. Bei einer Unterbrechung pausiert das Spiel, Echtzeitduelle beginnen nach einem Neuladen neu.
+Bei Speicherproblemen bleibt die Sitzung spielbar. Für einen Profilreset unter Profile → Reset den Platz prüfen und „Löschen“ bestätigen. Bei einer Unterbrechung pausiert das Spiel, Echtzeitduelle beginnen nach einem Neuladen neu.

@@ -77,6 +77,16 @@ function schedule(){
   while(next<now+.17){
     const base=[73.42,55,65.41,49][Math.floor(beat/16)%4];
     const sub=beat%16;
+    if(scene==='final'&&[0,3,6,12].includes(sub)){
+      const root=base*[4,6,8,12][[0,3,6,12].indexOf(sub)];
+      note(root,next,.79,.11,'triangle');
+      note(root*1.5,next+.045,.85,.06);
+      note(root*2,next+.09,.92,.035);
+    }
+    if(scene==='net'){
+      if([0,5,10].includes(sub))note(base*[4,6,8][sub/5],next,.55,.055,'triangle');
+      beat=(beat+1)%64;next+=.21;continue;
+    }
     if(sub%4===0)note(135,next,.19,.28,'sine',39);
     if([0,3,6,8,11,14].includes(sub))note(base,next,.29,.19,'triangle');
     if([2,5,7,10,13,15].includes(sub)){

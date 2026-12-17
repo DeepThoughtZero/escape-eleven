@@ -1,5 +1,5 @@
 import {games,boards,levels} from './register.js';
-export const RULES=2,SCHEMA=2;
+import {RULES,SCHEMA} from './runtime.js';
 
 export const tasks=levels.flatMap(level=>[
   ...games.map((g,art)=>({...g,art,level,clip:g.id,id:g.id+'-'+level})),
@@ -72,7 +72,7 @@ export function series(p,n){
     ...tasks[start+k],kind,round,i,seed:(Math.imul(round,2654435761)+i*1787+(n?0:101))>>>0
   }));
 }
-function score(t,m,time){
+export function score(t,m,time){
   switch(t.clip){
     case 'pong':return [m.against];
     case 'data':return [3-m.lives,time];

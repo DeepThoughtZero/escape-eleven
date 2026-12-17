@@ -269,3 +269,52 @@ header #home span {font-size:clamp(18px,2.4vw,27px)}
   to {transform:rotate(var(--angle)) translateY(var(--range)) rotate(230deg);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.echo .lit{transform:none}}
+
+/* Campaign console */
+#slots {display:block;margin:10px auto 0;background:#030914ce}
+.hub .meter {position:absolute;bottom:0;right:0;padding:6px 12px;background:#020918e8;color:#e3fbff}
+.hub #team {border-left:4px solid var(--accent)}
+.hub .won {border-color:#00f58a88;background:linear-gradient(110deg,#133c39,#0a1923)}
+.missions button:last-child {justify-content:center;padding:4px;color:var(--accent);border-color:var(--accent)}
+dialog {max-height:94dvh;overflow:auto}
+dialog input,dialog select {width:100%;margin-bottom:12px}
+dialog.atlas {width:min(94vw,620px);background:linear-gradient(#05091799,#04121ffa),url('../assets/show/sky.webp') center/cover}
+.districts {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.districts button {padding:4px;display:grid;justify-items:center;gap:4px;background:linear-gradient(140deg,#1d374d,#081323);border-bottom:3px solid var(--accent)}
+.districts button:disabled {border-color:#415256}
+.districts .online,.districts .gold {color:#58ffe0;box-shadow:inset 0 0 18px #25ffcf30}
+.districts .gold {color:#ffdb65;border-color:currentColor}
+.districts span {display:flex;gap:2px}
+.districts i {width:4px;height:7px;background:#36495a}
+.districts .on {background:currentColor;box-shadow:0 0 7px currentColor}
+.twelve {grid-template-columns:repeat(6,1fr);gap:3px;background:#03091599;padding:6px}
+.twelve button:disabled {opacity:1;color:#74fff4;border-color:#76fff9;box-shadow:0 0 16px #00ffd966}
+.twelve span {display:grid;grid-template-columns:repeat(4,4px)}
+@media(max-width:720px){
+  .hub .row button {padding:4px;font-size:15px}
+  .hub #team {flex:1}
+  .hub .row {gap:4px}
+  .hub .rank {font-size:15px}
+  dialog {padding:14px;font-size:16px}
+  dialog button {padding:5px 8px}
+  .districts i {width:3px}
+  #storage:not(:empty) {position:fixed;bottom:0;left:0;background:#141523;color:#fff093;z-index:5}
+}
+@media(orientation:landscape) and (max-height:560px){
+  #slots {position:absolute;right:12px;bottom:10px}
+  .hub .row button {padding:3px}
+}
+.districts button:first-child:not(.gold) {color:white;background:#102234}
+.districts .gold:first-child {background:#30271b;color:#ffdb65}
+@media(orientation:landscape) and (max-height:560px){
+  dialog.atlas {width:94vw;display:grid;grid-template-columns:1fr 1.4fr;gap:6px;padding:12px}
+  dialog.atlas:not([open]) {display:none}
+  .atlas .districts {grid-area:1/2/4/3;margin:0}
+}
+.twelve button:nth-child(12) {grid-column:5/7!important}
+.twelve button:nth-child(10) {grid-column:5/7!important;clip-path:polygon(36% 0,100% 0,64% 100%,0 100%)}
+.twelve button:first-child:disabled {background:#123846;color:#74fff4}
+@media(prefers-reduced-motion:no-preference){
+  .twelve {animation:powerup 1.15s ease-out}
+  @keyframes powerup {from {opacity:0;transform:scale(.88)} to {opacity:1;transform:scale(1)}}
+}

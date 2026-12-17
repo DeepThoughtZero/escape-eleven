@@ -103,6 +103,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
     say(`Stromtest ab ${key(Math.max(selected,0))}: ${lit.size} von ${nodes.length} verbunden. ${lit.size<nodes.length?'Gestrichelt = ohne Strom.':'Ein gemeinsames Netz!'}`);
   }
   function tip() {
+    if(["master","week","guest"].includes(mission.kind))return say("Im Vergleich gibt es keine Tipps. Übe in der Werkstatt.");
     const wrong=w.findIndex((v,i)=>v>solution[i]);
     const deduction=mission.trace.flatMap(([rule,changes])=>
       changes.map(([edge,min])=>({edge,min,rule}))).find(d=>d.min>w[d.edge]);

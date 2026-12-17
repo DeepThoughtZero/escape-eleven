@@ -1,6 +1,6 @@
 // Only the host owns time, persistence and result identity.
-export const RULES = 1;
-export const SCHEMA = 1;
+export const RULES = 2;
+export const SCHEMA = 2;
 export const KEY = 'eleven-revanche:probe';
 
 export function storeFor(storage = () => window.localStorage, key = KEY) {
