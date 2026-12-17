@@ -57,7 +57,9 @@ node tests/balance.mjs
 python3 -B tools/boards.py
 python3 -B tools/verify.py
 python3 -B tools/search.py
+python3 -B tools/release.py
 bash tests/browser.sh
+node tests/live.cjs
 ```
 
 ### Weitere Unterlagen
@@ -67,6 +69,7 @@ bash tests/browser.sh
 - [Spielleitung & Lösungen](SPIELLEITUNG_ANLEITUNG.md)
 - [Lösungsheft Netze](NETZE.md)
 - [Testbericht (Automatik & offene Spielversuche)](TESTBERICHT.md)
+- [Veröffentlichung, Aktualisierung & Rückweg](RELEASE.md)
 - [Datenschutz- und Prüfregeln für dieses öffentliche Repository](AGENTS.md)
 
 </details>

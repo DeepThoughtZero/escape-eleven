@@ -1,4 +1,4 @@
-# Testbericht · Wellen 4 und 5
+# Testbericht · Wellen 4 bis 6
 
 Dieser Bericht trennt **automatisierte Prüfungen** klar von **noch ausstehenden echten Spielversuchen auf realen Endgeräten**.
 
@@ -14,13 +14,17 @@ Alle automatisierten Prüfungen liefen gegen den aktuellen Stand im Projekt-Unte
 | Balancing, Bildwiederholraten & Startpaketgröße | `node tests/balance.mjs` | Bestanden (Details unten) |
 | Alle 37 Netze: Eindeutigkeit, Symmetrie & Regelprotokolle | `python3 -B tools/boards.py` | Bestanden |
 | Originalnetze & 7×7-Meisterprobe (beide Prüfer) | `python3 -B tools/verify.py` | Bestanden (Rot 24, Blau 20, Grün 20, Meister 60) |
-| End-to-End-Browsertests & QA (6 Fenstergrößen, Offline, Medien, Speicher) | `bash tests/browser.sh` | Bestanden (keine JS-Fehler, kein Überlauf) |
+| End-to-End-Browsertests & QA (6 Fenstergrößen, Offline, SW-Update, Medien, Speicher) | `bash tests/browser.sh` | Bestanden (keine JS-Fehler, kein Überlauf) |
+| Release- & Pages-Paketprüfung (71 Dateien, SHA-256, CSP, SW-CORE, Verlauf) | `python3 -B tools/release.py` | Bestanden |
+| Live-Adresse (`https://deepthoughtzero.github.io/escape-eleven/`) | `node tests/live.cjs` | Bestanden (Erstspiel `141`, Re-Scan, Offline, Gastprobe) |
 | Datenschutz-Hook & Indexprüfung (inkl. Prüfsummen aller Medien) | `python3 -B tests/privacy.py` & `python3 -I -B tools/privacy.py scan` | Bestanden |
 
-### Startpaket & Offline-Betrieb
+### Startpaket, Offline-Betrieb & Live-Prüfung
 
-- **Kernpaket bis zur ersten spielbaren Eingabe:** **950,0 KB** unkomprimiert / **838,0 KB** gzip-komprimiert (Zielwert laut Konzept: maximal 1.500 KB).
+- **Kernpaket bis zur ersten spielbaren Eingabe:** **953,8 KB** unkomprimiert / **838,8 KB** gzip-komprimiert (Zielwert laut Konzept: maximal 1.500 KB). Gesamtes Pages-Paket `site/`: 71 Dateien, 3,06 MB.
 - **Offline-Test unter Projekt-Unterpfad (`/revanche/`):** Nach erstem Laden und Aktivierung des Service Workers (`site/sw.js`) wurde der Browser vollständig offline geschaltet (`setOffline(true)`), neu geladen und das rote Originalnetz ohne Netzwerkfehler angespielt.
+- **Service-Worker-Update mit Spielstanderhalt:** Nach Auslieferung einer erhöhten `VERSION` in `site/sw.js` erschien zwischen Partien die Taste **„↻ Update“**; nach dem Antippen wurde der neue Cache aktiviert und der bestehende Spielstand (`1/132 Siege`) vollständig bewahrt.
+- **Live-Adresse (`https://deepthoughtzero.github.io/escape-eleven/`):** Im frischen Mobil-Profil (`360×640`, Touch) lief das Erstspiel bis `141` → `GRID-84` ohne JS-Fehler und ohne fehlgeschlagene Abrufe; ein simulierter erneuter QR-Scan in einem neuen Tab sowie ein anschließender Offline-Neustart auf der Live-Origin erhielten den Spielstand vollständig; die Gastprobe über den erzeugten Vergleichslink (`#E4-04-N0-0-D`) öffnete auf Desktop (`1280×720`) fehlerfrei.
 - **Medienausfall & Stumm-Durchlauf:** Bei blockierten `.mp3`- und `.mp4`-Dateien bleiben Standbilder, Untertitel, Begrüßung, Kampagne und Finale vollständig lesbar und ohne Laufzeitfehler bedienbar.
 - **Sprachregie & Keine Überlagerung:** Im Ton-Durchlauf (inkl. Funkarchiv, Trophäen-Clips und Finale) überschritten gleichzeitig spielende Sprachclips niemals den Wert 1 (`maxOverlap <= 1`). Alle 16 neuen Sprachclips wurden vor Aufnahme per Whisper-Rücktranskription geprüft und ohne Metadaten exportiert.
 
@@ -51,4 +55,4 @@ Automatisierte Tests ersetzen keine echten Geräte- und Menschenversuche. Folgen
 1. **Echte Endgeräte (Android & iPhone / Safari & Chrome):** Haptik des Daumensticks, Gummispannen per Fingerzug auf dem Schraubenbrett, Audio-Freigabe nach dem ersten Tipp, Gerätedrehung und Offline-Wiedereinstieg über Homescreen/Tab.
 2. **Subjektiver Spieltest mit Jugendlichen (Level 1, 4, 8, 12 & schwere Netze):** Prüfen, ob Level 1 ohne Erklärung von außen verständlich bleibt, ob die Anstiegskurve bis Level 12 motiviert und wie sich die 6×6- und 7×7-Netze zeitlich anfühlen.
 3. **Hörprobe über Lautsprecher und Kopfhörer:** Lautstärkeverhältnis zwischen Musik-Absenkung, den 33 Sprachclips (E.L.E.V.E.N. und Zentrale) und den Web-Audio-Effekten im Wohnzimmer/Kinderzimmer prüfen.
-4. **Live-Adresse & Druck-QR (Welle 6):** Endgültige HTTPS-Adresse im frischen Browser bis zum ersten Sieg, erneutem Scan und Aktualisierung mit erhaltenem Spielstand prüfen.
+4. **Physischer Druck-QR auf echten Geräten (Welle 6):** Gedruckte A4/A6-Karte mit Android und iPhone scannen, im regulären Browser bis zum ersten Sieg spielen, erneut scannen und nach einem Update den Erhalt des Spielstands gegenprüfen.

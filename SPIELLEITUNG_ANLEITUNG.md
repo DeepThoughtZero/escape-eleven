@@ -1,6 +1,6 @@
 # Nur für die Spielleitung · Anleitung & Lösungen
 
-Eigenständige Betriebsanleitung für **Escape Eleven · Die Revanche** (Stand Welle 5). Lokalstart und automatisierte Tests stehen in der [README](README.md), die technischen Prüfdaten im [Testbericht](TESTBERICHT.md).
+Eigenständige Betriebsanleitung für **Escape Eleven · Die Revanche** (Stand Welle 6). Lokalstart und automatisierte Tests stehen in der [README](README.md), die technischen Prüfdaten im [Testbericht](TESTBERICHT.md) und Hinweise zu Veröffentlichung, Aktualisierung und Rückweg in [RELEASE.md](RELEASE.md).
 
 ## 1 · Start, Ton, Offline-Betrieb und Bedienung
 
