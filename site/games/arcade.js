@@ -1,3 +1,4 @@
+import {joystick} from './stick.js';
 // Fixed steps keep physics independent of the display refresh rate.
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 export function random(seed){
@@ -22,6 +23,7 @@ export function duel(factory) {
       }
     };
     const game=factory(level,random(seed),training);
+    let resetStick;
     let frame,last=0,credit=0,active=false,held=new Set(),cells=[];
     const dt=1/120;
     function draw(){
@@ -53,6 +55,7 @@ export function duel(factory) {
     }
     function stop(){
       active=false;cancelAnimationFrame(frame);held.clear();
+      resetStick?.();
       game.release?.();
     }
     function listen(el,name,fn){el.addEventListener(name,fn,{signal});}
@@ -83,7 +86,9 @@ export function duel(factory) {
           listen(canvas,'pointermove',e=>{if(e.buttons||e.pointerType==='mouse')point(e);});
         }
       }
-      game.labels?.forEach((label,i)=>{
+      if(game.stick){
+        resetStick=joystick(controls,game.vertical,(x,y)=>input({stick:true,x,y}),signal);
+      }else game.labels?.forEach((label,i)=>{
         const b=document.createElement('button');
         b.textContent=label;
         listen(b,'pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(i,true);});
@@ -102,7 +107,13 @@ export function duel(factory) {
     }
     return {
       start(){bind();last=clock();active=true;loop();},
-      input({i,down,x,y}){if(!active)return;if(x!=null)game.pointer(x,y);else game.act(i,down);draw();},
+      input({i,down,x,y,stick}){
+        if(!active)return;
+        if(stick)game.stick(x,y);
+        else if(x!=null)game.pointer(x,y);
+        else game.act(i,down);
+        draw();
+      },
       pause:stop,
       resume(){game.rearm?.();last=clock();active=true;loop();},
       destroy:stop

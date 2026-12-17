@@ -142,3 +142,22 @@ canvas {box-shadow:0 10px 24px #0009,0 0 30px var(--a)}
   .viewport {grid-area:1/1/5/2;height:100%}
   .viewport #field {grid-area:auto}
 }
+#controls.steer {justify-content:center;flex:none}
+.stick {
+  --diam:clamp(112px,19dvh,158px);
+  width:var(--diam);height:var(--diam);position:relative;
+  border-radius:50%;border:2px solid #e6deff95;
+  background:radial-gradient(circle,#d2bff53d,#9376d451 65%,#c9b0ff59);
+  box-shadow:inset 0 0 18px #986dff65,0 0 26px #8a46ff21;
+  touch-action:none;user-select:none;cursor:grab;-webkit-touch-callout:none;
+}
+.stick>* {position:absolute;pointer-events:none}
+.stick i {inset:5%;border-block:3px solid #ede1ffac;border-radius:50%}
+.stick:not(.vertical) i {border-inline:3px solid #ede1ffac}
+.stick b {inset:27%;border-radius:50%;background:radial-gradient(circle at 35% 20%,#fff6ff,#ded1f6 50%,#b5a2df);
+  box-shadow:0 4px 12px #100a29aa,inset 0 0 6px #ffffffb0;transition:transform .12s ease-out}
+.stick.held {cursor:grabbing;border-color:#efe3ff;background-color:#7839c88c}
+.stick.held b {transition:none}
+@media(orientation:landscape) and (max-height:560px){
+  .stick {--diam:clamp(100px,32dvh,145px)}
+}

@@ -99,3 +99,19 @@ for(const level of levels)for(const win of [true,false]){
   game.destroy();
 }
 console.log('12 echo wins and losses');
+
+const {axes}=await import('../site/games/stick.js');
+assert.deepEqual(axes(1,1,25),{x:0,y:0});
+assert.deepEqual(axes(300,100,20,true),{x:0,y:1});
+assert.ok(Math.abs(Math.hypot(...Object.values(axes(500,-500,20)))-1)<1e-6);
+const paddle=pong(4,random(9),false);
+paddle.stick(0,.5);paddle.step(.1);
+assert.ok(paddle.y>230&&paddle.y<240);
+paddle.stick(0,0);
+const center=paddle.y;
+paddle.step(.1);assert.equal(paddle.y,center);
+const runner=maze(4,random(9),false);
+runner.stick(1,0);runner.step(.19);
+assert.equal(runner.pos,1);
+runner.stick(0,0);runner.step(.19);
+assert.equal(runner.pos,1);

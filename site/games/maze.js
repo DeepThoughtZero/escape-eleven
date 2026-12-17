@@ -41,6 +41,11 @@ export function maze(l,rng,training){
   }
   return Object.assign(g,{
     tick,options,
+    stick(x,y){
+      if(!x&&!y){dir=queued=-1;return;}
+      queued=Math.abs(x)>Math.abs(y)?(x<0?0:1):(y<0?2:3);
+    },
+    release(){dir=queued=-1;},
     score:()=>`Rest ${g.items.size} · Leben ${g.lives} · Schutz ${Math.max(shield,g.power)}`,
     act(i,down){if(down)queued=i;},
     step(dt){

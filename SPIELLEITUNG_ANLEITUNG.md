@@ -81,8 +81,8 @@ Alle zwölf Level sind direkt zugänglich. Jede Stufe enthält acht Duelle und j
 
 | Duell | Bedienung und Ziel |
 |---|---|
-| Neon-Pong | Links abwehren, ↑ ↓, W/S oder Ziehen. Je nach Level 3, 5 oder 7 Punkte. |
-| Datenjagd | Pfeiltasten oder WASD. Sammle alle Pakete. Rauten schützen kurz, ab Level 6 schaltet S auf dem Feld Abkürzungen um. Drei Leben. |
+| Neon-Pong | Links abwehren. Stick hoch oder runter, der Ausschlag regelt das Tempo. Alternativ ↑ ↓, W/S oder Ziehen. Je nach Level 3, 5 oder 7 Punkte. |
+| Datenjagd | Stick in vier Richtungen, Pfeiltasten oder WASD. Loslassen des Sticks stoppt die Bewegung. Sammle alle Pakete. Rauten schützen kurz, ab Level 6 schaltet S auf dem Feld Abkürzungen um. Drei Leben. |
 | Reaktion | Helle Felder antippen oder Feldtaste drücken. Ab Level 6 muss das Symbol zur Anzeige passen. 5 bis 16 Punkte vor Eleven. |
 | Code-Echo | Folge mit 1–6 oder Antippen wiedergeben. Drei Fehler beenden die Runde. |
 | Energie-Stopp | Leertaste oder Knopf halten und im Ziel loslassen. 2 bis 7 Treffer vor dem dritten Fehler. |

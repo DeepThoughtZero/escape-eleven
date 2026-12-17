@@ -33,6 +33,8 @@ export function pong(l,rng,training){
   }
   serve(-1);
   return Object.assign(g,movement(g,true),{
+    vertical:true,
+    stick(x,y){g.aim=null;g.direction=y;},
     score:()=>`Du ${g.you} : ${g.ai} KI · Ziel ${goal}`,
     step(dt){
       g.y=clamp(g.y+(g.aim!=null?clamp(g.aim-g.y,-600*dt,600*dt):g.direction*485*dt),g.height/2,420-g.height/2);

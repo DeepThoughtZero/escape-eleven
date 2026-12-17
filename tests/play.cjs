@@ -4,7 +4,7 @@ module.exports = async function(browser, url, dir) {
   const page=await browser.newPage({viewport:{width:360,height:640},hasTouch:true});
   page.setDefaultTimeout(3000);
   const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message);});
   const tap=selector=>page.locator(selector).first().tap();
   async function shot(name){
     await page.screenshot({path:dir+'/'+name+'.png'});
@@ -59,8 +59,8 @@ module.exports = async function(browser, url, dir) {
     await tap('[data-id="'+id+'-12"]');
     await tap('dialog button');
     await shot(id);
-    await tap('#pause');
-    await tap('dialog button:first-child');
+    await page.click('#pause');
+    await page.click('dialog button:first-child');
     await tap('#pause');
     await tap('dialog button:nth-child(2)');
     await tap('#pause');
@@ -113,6 +113,30 @@ module.exports = async function(browser, url, dir) {
     await shot('pong-'+width);
     await tap('#pause');
     await tap('dialog button:last-child');
+  }
+  await page.setViewportSize({width:360,height:640});
+  for(const id of ['pong','data']){
+    await page.click('[data-id="'+id+'-12"]');
+    await page.click('dialog button');
+
+      const touch=await page.context().newCDPSession(page);
+      const box=await page.locator('.stick').boundingBox();
+      const finger=(type,x=0,y=0)=>touch.send('Input.dispatchTouchEvent',{type,
+        touchPoints:type==='touchEnd'||type==='touchCancel'?[]:
+          [{x:box.x+box.width/2+x,y:box.y+box.height/2+y}]});
+      await finger('touchStart');
+      await finger('touchMove',id==='pong'?0:45,id==='pong'?-40:0);
+      await page.waitForSelector('.stick.held');
+      const offset=()=>page.locator('.stick b').evaluate(b=>b.style.transform);
+      assert.ok((await offset()).includes('px'));
+      await shot(id+'-stick');
+      await finger(id==='pong'?'touchEnd':'touchCancel');
+      await page.waitForSelector('.stick:not(.held)');
+      assert.equal(await offset(),'');
+      await touch.detach();
+
+    await page.click('#pause');
+    await page.click('dialog button:last-child');
   }
   assert.deepEqual(errors,[]);
   await page.close();
