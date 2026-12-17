@@ -53,6 +53,7 @@ Benötigt Node 22, Python 3 und für den Browsercheck Playwright mit Chromium (`
 node tests/runtime.mjs
 node tests/campaign.mjs
 node tests/games.mjs
+node tests/balance.mjs
 python3 -B tools/boards.py
 python3 -B tools/verify.py
 python3 -B tools/search.py
@@ -65,6 +66,7 @@ bash tests/browser.sh
 - [Quellen, Regelwerte & Medienverzeichnis](QUELLEN.md)
 - [Spielleitung & Lösungen](SPIELLEITUNG_ANLEITUNG.md)
 - [Lösungsheft Netze](NETZE.md)
+- [Testbericht (Automatik & offene Spielversuche)](TESTBERICHT.md)
 - [Datenschutz- und Prüfregeln für dieses öffentliche Repository](AGENTS.md)
 
 </details>

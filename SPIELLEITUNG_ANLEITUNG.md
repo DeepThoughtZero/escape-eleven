@@ -1,27 +1,82 @@
-# Nur für die Spielleitung · Welle 3
+# Nur für die Spielleitung · Anleitung & Lösungen
 
-Spielprobe mit Lösungen. Start und Tests stehen in der [README](README.md). „Funk starten“ beginnt die Ansage, „Weiterspielen“ öffnet den letzten Level. Ton schaltet alle Audiospuren, Musik nur den Synthesizer. Bei blockierten Medien bleiben die Texte und das Standbild verfügbar. Der Start eines Duells stoppt den laufenden Spruch. Ein Team auswählen und eine Mission antippen. Pause oder Escape bietet Fortsetzen, Neustart und Rückkehr. Beim Verlassen bleibt der letzte Brettzug gespeichert. Auf demselben Gerät und im selben Browser das Netz erneut öffnen. Duelle beginnen neu. Die drei Symbole auf dem Startbild verwalten getrennte Plätze. Ein gültiger Pilotstand wandert automatisch in den ersten Platz.
+Eigenständige Betriebsanleitung für **Escape Eleven · Die Revanche** (Stand Welle 5). Lokalstart und automatisierte Tests stehen in der [README](README.md), die technischen Prüfdaten im [Testbericht](TESTBERICHT.md).
 
-Code-Echo verwendet Tasten 1–6. Ab Stufe 9 wird die letzte Folge rückwärts abgefragt. Training gibt mehr Zeit und zwei zusätzliche Fehler. Beim roten Netz die Lösung unten spannen, 141 eingeben, ausleuchten und bergen. Mit Strom wird der erreichbare Teil angezeigt. Zahl wechselt zwischen Ziel und Restbedarf.
+## 1 · Start, Ton, Offline-Betrieb und Bedienung
 
-## Separater Signaltest unter `probe.html`
+- **Einstieg.** Auf dem Startbild startet **„Funk starten“** die Begrüßung mit Sprache, Musik und Untertiteln; **„Leise spielen“** startet sofort stumm. Bei einer Rückkehr öffnet **„Weiterspielen“** den zuletzt gespielten Bezirk; wartet ein angefangenes Netz, nennt E.L.E.V.E.N. es konkret.
+- **Audio & Anzeige (Menü → Audio & Anzeige).** Gesamtton, Funk-Stimmen, adaptive Synth-Musik und Soundeffekte lassen sich getrennt ein- und ausschalten. Der **datenarme Modus** ersetzt den Hintergrundfilm durch das Standbild. Bei `prefers-reduced-motion: reduce` bleiben Film, Partikel und Kamerafahrten automatisch aus. Bei fehlenden oder blockierten Medien bleiben Standbild und sämtliche Funktexte vollständig nutzbar.
+- **Pause & Unterbrechung.** `Escape`, „Pause“, Tab-Wechsel oder Sperrbildschirm pausieren die Simulation sofort. Beim Fortsetzen von Echtzeitduellen zählt ein kurzer 3-2-1-Countdown ein (bei reduzierter Bewegung direkt). Schraubenbretter speichern jeden Zug automatisch; Echtzeitduelle starten nach einem Neuladen ohne Niederlage neu.
+- **Offline-Betrieb & Aktualisierung.** Beim ersten Aufruf über HTTP/HTTPS puffert der projektbezogene Service Worker (`site/sw.js`) den kompletten Spielkern, die Schriften und die Startbilder im Cache dieses Pfads (unter 900 KB komprimiert). Danach startet und läuft das Spiel auch ohne Netzverbindung. Sprachclips und Tagesansicht werden bei Abruf mitgepuffert. Steht eine neue Version bereit, erscheint zwischen Partien im Kopf die Taste **„↻ Update“** – laufende Duelle werden niemals unterbrochen.
 
-1. „Start“ drücken. Die markierten Kontakte antippen oder per Zahlentaste 1–9 wählen. Die Reihenfolge ist **5, 1, 8, 4, 6, 2**. Ein falscher Kontakt erhöht nur den Fehlerzähler.
-2. Nach zwei Treffern mit Escape pausieren. Uhr und Eingaben müssen stehen. „Weiter“ und „Speichern“ drücken. Neu laden und „Laden“ wählen. Kontakt 8 muss aktiv sein.
-3. „Schließen“ speichert und beendet den Versuch. „Laden“ führt zurück. Nach sechs Treffern ist der Versuch abgeschlossen. „Nochmal“ startet bei null.
-4. Zum vollständigen Testreset in den Entwicklerwerkzeugen ausschließlich den Schlüssel `eleven-revanche:probe` unter Local Storage entfernen und neu laden. Bei „Nur für diese Sitzung“ sind Browserdaten blockiert oder unlesbar. Kein Weiterspielen nach Neuladen erwarten. Bei leerem Spielfeld die HTTP-Adresse statt der HTML-Datei öffnen und JavaScript prüfen.
+## 2 · Kampagne, Werkstatt, Wochenarchiv und Vergleich
 
-## Level 4 und Netzlösungen
+- **Stadtplan & Fortschritt.** 12 Bezirke mit je 11 Aufgaben (8 Duelle + 3 Schraubenbretter = 132 Missionen). Sieben verschiedene Siege pro Bezirk öffnen den nächsten, alle elf vergolden ihn. Die **Geburtstagsakte (Level 4)** ist von Anfang an frei und zählt später mit. Symbole: `✓` regulärer Sieg, `＋` Sieg mit Training/Tipp, `↻` gespeicherter Brett-Zwischenstand. Ein regulärer Sieg wertet einen unterstützten Sieg auf.
+- **Fairness & Hilfe.** Nach zwei Niederlagen in Folge in derselben regulären Duellmission bietet E.L.E.V.E.N. sichtbar **„Trainieren mit Hilfe“** an. Unterstützte Siege schalten die Karte frei; Rekorde, Vergleichscodes, Wochenmedaillen und Meisterserien zählen nur ohne Hilfe.
+- **Netzwerkstatt (Menü → Werkstatt).** Zwei gelöste Netze einer Stufe öffnen die nächsten drei Netze unabhängig vom Kampagnenstand. Nach allen 36 gelösten Netzen folgt ein eigener Werkstatt-Abspann der Zentrale.
+- **Gastprobe & Vergleichscodes.** Nach einem regulären Sieg zeigt die Ergebnistafel einen kurzen Code (z. B. `E4-08-ECHO-...`) sowie **„Link“** mit URL-Fragment (`#...`). Im Link stehen weder Namen noch Spielstände. Über **Menü → Code eingeben** spielen Freunde exakt dieselbe Aufgabe und Startfolge als Gastprobe ohne Kartenänderung. Nur Ergebnisse gleicher Regelversion, Aufgabe, Eingabeart und gleichen Startwerts direkt vergleichen.
+- **Wochenarchiv (Menü → Woche).** Jede Kalenderwoche ab KW 1/2026 bietet eine für alle gleiche Dreieraufgabe. Frühere Wochen bleiben im Archiv spielbar. Drei reguläre Siege in derselben Woche bringen eine Wochenmedaille.
 
-Die drei Geburtstagslösungen sind CODE RED 14/1 → 141 → GRID-84, SUBZERO 15/1 → 151 → GRID-62 und MATRIX RUNNERS 17/3 → 173 → GRID-48. Die erste Zahl zählt alle Gummis, die zweite alle Doppelstrecken.
+## 3 · Trophäen, Freischaltungen und Funkarchiv
 
-Der [Meisterplan](site/content/master.json) ist eine separate technische Referenz aus der Vorstudie. 7×7 Schrauben, 29 Zahlenscheiben, 31 Leitungen, 2 Doppelstrecken. `python3 -B tools/verify.py` prüft alle vier Pläne. `python3 -B tools/search.py` reproduziert den Kandidaten mit Startwert 1211, Index 67. Die Bewertung beträgt 60 Punkte und enthält 17 Widerspruchsschritte. Wie sich diese Schwierigkeit für Kinder anfühlt, bleibt im Spieltest zu prüfen.
+Über **Menü → Trophäen** sind alle 12 Auszeichnungen mit Fortschritt und dem nächsten erreichbaren Ziel sichtbar. Verdiente Effekte lassen sich dort einzeln aktivieren oder abschalten:
 
-### Lösungswege als fertige Netze
+| Trophäe | Auslöser | Freischaltung |
+|---|---|---|
+| Funkenjäger | Erste Mission gewonnen | Titel |
+| Krümeljäger | Erstes Duell gewonnen | Geheimaufnahme „Toaster-Training“ im Funkarchiv |
+| Komet | Neon-Pong ohne Gegentor | Roter Kometenschweif im Pong |
+| Eiskristall | Code-Echo fehlerfrei | Eiskristall-Aura in Datenjagd & Balance |
+| Drahtgitter | Ein Originalnetz (Level 4) ohne Tipp | Grüne Drahtgitter-Stadt (umschaltbar) |
+| Sicherung sitzt | Alle drei Originalnetze (Level 4) gelöst | Taschenlampenansicht der Stadt (umschaltbar) |
+| Gemüseverweigerer | Brokkoli-Alarm ohne Brokkoli gewonnen | Goldener Chip als Fängerdesign |
+| Alle Frequenzen | Drei verschiedene Siege in allen drei Teamfarben | Dreistimmiges Teamthema im Musikmenü |
+| Überstunden | Alle 11 Aufgaben auf Level 5 regulär | Stempel „SCHWERER ALS DIE FEIER“ |
+| Netzarchitekt | Alle 36 Kampagnennetze gelöst | Werkstatt-Abspann im Funkarchiv |
+| Die Zwölf | Finale „Licht an!“ abgeschlossen | Titelbild bei Tag (`day.webp`), Schlussfilm & Meisterserie |
+| Kein Fenster dunkel | Alle 132 Missionen regulär gewonnen | Geheimer zweiter Schluss im Finale & Funkarchiv |
 
-Einfacher Strich bedeutet eine Leitung, doppelter Strich zwei. Punkte ohne Zahl sind leer.
+Über **Menü → Funkarchiv** lassen sich die Begrüßung, alle freigeschalteten Kapitel- und Trophäen-Funksprüche, der Schlussfilm und der geheime Schluss jederzeit erneut anhören und mitlesen.
 
-#### CODE RED
+## 4 · Finale „Licht an!“ und Meisterserie
+
+Nach sieben Siegen auf allen 12 Bezirken startet über **Menü → Licht an!** das dreiteilige Finale (einzeln gespeichert):
+
+1. **CODE RED** — Generator laden mit **Energie-Stopp** (Stufe 4, Training verfügbar).
+2. **SUBZERO** — Startfolge senden mit **Code-Echo** (Stufe 4, Training verfügbar).
+3. **MATRIX RUNNERS** — Stromkreis auf dem 37. separaten **Schlussnetz** schließen (Tipps verfügbar).
+
+Anschließend folgt die Stadtenthüllung, bei der alle 12 Bezirke gemeinsam die **12** bilden, gefolgt vom Schlussfunk im Sonnenaufgang (mit Toaster-Pling und geheimem Geständnis bei 132 regulären Siegen). Danach ist die **Meisterserie** offen: fortlaufende Dreikämpfe aus zwei Duellen und einem geprüften Netz ohne Hilfe bis Klasse 12; eine Niederlage beendet nur die aktuelle Serie, der Bestwert bleibt erhalten.
+
+## 5 · Die acht Duelle im Überblick
+
+| Duell | Bedienung und Ziel |
+|---|---|
+| Neon-Pong | Links abwehren. Daumenstick hoch/runter (Ausschlag = Tempo), `↑ ↓`, `W/S` oder Ziehen. Je nach Level 5 oder 7 Punkte. |
+| Datenjagd | Daumenstick in vier Richtungen (Loslassen stoppt), Pfeiltasten oder `WASD`. Alle Pakete sammeln; Rauten schützen kurz; ab Level 4 schaltet `S` Abkürzungen um. Drei Leben. |
+| Reaktion | Helle Felder antippen oder Feldtaste drücken. Ab Level 4 muss das Symbol zur Anzeige passen. 10 bis 16 Punkte vor Eleven. |
+| Code-Echo | Folge mit `1–6` oder Antippen wiedergeben. Ab Level 9 letzte Folge rückwärts. Drei Fehler beenden die Runde. |
+| Energie-Stopp | Leertaste oder Knopf halten und im gestreiften Ziel loslassen. 5 bis 7 Treffer vor dem dritten Fehler. |
+| Schnellzieher | Leertaste oder `FEUER` erst bei Grün, ab Stufe 7 zusätzlich Symbol vergleichen. Wer zuerst 3 bis 5 Punkte hat, gewinnt. |
+| Brokkoli-Alarm | `A/D`, `← →` oder Ziehen. 25 bis 40 Chips fangen; Gold zählt doppelt; drei Brokkoli beenden die Runde. |
+| Balance-Akt | `A/D`, `← →` oder Ziehen. Den Balken durch Stabilität in der grünen Mitte füllen; Windfahnen warnen vor Böen. Drei Abstürze beenden die Runde. |
+
+## 6 · Schraubenbrett und Lösungen
+
+Alle **37 Netzlösungen mit Prüfdaten** stehen im [Lösungsheft Netze](NETZE.md). Spalten heißen von links nach rechts `A`–`G`, Reihen von oben nach unten `1`–`7`.
+
+- **Bedienung.** Zwei benachbarte Zahlen in derselben Reihe oder Spalte antippen, verbinden oder mit Pfeiltasten + `Enter` schalten (1 Gummi → 2 Gummis → 0). `Lupe +` vergrößert große Bretter (verschieben durch Wischen zwischen den Schrauben). `↶` / `↷` korrigieren Züge. `Zahl` wechselt zwischen Sollzahl und Restbedarf.
+- **Stromtest & Tipp.** `Strom` schickt einen Impuls durch die verbundene Komponente; isolierte Inseln werden gestrichelt markiert. `Tipp` erklärt stufenweise (1. Prinzip + bei Widerspruch direkter Rücksprung auf den **letzten lösbaren Stand**, 2. betroffene Schrauben, 3. konkrete Leitungszahl).
+- **Originalschlösser (Level 4).** Erst alle Gummis zählen, dann die Anzahl der Doppelstrecken anhängen:
+  - **CODE RED:** 14 Gummis, 1 Doppelstrecke → **`141`** → `GRID-84`
+  - **SUBZERO:** 15 Gummis, 1 Doppelstrecke → **`151`** → `GRID-62`
+  - **MATRIX RUNNERS:** 17 Gummis, 3 Doppelstrecken → **`173`** → `GRID-48`
+
+### Lösungswege der Originalnetze & Meisterprobe
+
+Einfacher Strich = 1 Leitung, doppelter Strich = 2 Leitungen, Punkt = leer.
+
+#### CODE RED (`141` → `GRID-84`)
 
 ```text
 2─3─3─2
@@ -33,7 +88,7 @@ Einfacher Strich bedeutet eine Leitung, doppelter Strich zwei. Punkte ohne Zahl 
 1─────3
 ```
 
-#### SUBZERO
+#### SUBZERO (`151` → `GRID-62`)
 
 ```text
 ··2─3─1
@@ -45,7 +100,7 @@ Einfacher Strich bedeutet eine Leitung, doppelter Strich zwei. Punkte ohne Zahl 
 3═4─2─2
 ```
 
-#### MATRIX RUNNERS
+#### MATRIX RUNNERS (`173` → `GRID-48`)
 
 ```text
 ··1·3═3
@@ -54,10 +109,12 @@ Einfacher Strich bedeutet eine Leitung, doppelter Strich zwei. Punkte ohne Zahl 
 ║·│····
 3·3─2─1
 │·│····
-1·2─2─1
+1·2─2·1
 ```
 
-#### Meisterprobe
+#### Meisterprobe (Referenz aus `site/content/master.json`)
+
+7×7 Schrauben, 29 Zahlenscheiben, 31 Leitungen, 2 Doppelstrecken, 60 Bewertungspunkte, 17 Widerspruchsschritte (`python3 -B tools/verify.py` und `tools/search.py` mit Startwert 1211, Index 67):
 
 ```text
 ··2───2─1····
@@ -75,27 +132,12 @@ Einfacher Strich bedeutet eine Leitung, doppelter Strich zwei. Punkte ohne Zahl 
 3═2·3─1·1─2·1
 ```
 
-## Stadt und Werkstatt
+## 7 · Profile, Datensicherung, Fehlerhilfe und Signaltest
 
-Über „Karte“ zum Level springen oder die Liste verwenden. Sieben verschiedene Siege öffnen das nächste Level, elf bringen Gold. Die Geburtstagsakte ist von Anfang an frei und zählt später mit. Ein Häkchen zeigt einen regulären Sieg, ein Plus einen Sieg mit Hilfe, ein Kreispfeil einen Zwischenstand. Training und Tipps zählen für die Karte. Ein regulärer Sieg wertet einen unterstützten auf. In Menü → Werkstatt öffnen zwei gelöste Netze einer Stufe die nächsten drei, unabhängig von der Kampagne.
-
-**Vergleich.** Nach einem regulären Sieg den Code vorlesen oder „Link“ wählen. Menü → Code eingeben startet dieselbe Aufgabe als Gastprobe. Nur die gleiche Regelversion, Aufgabe, Eingabeart und den gleichen Startwert vergleichen. Gastproben verändern die Karte nicht. Menü → Woche zeigt die Dreieraufgabe mit Archiv ab der ersten Kalenderwoche 2026. Ab Montag gibt es drei neue Aufgaben. Drei Siege ohne Hilfe in derselben Woche des Archivs ergeben eine Medaille, auch wenn sie später erspielt werden.
-
-**Licht an!** Nach sieben Siegen auf jeder Platine über das Menü starten. Rot lädt den Generator mit Energie-Stopp, Blau sendet Code-Echo, Grün verbindet das separate Schlussnetz. Die ersten beiden Aufgaben auf Stufe 4 haben Training, die letzte hat Tipps. Jede Etappe speichert ihren Abschluss. Über das Menü lässt sich danach die Enthüllung erneut aufrufen, bei 132 regulären Siegen mit zusätzlichem Schlussdialog. Die Meisterserie speichert zwischen den Aufgaben. Zwei Duelle und ein Netz ohne Hilfe erhöhen die Serie und die Klasse bis 12. Eine Niederlage setzt die Serie zurück, der Rekord bleibt.
-
-**Profile.** Unter Menü → Profile oder über das Symbol auf dem Titelbild wechseln. Export sichert nur den aktuellen Platz als lokale Datei. Import prüft Format und Größe, zeigt eine Vorschau und ersetzt nach Bestätigung den gewählten Platz. Das löscht auch dessen alte Sicherung. Private Fenster, andere Browser und andere Webadressen teilen keinen Stand. Bei „Nur für diese Sitzung“ vor dem Verlassen exportieren. Bei „Sicherung geladen“ den wiederhergestellten Stand prüfen. Die abschließenden Funksprüche liegen zunächst als Text vor.
-
-| Duell | Bedienung und Ziel |
-|---|---|
-| Neon-Pong | Links abwehren. Stick hoch oder runter, der Ausschlag regelt das Tempo. Alternativ ↑ ↓, W/S oder Ziehen. Je nach Level 5 oder 7 Punkte. |
-| Datenjagd | Stick in vier Richtungen, Pfeiltasten oder WASD. Loslassen des Sticks stoppt die Bewegung. Sammle alle Pakete. Rauten schützen kurz, ab Level 4 schaltet S auf dem Feld Abkürzungen um. Drei Leben. |
-| Reaktion | Helle Felder antippen oder Feldtaste drücken. Ab Level 4 muss das Symbol zur Anzeige passen. 10 bis 16 Punkte vor Eleven. |
-| Code-Echo | Folge mit 1–6 oder Antippen wiedergeben. Drei Fehler beenden die Runde. |
-| Energie-Stopp | Leertaste oder Knopf halten und im Ziel loslassen. 5 bis 7 Treffer vor dem dritten Fehler. |
-| Schnellzieher | Leertaste oder FEUER bei Grün, ab Stufe 7 zusätzlich Symbol vergleichen. Wer zuerst 3 bis 5 Punkte hat, gewinnt. |
-| Brokkoli-Alarm | A/D, ← → oder Ziehen. 25 bis 40 Chips fangen. Gold zählt doppelt, drei Brokkoli beenden die Runde. |
-| Balance-Akt | A/D, ← → oder Ziehen. Den Balken durch Stabilität in der Mitte füllen. Drei Abstürze beenden die Runde. |
-
-**Schraubenbrett.** [Alle 37 Lösungen mit Prüfdaten](NETZE.md). Die Spalten heißen von links nach rechts A bis G, die Reihen von oben nach unten 1 bis 7. Eine Verbindung durch Antippen beider Schrauben, Ziehen oder Pfeiltasten und Enter ändern. Ist der Kontakt voll, entfernt die nächste Verbindung die Gummis dieser Strecke. Lupe vergrößert die Ansicht. Zum Verschieben bei aktiver Lupe zwischen den Schrauben wischen. Mit ↶ und ↷ korrigieren. Strom zeigt ab der markierten Schraube das verbundene Teilnetz. Tipp dreimal aufrufen für Prinzip, Stelle und konkreten Schritt. Die drei Originale haben ein Zahlenschloss, die anderen öffnen direkt das Lichtfenster. Zum Abschluss alles ausleuchten und bergen.
-
-Bei Speicherproblemen bleibt die Sitzung spielbar. Für einen Profilreset unter Profile → Reset den Platz prüfen und „Löschen“ bestätigen. Bei einer Unterbrechung pausiert das Spiel, Echtzeitduelle beginnen nach einem Neuladen neu.
+- **Profile (Menü → Profile oder Startbild).** Drei getrennte lokale Plätze (`⚡`, `◆`, `✦`). **Export** sichert den aktuellen Platz als JSON-Datei; **Import** prüft Format, Schema und Größe, zeigt eine Vorschau und ersetzt den Platz erst nach Bestätigung. Ältere Spielstände (Pilotstand v1 oder Regelversion 2/3) werden beim Laden automatisch übernommen, ohne Siege zu verlieren.
+- **Reset.** Unter `Profile → Reset` den gewählten Platz prüfen und mit „Löschen“ bestätigen.
+- **Statusmeldungen & Fehlerhilfe.**
+  - *„Nur für diese Sitzung“*: Browserdaten sind gesperrt (z. B. privates Fenster). Vor dem Schließen per Export sichern.
+  - *„Sicherung geladen“*: Ein beschädigter Hauptstand wurde aus der automatischen Sicherung wiederhergestellt; Fortschritt kurz prüfen.
+  - *Leeres Spielfeld / kein Ton*: Immer über HTTP/HTTPS im normalen Browser öffnen (nicht als `file://` und nicht im eingeschränkten QR-Vorschaufenster) und oben rechts Ton/Musik prüfen.
+- **Separater Signaltest (`probe.html`).** Reihenfolge **5, 1, 8, 4, 6, 2** per Klick oder Tasten `1–9`; Escape pausiert, „Speichern“/„Laden“ prüft den Checkpoint unter `eleven-revanche:probe`.
