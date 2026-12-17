@@ -52,42 +52,106 @@ export function reflex(l,rng,training){
 }
 
 export function quick(l,rng,training){
-  let t,delay,deadline,wait=0,signal,decoy;
+  let t,delay,deadline,wait=0,signal,decoy,last=null;
   const goal=l<=4?3:l<=8?4:5;
   const g={labels:['FEUER'],keys:action,you:0,ai:0,metrics:{falseStarts:0,times:[]}};
+  const isTrick=()=>!wait&&!g.go&&((decoy&&t/delay>.24&&t/delay<.38)||(decoy===2&&t/delay>.62&&t/delay<.76));
+  const wrongSymbol=()=>shapes[(shapes.indexOf(signal)+1)%4];
   function arm(){
     t=0;delay=2+rng()*2.8;
     deadline=([520,480,450,430,410][Math.min(4,g.you+g.ai)]-(l-1)*9+rng()*60)/1000*(training?1.7:1);
     signal=shapes[Math.floor(rng()*4)];
     decoy=l<5?Math.floor(rng()*3):2;
-    g.go=false;
+    g.go=false;last=null;
     g.message=l>=7?'Nur bei Grün mit '+signal+' und Freigabeton!':'Nur bei Grün mit FEUER drücken!';
   }
   function point(win){
-    if(win){g.you++;g.metrics.times.push(Math.round(1000*(t-delay)));}
-    else g.ai++;
+    const limit=Math.round(1000*deadline);
+    if(win){
+      const ms=Math.max(0,Math.round(1000*(t-delay)));
+      const margin=Math.max(0,limit-ms);
+      g.you++;g.metrics.times.push(ms);
+      last={kind:'win',ms,limit,margin,summary:`Letzter Treffer: ${ms} ms`};
+      g.message=`Treffer! ${ms} ms`+(margin?` (${margin} ms schneller als Eleven).`:' – knapp vor Eleven!');
+    }else if(g.go){
+      g.ai++;
+      last={kind:'slow',limit,lateMs:0,summary:`Zu langsam (Eleven: ${limit} ms)`};
+      g.message=`Zu langsam! Eleven zog nach ${limit} ms.`;
+    }else{
+      g.ai++;
+      if(isTrick()){
+        const shown=wrongSymbol();
+        last={kind:'trick',target:signal,shown,summary:l>=7?`Täuschung: ${shown} statt ${signal}`:'Auf BUH! reingefallen'};
+        g.message=l>=7?`Täuschung! Falsches Symbol (${shown}) – nur bei Grün mit ${signal} drücken.`:'Täuschung! Nicht bei BUH! drücken – warte auf Grün.';
+      }else{
+        const earlyMs=Math.max(1,Math.round(1000*(delay-t)));
+        last={kind:'early',earlyMs,summary:`Fehlstart (${earlyMs} ms zu früh)`};
+        g.message=`Fehlstart! ${earlyMs} ms zu früh – warte auf Grün`+(l>=7?' mit '+signal:'')+'.';
+      }
+    }
     g.note=win?850:120;
-    g.message=win?'Treffer! '+g.metrics.times.at(-1)+' ms':g.go?'Eleven war schneller.':'Fehlstart! Warte auf die Freigabe.';
     if(g.you>=goal||g.ai>=goal)g.outcome=win?'win':'loss';
-    wait=.95;
+    wait=1.35;
   }
   arm();
   return Object.assign(g,{
-    score:()=>`Du ${g.you} : ${g.ai} KI · Ziel ${goal}`,
+    score:()=>`Du ${g.you} : ${g.ai} KI · Ziel ${goal}`+(g.outcome&&last?' · '+last.summary:''),
     rearm(){if(!wait)arm();},
-    act(i,down){if(!down||wait)return;if(!g.go)g.metrics.falseStarts++;point(g.go);},
+    act(i,down){
+      if(!down)return;
+      if(wait){
+        if(last?.kind==='slow'&&!last.lateMs){
+          const lateMs=Math.max(1,Math.round(1000*(t-delay-deadline)));
+          const yourMs=last.limit+lateMs;
+          last.lateMs=lateMs;
+          last.summary=`${lateMs} ms zu langsam (Du ${yourMs} ms · Eleven ${last.limit} ms)`;
+          g.message=`${lateMs} ms zu langsam! (Du ${yourMs} ms · Eleven ${last.limit} ms)`;
+          wait=Math.max(wait,.85);
+        }
+        return;
+      }
+      if(!g.go)g.metrics.falseStarts++;
+      point(g.go);
+    },
     step(dt){
-      if(wait){wait=Math.max(0,wait-dt);if(!wait)arm();return;}
+      if(wait){
+        t+=dt;
+        wait=Math.max(0,wait-dt);
+        if(!wait)arm();
+        return;
+      }
       t+=dt;
       if(!g.go&&t>=delay){g.go=true;g.note=1040;}
       if(t>=delay+deadline)point(false);
     },
     render({circle,label}){
-      const trick=!wait&&!g.go&&((decoy&&t/delay>.24&&t/delay<.38)||(decoy===2&&t/delay>.62&&t/delay<.76));
+      if(wait&&last){
+        const color=last.kind==='win'?green:last.kind==='slow'?'#f29f38':red;
+        circle(360,190,154,color+'27');circle(360,190,127,color);
+        if(last.kind==='win'){
+          label(last.ms+' ms',360,172,58,'#071219');
+          label('TREFFER!',360,224,28,'#071219');
+          label(last.margin?`${last.margin} ms SCHNELLER ALS ELEVEN`:'KNAPP VOR ELEVEN!',360,375,32,green);
+        }else if(last.kind==='slow'){
+          label(last.lateMs?`+${last.lateMs} ms`:'ZU LANGSAM',360,172,last.lateMs?56:44,'#071219');
+          label(last.lateMs?'ZU LANGSAM':`KI: ${last.limit} ms`,360,224,28,'#071219');
+          label(last.lateMs?`DU ${last.limit+last.lateMs} ms · ELEVEN ${last.limit} ms`:`ELEVEN ZOG NACH ${last.limit} ms`,360,375,32,'#ffcd49');
+        }else if(last.kind==='trick'){
+          label('TÄUSCHUNG!',360,172,42,'#071219');
+          label(l>=7?'ZIEL  '+last.target:'NICHT BEI BUH!',360,224,28,'#071219');
+          label(l>=7?`FALSCHES SYMBOL (${last.shown})`:'AUF BUH! REINGEFALLEN',360,375,32,'#ff7a84');
+        }else{
+          label('ZU FRÜH!',360,172,48,'#071219');
+          label(`-${last.earlyMs} ms`,360,224,30,'#071219');
+          label(`FEHLSTART · ${last.earlyMs} ms VOR GRÜN`,360,375,32,'#ff7a84');
+        }
+        return;
+      }
+      const trick=isTrick();
       const wrong=l>=7&&trick;
       const color=wait?'#637272':g.go||wrong?green:trick?'#ffcd49':red;
       circle(360,190,154,color+'27');circle(360,190,127,color);
-      label(wait?'…':g.go?(l>=7?signal:'FEUER'):wrong?shapes[(shapes.indexOf(signal)+1)%4]:trick?'BUH!':'STOP',360,190,70,'#071219');
+      label(wait?'…':g.go?(l>=7?signal:'FEUER'):wrong?wrongSymbol():trick?'BUH!':'STOP',360,190,70,'#071219');
       label(l>=7?'ZIEL  '+signal:'NUR BEI GRÜN',360,375,38);
     }
   });

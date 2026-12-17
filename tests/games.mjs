@@ -118,3 +118,26 @@ assert.equal(runner.pos,1);
 runner.stick(0,0);runner.step(.19);
 assert.equal(runner.pos,1);
 assert.notDeepEqual(runner.foes,initialFoes,'ghosts move even while player stands still');
+
+// Quickdraw feedback: late press ms, early false start ms, decoy, and win margin.
+const qSlow=quick(1,random(42),false);
+while(!qSlow.ai)qSlow.step(1/120);
+assert.match(qSlow.message,/Zu langsam! Eleven zog nach \d+ ms\./);
+qSlow.step(.05);
+qSlow.act(0,true);
+assert.match(qSlow.message,/^\d+ ms zu langsam! \(Du \d+ ms · Eleven \d+ ms\)$/);
+const lateLabels=[];
+qSlow.render({circle(){},label(text){lateLabels.push(text);}});
+assert.ok(lateLabels.some(t=>/^\+\d+ ms$/.test(t)),'canvas shows late ms');
+assert.equal(qSlow.ai,1,'late press does not award extra point');
+
+const qEarly=quick(1,random(42),false);
+qEarly.step(.1);
+qEarly.act(0,true);
+assert.match(qEarly.message,/Fehlstart! \d+ ms zu früh/);
+
+const qWin=quick(1,random(42),false);
+while(!qWin.go)qWin.step(1/120);
+qWin.step(.12);
+qWin.act(0,true);
+assert.match(qWin.message,/Treffer! \d+ ms \(\d+ ms schneller als Eleven\)\./);
