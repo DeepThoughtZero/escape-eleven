@@ -16,6 +16,7 @@ function checkpoint(id,c){
     [s.past,s.future].every(a=>Array.isArray(a)&&a.every(valid))&&
     number(s.hints)&&number(s.failures)&&['board','lock','torch'].includes(s.phase);
 }
+const fxKeys=['comet','ice','wire','torch','chip','theme','stamp','day'];
 export function parse(raw,legacy=false){
   if(typeof raw!=='string'||raw.length>2000000)throw Error('Dateigröße');
   const data=JSON.parse(raw);
@@ -23,9 +24,10 @@ export function parse(raw,legacy=false){
   if(legacy&&(data.schema!==1||data.rules!==1||!fields(data,['schema','rules','team','level','sound','music','boards','wins'])))throw Error('Version');
   const p=legacy?{...base,...data,schema:base.schema,rules:base.rules}:data;
   if(legacy&&p.wins?.final)delete p.wins.final;
-  if(!fields(p,[...Object.keys(base),'chip','ice','comet'])||p.schema!==base.schema||p.rules!==base.rules||
+  if(!fields(p,[...Object.keys(base),'chip','ice','comet','voice','sfx','lowData','fx'])||p.schema!==base.schema||p.rules!==base.rules||
     ![null,0,1,2].includes(p.team)||!number(p.level)||p.level<1||p.level>12||
-    ![p.sound,p.music,p.chip??false,p.ice??false,p.comet??false].every(v=>typeof v==='boolean')||
+    ![p.sound,p.music,p.voice??true,p.sfx??true,p.lowData??false,p.chip??false,p.ice??false,p.comet??false].every(v=>typeof v==='boolean')||
+    (p.fx!==undefined&&(!fields(p.fx,fxKeys)||!entries(p.fx,(_,v)=>typeof v==='boolean')))||
     ![p.revision,p.stage,p.series,p.step,p.best,p.round].every(number)||p.stage>3||p.step>2||p.best<p.series||!p.round||
     !entries(p.wins,(k,v)=>mission(k)&&['regular','help'].includes(v))||
     !entries(p.colors,(k,v)=>mission(k)&&p.wins[k]&&[1,2,3,4,5,6,7].includes(v))||

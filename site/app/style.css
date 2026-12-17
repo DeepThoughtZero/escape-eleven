@@ -316,5 +316,62 @@ dialog.atlas {width:min(94vw,620px);background:linear-gradient(#05091799,#04121f
 .twelve button:first-child:disabled {background:#123846;color:#74fff4}
 @media(prefers-reduced-motion:no-preference){
   .twelve {animation:powerup 1.15s ease-out}
+  .twelve button {animation:ignite .5s ease-out both;animation-delay:calc(var(--i,0) * 85ms)}
   @keyframes powerup {from {opacity:0;transform:scale(.88)} to {opacity:1;transform:scale(1)}}
+  @keyframes ignite {from {opacity:.12;transform:scale(.86);filter:brightness(.4)} to {opacity:1;transform:scale(1);filter:brightness(1)}}
+}
+
+/* Wave 4 staging: daylight, trophies, archive, finale & board details */
+dialog:modal {overscroll-behavior:contain}
+dialog::backdrop {overflow:hidden;overscroll-behavior:contain}
+.cinema.daylight,.sky.daylight {background-image:url('../assets/show/day.webp')}
+.cover.daylight h1 i {color:#62ffe2;text-shadow:0 0 42px #24ffd670}
+.cover.daylight #enter {background:#48f5c8}
+.cover-title {max-width:100%;padding-inline:10px}
+.cover-actions {display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;max-width:100%}
+.cover-actions #slots {display:inline-flex;align-items:center;margin:0}
+.cover-actions .ghost {background:#030914ce;color:#cde4ec;border-color:#445a68}
+@media(max-width:720px){
+  .cover-title small {letter-spacing:1.4px;font-size:13px}
+  .cover-actions {gap:6px}
+  .cover-actions button {font-size:14px;padding:6px 9px}
+}
+.brief [data-clip] {padding:4px 8px;border-left:3px solid transparent;transition:border-color .2s,background-color .2s}
+.brief .speaking {border-left-color:var(--accent);background:#ffffff12;color:#fff}
+.hub .sky.torch-sky:after {content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(circle 120px at var(--tx,50%) var(--ty,50%),transparent 0 65%,#030710d6 100%)}
+.hub .meter {z-index:2}
+.stamp {position:absolute;top:8px;left:10px;z-index:2;padding:4px 10px;border:2px solid #ffdb65;color:#ffdb65;
+  background:#1d1607d9;font:700 14px/1 Rajdhani,sans-serif;letter-spacing:1.4px;transform:rotate(-3deg);
+  box-shadow:0 0 14px #ffdb6540;pointer-events:none}
+.grid:before {content:attr(data-top);position:absolute;top:2px;left:50%;transform:translateX(-50%);
+  font:700 11px/1 Rajdhani,sans-serif;letter-spacing:3px;color:#e4c49c99;pointer-events:none;z-index:1}
+#controls:has(.rollback) {flex-wrap:wrap}
+#controls .rollback {flex:1 0 100%;border-color:#ffdb65;color:#ffdb65}
+dialog.trophies,dialog.archive,dialog.ending {width:min(94vw,640px)}
+.trophy-list,.archive-list {display:grid;gap:8px;margin:12px 0;max-height:56dvh;overflow:auto;padding-right:2px}
+.trophy-next {display:grid;gap:4px;padding:10px 12px;background:linear-gradient(110deg,var(--a),#0c1824);border:1px solid var(--accent)}
+.trophy-next progress {width:100%;height:10px;accent-color:var(--accent)}
+.trophy-item,.archive-item {display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;background:#0e1923;border:1px solid #2b3f4d}
+.trophy-item.unlocked,.archive-item.unlocked {border-color:#00f58a77;background:linear-gradient(110deg,#102b2a,#0b1520)}
+.trophy-item>div {display:grid;gap:2px;min-width:0}
+.trophy-item b,.archive-item b {font-size:18px;letter-spacing:.02em}
+.trophy-item span,.archive-item small {font-size:14px;color:#b2cfd6}
+.chip-toggle {flex:none;min-width:86px;min-height:48px;font-size:15px;padding:6px 10px}
+.chip-toggle.on {border-color:#00f58a;color:#00f58a;background:#07261f}
+.archive-item {flex-direction:column;align-items:stretch;gap:6px}
+.archive-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.archive-item span,.transcript p {font-size:15px;padding:6px 8px;border-left:3px solid #3c5464;background:#060c1490;margin:0}
+.chief-line {border-left-color:#00baff!important;color:#dff7ff}
+.eleven-line {border-left-color:#c884ff!important;color:#f3e6ff}
+.speaking {background:#ffffff1a!important;border-left-color:#ffdb65!important;color:#fff!important}
+.ending-hero {margin:10px 0;border:1px solid #59ffe066;overflow:hidden;box-shadow:0 0 32px #36ffd428}
+.ending-hero img {display:block;width:100%;aspect-ratio:12/5;object-fit:cover}
+.transcript {display:grid;gap:8px;margin:10px 0 14px}
+.stage-cue {display:block;text-align:center;color:#ffdb65;font-size:14px;padding:4px}
+@media(orientation:landscape) and (max-height:560px){
+  .cover-actions {position:static;margin-top:6px}
+  .cover-actions #slots {position:static}
+  .stamp {font-size:12px;padding:2px 6px}
 }

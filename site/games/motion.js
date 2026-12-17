@@ -58,14 +58,14 @@ export function pong(l,rng,training){
         serve(point?1:-1);
       }
     },
-    render({rect,circle,label,accent}){
+    render({rect,circle,label,accent},fx){
       for(let y=5;y<420;y+=28)rect(358,y,4,14,'#678491');
       label(g.you,275,55,72,accent);label(g.ai,445,55,72,purple);
       rect(22,g.y-g.height/2,14,g.height,accent);
       rect(684,g.bot-46,14,92,purple);
       if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-        tail.forEach(([x,y],i)=>circle(x,y,8-i*.45,'#a4eeff30'));
-      circle(g.x,g.by,17,'#ffffff2a');circle(g.x,g.by,9,'white');
+        tail.forEach(([x,y],i)=>circle(x,y,(fx?.comet?11:8)-i*.48,fx?.comet?(i<5?'#ff525885':'#ffae4240'):'#a4eeff30'));
+      circle(g.x,g.by,fx?.comet?21:17,fx?.comet?'#ff505644':'#ffffff2a');circle(g.x,g.by,9,'white');
     }
   });
 }
@@ -106,7 +106,7 @@ export function catcher(l,rng,training){
       }
       g.items=g.items.filter(o=>o.y<435);
     },
-    render({circle,rect,label,accent}){
+    render({circle,rect,label,accent},fx){
       for(const {x,y,bad,gold,wind} of g.items){
         if(bad){
           rect(x-6,y,12,23,'#c3ee67');
@@ -118,8 +118,10 @@ export function catcher(l,rng,training){
         }
         if(wind)label(wind>0?'→':'←',x,y+32,26);
       }
-      rect(g.x-55,376,110,16,accent);
-      for(const d of [-55,45])rect(g.x+d,360,10,26,accent);
+      const tray=fx?.chip?'#ffcd42':accent;
+      rect(g.x-55,376,110,16,tray);
+      for(const d of [-55,45])rect(g.x+d,360,10,26,tray);
+      if(fx?.chip)label('★',g.x,384,18,'#091117');
     }
   });
 }
@@ -154,11 +156,12 @@ export function balance(l,rng,training){
         if(g.falls===3)g.outcome='loss';
       }
     },
-    render({c,rect,circle,label,accent}){
+    render({c,rect,circle,label,accent},fx){
       rect(70,36,580,14,'#314450');rect(70,36,580*g.stable,14,mint);
       if(g.wind)label(g.wind>0?'WIND →':'← WIND',360,109,45,'#ffd957');
       c.save();c.translate(360,260);c.rotate(g.angle);
       rect(-270,0,540,14,'#697d87');rect(-zone,0,zone*2,16,mint);
+      if(fx?.ice){circle(g.x,-23,31,'#8eeaff3d');label('❄',g.x,-23,50,'#c6f7ff90');}
       circle(g.x,-23,23,accent);circle(g.x-7,-31,6,'white');c.restore();
       label('▲',360,304,70);
     }

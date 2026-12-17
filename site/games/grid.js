@@ -75,6 +75,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
     field.querySelector('svg').innerHTML=lines;
     controls.children[0].disabled=!past.length;
     controls.children[1].disabled=!future.length;
+    controls.querySelector('.rollback')?.remove();
   }
   function change(k,value) {
     past=[...past.slice(-249),w]; future=[]; w=w.slice(); w[k]=value;
@@ -121,7 +122,23 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
       'Mit weniger Leitungen entsteht später ein Widerspruch.'][deduction?.rule];
     const {i,j}=edges[k];
     hints++; hint++; save();
-    if(hint===1) return say(wrong>=0?'Eine Strecke hat zu viele Gummis. Noch ein Tipp zeigt sie.':'Suche Engstellen. Eine Insel darf nie allein bleiben. Noch ein Tipp markiert zwei Zahlen.');
+    if(hint===1){
+      if(wrong>=0){
+        const idx=past.findLastIndex(s=>s.every((v,m)=>v<=solution[m]));
+        if(idx>=0&&!controls.querySelector('.rollback')){
+          const rb=document.createElement('button');
+          rb.className='rollback';
+          rb.textContent='↶ Letzter lösbarer Stand';
+          rb.onclick=()=>{
+            future.push(w);w=past[idx].slice();past=past.slice(0,idx);
+            selected=-1;lit=null;hint=0;cue('click');paint();save();
+            say('Zurück beim letzten lösbaren Stand.');
+          };
+          controls.append(rb);
+        }
+      }
+      return say(wrong>=0?'Eine Strecke hat zu viele Gummis. Noch ein Tipp zeigt sie – oder springe zum letzten lösbaren Stand.':'Suche Engstellen. Eine Insel darf nie allein bleiben. Noch ein Tipp markiert zwei Zahlen.');
+    }
     selected=-1; lit=new Set([i,j]); paint();
     say(hint===2?`Prüfe ${key(i)} und ${key(j)}. Nochmal tippen für die Anzahl.`:
       wrong>=0?`${key(i)} ↔ ${key(j)}: Löse die Strecke. Ziel: ${solution[k]}.`:
@@ -134,6 +151,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
   }
   function board() {
     phase='board'; field.className='grid'; field.style.setProperty('--n',size);
+    field.dataset.top='OBEN';
     field.innerHTML=`<svg preserveAspectRatio="none" viewBox="0 0 ${size*100} ${size*100}"></svg>`;
     controls.replaceChildren();
     buttons(controls,[['↶',()=>undo(past,future)],['↷',()=>undo(future,past)],

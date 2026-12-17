@@ -73,7 +73,7 @@ export function maze(l,rng,training){
       });
       collide();
     },
-    render({rect,label,circle,accent}){
+    render({rect,label,circle,accent},fx){
       for(let i=0;i<99;i++){
         const x=60+i%11*60,y=27+Math.floor(i/11)*46;
         if(!walkable.includes(i)&&g.gate!==i)rect(x-29,y-22,58,44,'#293f52');
@@ -83,7 +83,10 @@ export function maze(l,rng,training){
           else rect(x-5,y-5,10,10,'#b6e4f2');
         }
         if(g.foes.includes(i))label('✖',x,y,44,g.power?'#6c87a9':'#da7aff');
-        if(g.pos===i){circle(x,y,20,accent);label('⬡',x,y,32,'#06151b');}
+        if(g.pos===i){
+          if(fx?.ice)circle(x,y,26,'#7ce8ff45');
+          circle(x,y,20,accent);label('⬡',x,y,32,'#06151b');
+        }
       }
     }
   });
