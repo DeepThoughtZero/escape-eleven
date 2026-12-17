@@ -6,12 +6,17 @@ const fs = require('node:fs');
 const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.json':'application/json','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4'};
 const screenshots = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'eleven-probe-'));
 const root = path.resolve(__dirname, '../site');
+let swNext = false;
 const server = http.createServer((req,res) => {
   const file = path.resolve(root, req.url.slice('/revanche/'.length) || 'index.html');
   if (!req.url.startsWith('/revanche/') || !file.startsWith(root + path.sep) || !fs.existsSync(file)) {
     res.writeHead(404).end(); return;
   }
   res.setHeader('Content-Type',types[path.extname(file)] || 'application/octet-stream');
+  if (swNext && file.endsWith(path.sep + 'sw.js')) {
+    res.end(fs.readFileSync(file, 'utf8').replace(/eleven-revanche-v\d+/, 'eleven-revanche-v999'));
+    return;
+  }
   fs.createReadStream(file).pipe(res);
 });
 async function check() {
@@ -20,7 +25,7 @@ async function check() {
   try {
     const errors = [];
     await require('./play.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
-    await require('./qa.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
+    await require('./qa.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots,{setSwNext:v=>{swNext=v;}});
     const page = await browser.newPage({reducedMotion:'reduce'});
     page.setDefaultTimeout(3000);
     page.on('pageerror', e => errors.push(e.message));

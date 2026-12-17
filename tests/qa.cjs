@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 
-module.exports = async function(browser, url, dir) {
+module.exports = async function(browser, url, dir, hooks = {}) {
   const checkTouchTargets = async (page, label) => {
     const small = await page.evaluate(() => [...document.querySelectorAll('button')]
       .filter(b => b.offsetParent !== null && !b.hidden)
@@ -195,5 +195,51 @@ module.exports = async function(browser, url, dir) {
     await context.close();
   }
 
-  console.log('QA checks passed: muted, blocked-media, trophies, archive, finale, storage-recovery, offline-SW, touch-targets');
+  // 5. Service Worker update between matches preserves localStorage savegame
+  if (hooks.setSwNext) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
+    const page = await context.newPage();
+    page.setDefaultTimeout(8000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    try {
+      await page.goto(url);
+      await page.evaluate(async () => {
+        const reg = await navigator.serviceWorker.ready;
+        if (!reg.active) throw new Error('SW not active');
+        const { fresh } = await import('./app/campaign.js');
+        const p = fresh();
+        p.team = 2;
+        p.wins['net-4-0'] = 'regular';
+        localStorage.setItem('escape-eleven:slot-0', JSON.stringify(p));
+      });
+      await page.reload();
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await page.click('#enter');
+      assert.match(await page.textContent('.meter'), /1\/132 Siege/);
+
+      // Serve bumped SW version and verify "↻ Update" reloads with savegame intact
+      hooks.setSwNext(true);
+      await page.evaluate(async () => {
+        const reg = await navigator.serviceWorker.getRegistration();
+        await reg.update();
+      });
+      await page.waitForSelector('#sw-update');
+      await Promise.all([
+        page.waitForNavigation(),
+        page.click('#sw-update')
+      ]);
+      await page.waitForSelector('#enter');
+      await page.click('#enter');
+      assert.match(await page.textContent('.meter'), /1\/132 Siege/);
+      const cacheNames = await page.evaluate(() => caches.keys());
+      assert.ok(cacheNames.some(k => k.startsWith('eleven-revanche-v999:')), 'New SW cache active');
+      assert.deepEqual(errors, []);
+    } finally {
+      hooks.setSwNext(false);
+      await context.close();
+    }
+  }
+
+  console.log('QA checks passed: muted, blocked-media, trophies, archive, finale, storage-recovery, offline-SW, sw-update, touch-targets');
 };

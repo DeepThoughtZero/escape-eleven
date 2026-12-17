@@ -53,7 +53,7 @@ Anschließend folgt die Stadtenthüllung, bei der alle 12 Bezirke gemeinsam die 
 | Duell | Bedienung und Ziel |
 |---|---|
 | Neon-Pong | Links abwehren. Daumenstick hoch/runter (Ausschlag = Tempo), `↑ ↓`, `W/S` oder Ziehen. Je nach Level 5 oder 7 Punkte. |
-| Datenjagd | Daumenstick in vier Richtungen (Loslassen stoppt), Pfeiltasten oder `WASD`. Alle Pakete sammeln; Rauten schützen kurz; ab Level 4 schaltet `S` Abkürzungen um. Drei Leben. |
+| Datenjagd | Daumenstick in vier Richtungen (Loslassen stoppt), Pfeiltasten oder `WASD`. Alle Datenpunkte sammeln; die Geister bewegen sich auch im Stand. Große Power-Punkte machen sie kurz blau und harmlos; ab Level 4 schaltet `S` Abkürzungen um. Drei Leben. |
 | Reaktion | Helle Felder antippen oder Feldtaste drücken. Ab Level 4 muss das Symbol zur Anzeige passen. 10 bis 16 Punkte vor Eleven. |
 | Code-Echo | Folge mit `1–6` oder Antippen wiedergeben. Ab Level 9 letzte Folge rückwärts. Drei Fehler beenden die Runde. |
 | Energie-Stopp | Leertaste oder Knopf halten und im gestreiften Ziel loslassen. 5 bis 7 Treffer vor dem dritten Fehler. |
