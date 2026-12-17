@@ -161,3 +161,111 @@ canvas {box-shadow:0 10px 24px #0009,0 0 30px var(--a)}
 @media(orientation:landscape) and (max-height:560px){
   .stick {--diam:clamp(100px,32dvh,145px)}
 }
+
+/* The menu and game share a single skyline. */
+body {isolation:isolate;background-color:#040711}
+body:before {content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(#05081380,#050813ed),url('../assets/show/sky.webp') center/cover;opacity:.5}
+.panel {background:linear-gradient(145deg,#070d17fa,#0a101df5);border-color:#314352}
+.cinema,.sky {position:relative;isolation:isolate;overflow:hidden;background:#050914 url('../assets/show/sky.webp') center 40%/cover}
+.cinema video,.sky video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:-1}
+.cover {width:min(100%,1250px);height:min(91%,880px);padding:0;justify-content:end;align-items:center;text-align:center;isolation:isolate}
+.cinema {position:absolute;inset:0;z-index:-1}
+.cinema:after {content:'';position:absolute;inset:0;background:linear-gradient(transparent 25%,#03041427 42%,#040914ea 73%,#060814 99%)}
+.cover-title {padding-bottom:clamp(18px,6dvh,70px);animation:arrive .65s ease-out}
+.cover-title small {color:#b6edff;text-shadow:0 2px 6px black;letter-spacing:3px}
+.cover h1 {font:700 clamp(38px,10.8vw,130px)/.93 Rajdhani;letter-spacing:-.05em;transform:skew(-7deg);color:white;text-shadow:0 3px 24px #020510}
+.cover i {font-style:normal;color:#ff4048;text-shadow:0 0 42px #f62c436e}
+.cover h2 {text-transform:uppercase;letter-spacing:.42em;margin:4px 0 0 .42em;font-size:clamp(18px,3vw,34px)}
+#enter {font:700 23px Rajdhani;text-transform:uppercase;letter-spacing:1px;color:#070b13;border:0;background:#ff4149;
+  width:clamp(235px,50vw,340px);min-height:60px;clip-path:polygon(5% 0,100% 0,100% 72%,95% 100%,0 100%,0 28%);margin-top:clamp(16px,5dvh,44px)}
+#enter:hover,#enter:focus-visible {background:#fff}
+#enter span {margin-left:18px;font-size:15px}
+@keyframes arrive {from{opacity:0;transform:translateY(14px)}}
+.brief,.teams,.missions,dialog[open] {animation:arrive .3s ease-out}
+.welcome .sky {height:clamp(84px,24dvh,255px)}
+.teams {align-items:stretch}
+.teams button {position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:end;
+ gap:3px;padding:12px;min-height:clamp(142px,28dvh,300px);border:1px solid color-mix(in srgb,var(--accent) 55%,#111b2d);
+ background:#03050a;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.teams img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;z-index:-2;transition:transform .4s}
+.teams button:before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 13%,#01061055 46%,#040810 95%)}
+.teams button:hover img,.teams button:focus-visible img {transform:scale(1.09)}
+.teams button:focus-visible {box-shadow:inset 0 0 0 4px white}
+.teams small {color:#fff;font-size:15px}
+.hub .sky {min-height:66px}
+.hub .city {position:absolute;left:0;bottom:-6%;width:100%;height:64%;mask-image:linear-gradient(transparent 25%,#000a 75%,black)}
+.hub .city>g:first-child {display:none}
+.sky aside {position:absolute;left:0;bottom:0;background:#030914de;color:white;padding:6px 12px;font-size:16px;animation:radioOut 5s forwards}
+@keyframes radioOut {0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
+.missions button {background:linear-gradient(115deg,#182637,#0c131eda);padding:0 12px 0 0;border:1px solid #37465b;
+ font:700 clamp(19px,1.9vw,26px)/1 Rajdhani;text-transform:uppercase;transition:border-color .15s,background .15s}
+.missions button:hover,.missions button:focus-visible {border-color:var(--accent);background:var(--a)}
+.missions em,.briefing h2:before {display:block;flex:none;width:clamp(54px,8dvh,78px);aspect-ratio:1;background:url('../assets/show/arcade.webp') var(--pos)/300% 300%}
+.missions em {mask-image:linear-gradient(90deg,black 80%,transparent)}
+.missions [data-id^="net-"][data-id$="-1"] em {filter:hue-rotate(170deg)}
+.missions [data-id^="net-"][data-id$="-2"] em {filter:hue-rotate(90deg)}
+.missions [data-id="final"] em {filter:hue-rotate(270deg)}
+.missions span {padding-right:3px}
+.briefing h2 {display:flex;align-items:center;gap:14px}
+.briefing h2:before {content:'';width:74px}
+dialog.victory {border-color:#00f58a;box-shadow:0 0 54px #00f58a38}
+.victory h2 {color:#00f58a;font-size:46px}
+.loss h2 {color:#db92ff}
+.play {background:linear-gradient(#050b15fa,#070f1af5),url('../assets/show/sky.webp') center/cover}
+#controls button {background:linear-gradient(150deg,#1d3043,#131a28);border-bottom:3px solid var(--accent)}
+#controls button:only-child {color:white;background:linear-gradient(110deg,var(--a),#151d30)}
+#controls button:active {background:var(--accent);color:black}
+@media(max-width:720px){
+  header {gap:4px}
+  header button {font-size:15px;padding:4px 6px}
+  .teams button {min-height:clamp(128px,25dvh,206px);padding:5px 1px 9px;align-items:center}
+  .teams b {min-height:2em;display:grid;align-content:center}
+  .teams img {object-position:50% 12%}
+  .missions button {font-size:16px;padding-right:2px;gap:4px;min-height:48px}
+  .missions em {width:clamp(43px,7dvh,60px)}
+  .missions span {padding:0}
+  .cover {height:100%}
+  .cover h1 {font-size:12vw}
+  .cinema video {height:65%}
+  .cinema {background-size:auto 65%;background-position:center top;background-repeat:no-repeat}
+  .cinema:after {background:linear-gradient(transparent 32%,#050914c4 58%,#050914 65%)}
+  .cover-title {padding-bottom:12dvh}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .cover-title {padding-bottom:8px}
+  .cover h1 {font-size:13dvh}
+  .cover h2 {font-size:16px}
+  #enter {margin-top:8px;min-height:48px}
+  .teams button {min-height:clamp(88px,38dvh,180px);align-items:center}
+  .missions button {font-size:16px;min-height:48px;padding-right:2px}
+  .missions em {width:42px}
+  .briefing h2:before {width:40px}
+}
+@media(prefers-reduced-motion:reduce){
+  video,.sky aside {display:none}
+  .cover-title,.brief,.teams,.missions,dialog[open]{animation:none}
+}
+body:has(.cover):before {opacity:.12;filter:blur(20px)}
+header #home span {font-size:clamp(18px,2.4vw,27px)}
+@media(max-width:720px){
+  header #home span {display:none}
+  .missions button {font-size:clamp(15px,4.2vw,20px)}
+  .missions button[data-id^="quick"] {letter-spacing:-.4px}
+}
+.echo button {background:linear-gradient(145deg,color-mix(in srgb,var(--pad) 30%,#040912),#040814 80%);
+  box-shadow:inset 0 -7px 0 #0009,inset 0 0 20px color-mix(in srgb,var(--pad) 35%,transparent)}
+.echo .lit {transform:scale(1.055)}
+.cells .packet {background:radial-gradient(circle,#cdffea,#10e4b7 60%,#008a83);border-color:#b4ffec}
+.cells .virus {background:radial-gradient(circle,#f9c2ff,#cb78ff 60%,#774dcb)}
+.grid path:not(.live) {stroke-linecap:round;filter:drop-shadow(0 1px 1px #fff3a8)}
+.victory {overflow:visible}
+.shard {pointer-events:none;position:absolute;top:50%;left:50%;height:13px;width:4px;
+ background:var(--accent);box-shadow:0 0 9px currentColor;animation:scatter .95s ease-out forwards}
+.shard:nth-child(odd){background:#00f58a}
+.shard:nth-child(3n){background:#fff}
+@keyframes scatter{
+  from {transform:rotate(var(--angle)) translateY(36px);opacity:0}
+  18% {opacity:1}
+  to {transform:rotate(var(--angle)) translateY(var(--range)) rotate(230deg);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.echo .lit{transform:none}}

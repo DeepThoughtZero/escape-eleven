@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const http = require('node:http');
 const fs = require('node:fs');
-const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.json':'application/json'};
+const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.json':'application/json','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4'};
 const screenshots = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'eleven-probe-'));
 const root = path.resolve(__dirname, '../site');
 const server = http.createServer((req,res) => {

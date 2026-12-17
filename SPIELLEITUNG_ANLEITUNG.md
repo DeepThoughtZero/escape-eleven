@@ -1,6 +1,6 @@
 # Nur für die Spielleitung · Welle 2
 
-Spielprobe mit Lösungen. Start und Tests stehen in der [README](README.md). Über die Kopfzeile lässt sich der Synthesizerton abschalten. Ein Team auswählen und eine Mission antippen. Pause oder Escape bietet Fortsetzen, Neustart und Rückkehr. Beim Verlassen bleibt der letzte Brettzug gespeichert. Auf demselben Gerät und im selben Browser das Netz erneut öffnen. Duelle beginnen neu. Der Profil-Schlüssel ist `escape-eleven:pilot`.
+Spielprobe mit Lösungen. Start und Tests stehen in der [README](README.md). „Funk starten“ beginnt die Ansage, „Weiterspielen“ öffnet den letzten Level. Ton schaltet alle Audiospuren, Musik nur den Synthesizer. Bei blockierten Medien bleiben die Texte und das Standbild verfügbar. Der Start eines Duells stoppt den laufenden Spruch. Ein Team auswählen und eine Mission antippen. Pause oder Escape bietet Fortsetzen, Neustart und Rückkehr. Beim Verlassen bleibt der letzte Brettzug gespeichert. Auf demselben Gerät und im selben Browser das Netz erneut öffnen. Duelle beginnen neu. Der Profil-Schlüssel ist `escape-eleven:pilot`.
 
 Code-Echo verwendet Tasten 1–6. Ab Stufe 9 wird die letzte Folge rückwärts abgefragt. Training gibt mehr Zeit und zwei zusätzliche Fehler. Beim roten Netz die Lösung unten spannen, 141 eingeben, ausleuchten und bergen. Mit Strom wird der erreichbare Teil angezeigt. Zahl wechselt zwischen Ziel und Restbedarf.
 

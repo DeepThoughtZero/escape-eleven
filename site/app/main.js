@@ -1,3 +1,4 @@
+import { project, caption, music, voice, silence } from './media.js';
 import { session, storeFor } from './runtime.js';
 import { city } from './city.js';
 import { games, boards, levels } from './register.js';
@@ -6,15 +7,22 @@ import { grid } from '../games/grid.js';
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), dialog = $('#modal');
 const teams = [
-  ['CODE RED','CR-01','#ff393f','ϟ','Thermal-Visor'],
-  ['SUBZERO','SZ-02','#00baff','❄','Cryo-Spiegel'],
-  ['MATRIX RUNNERS','MR-03','#00f58a','▦','Matrix-Schieber']
+  ['CODE RED','CR-01','#ff393f','Thermal-Visor'],
+  ['SUBZERO','SZ-02','#00baff','Cryo-Spiegel'],
+  ['MATRIX RUNNERS','MR-03','#00f58a','Matrix-Schieber']
 ];
 const store = storeFor(undefined, 'escape-eleven:pilot');
 const saved = store.read();
 const profile = { team: null, level: 1, sound: true, wins: {}, boards: {}, ...saved };
 if (!levels.includes(profile.level)) profile.level = 1;
 let current, game, context;
+function mix(){
+  const enabled=profile.sound && profile.music!==false;
+  $('#music').textContent=profile.music===false?'♫ Aus':'♫ Musik';
+  $('#music').ariaPressed=String(profile.music!==false);
+  music(context,enabled && game?.state!=='paused' ? (game?.state==='running'?'game':'menu'):null);
+}
+$('#music').onclick=()=>{profile.music=profile.music===false;mix();save();};
 function save() {
   store.write(profile);
   $('#storage').textContent = store.local ? '' : 'Nur für diese Sitzung';
@@ -30,7 +38,8 @@ function beep(f = 460, length = .1) {
 }
 function sound() {
   $('#sound').textContent = profile.sound ? '◖)) Ton an' : '◖× Ton aus';
-  if (!profile.sound) context?.suspend();
+  if (!profile.sound){silence();context?.suspend();}
+  mix();
 }
 document.addEventListener('pointerdown', unlock);
 document.addEventListener('keydown', unlock);
@@ -38,6 +47,7 @@ function unlock() {
   if (!profile.sound || !window.AudioContext) return;
   context ??= new AudioContext();
   if (context.state === 'suspended') context.resume();
+  mix();
 }
 $('#sound').onclick = () => {
   profile.sound = !profile.sound;
@@ -52,6 +62,7 @@ function buttons(parent, items) {
   }
 }
 function modal(title, text, items) {
+  dialog.className='';
   dialog.innerHTML = '<h2></h2><p></p><nav></nav>';
   dialog.querySelector('h2').textContent = title;
   dialog.querySelector('p').textContent = text;
@@ -62,8 +73,10 @@ function modal(title, text, items) {
 }
 dialog.oncancel = e => { e.preventDefault(); };
 function cleanup() {
+  silence();
   game?.save(); game?.close(); game = null;
   dialog.close();
+  mix();
   $('#pause').hidden = true;
   stage.className = '';
   stage.replaceChildren();
@@ -71,17 +84,36 @@ function cleanup() {
 function theme(i) {
   document.documentElement.style.setProperty('--accent', teams[i][2]);
 }
+function cover(){
+  cleanup();
+  stage.className='cover panel';
+  stage.innerHTML=`<div class="cinema"></div><div class="cover-title">
+    <small>OPERATION // NACHSCHLAG</small>
+    <h1>Escape <i>Eleven</i></h1><h2>Die Revanche</h2>
+    <button id="enter">${profile.team==null?'Funk starten':'Weiterspielen'} <span>▶</span></button></div>`;
+  project($('.cinema'));
+  $('#enter').onclick=()=>{
+    if(profile.team==null)welcome();
+    else {
+      hub();
+      voice(profile.sound,'back');
+      $('.sky').insertAdjacentHTML('beforeend',`<aside>${caption('back')}</aside>`);
+    }
+  };
+}
 function welcome() {
   cleanup(); theme(0);
   stage.className = 'welcome panel';
-  stage.innerHTML = `<div class="sky">${city(0)}</div>
-    <div class="brief"><small>FUNK // E.L.E.V.E.N.</small><h1>Die Revanche</h1>
-    <p>Ihr habt die Zwölf gerettet. Aber nur, weil jemand Kuchen auf meine Tastatur gekrümelt hat. Nochmal?</p>
-    <strong>ZENTRALE // Es war ihr eigener Kuchen.</strong><h2>Wähle dein Team</h2></div><nav class="teams"></nav>`;
-  teams.forEach(([name, token, color, icon, tool], i) => {
+  stage.innerHTML = `<div class="sky"></div>
+    <div class="brief"><small>FUNK // E.L.E.V.E.N.</small>
+    <p>${caption('hello').split('// ')[1]}</p>
+    <strong>${caption('chief')}</strong><h2>Wähle dein Team</h2></div><nav class="teams"></nav>`;
+  project($('.sky'));
+  voice(profile.sound,'hello','chief');
+  teams.forEach(([name, token, color, tool], i) => {
     const b = document.createElement('button');
     b.style.setProperty('--accent',color);
-    b.innerHTML = `<em>${icon}</em><small>${token}</small><b>${name}</b><span>${tool}</span>`;
+    b.innerHTML = `<img alt="" src="./assets/show/${['red','blue','green'][i]}.webp"><small>${token}</small><b>${name}</b><span>${tool}</span>`;
     b.onclick = () => { profile.team = i; save(); beep(650); hub(); };
     $('.teams').append(b);
   });
@@ -98,6 +130,7 @@ function hub() {
     <div class="row"><h2>${level === 4 ? 'Geburtstagsakte' : level===12?'Meisterklasse':'Neonviertel'}</h2>
     <select aria-label="Level">${levels.map(l=>`<option ${l===level?'selected':''} value="${l}">Level ${l}${l===4?' · Feier':''}</option>`).join('')}</select></div>
     <nav class="missions"></nav>`;
+  project($('.sky'));
   $('#team').onclick = welcome;
   $('select').onchange = e => { profile.level = Number(e.target.value); save(); hub(); };
   for (const item of [...games, ...boards.filter(b=>b.level===level)]) {
@@ -105,9 +138,11 @@ function hub() {
     const b = document.createElement('button');
     const resumed = profile.boards[id];
     b.dataset.id = id;
-    b.innerHTML = `<em>${item.icon}</em>${item.name}<span>${resumed?'↻':profile.wins[id]?'✓':'›'}</span>`;
+    const art=item.rows?8:games.indexOf(item);
+    b.style.setProperty('--pos', (art%3)*50+'% '+Math.floor(art/3)*50+'%');
+    b.innerHTML = `<em aria-hidden="true"></em>${item.name}<span>${resumed?'↻':profile.wins[id]?'✓':'›'}</span>`;
     b.onclick = () => {
-      current = {...item, id, level:item.level ?? level};
+      current = {...item, clip:item.rows?'net':item.id, art,id, level:item.level ?? level};
       if (item.rows && resumed) return launch();
       explain();
     };
@@ -115,15 +150,18 @@ function hub() {
   }
 }
 function explain() {
-  modal(current.name, current.help(current.level), [
+  voice(profile.sound,current.clip);
+  modal(current.name, current.help(current.level)+'\n\n'+caption(current.clip), [
     ['Start',()=>launch()], ...(current.rows ? [] : [['Training',()=>launch(true)]]), ['Zurück',hub]
   ]);
+  dialog.className='briefing';
+  dialog.style.setProperty('--pos',(current.art%3)*50+'% '+Math.floor(current.art/3)*50+'%');
 }
 function pause() {
   if (game?.state !== 'running') return;
-  game.pause(); game.save();
+  game.pause(); game.save(); silence(); mix();
   modal('Pause',current.help(current.level),[
-    ['Weiter',()=>game.resume()], ['Neustart',()=>restart()], ['Zentrale',hub]
+    ['Weiter',()=>{game.resume();mix();}], ['Neustart',()=>restart()], ['Zentrale',hub]
   ]);
 }
 function restart() {
@@ -166,16 +204,28 @@ function launch(training = false) {
       save(); beep(win?880:160,.35);
       $('#pause').hidden = true;
       const detail = e.payload.metrics.summary || '';
-      const line = win ? (first?'★ Funkenjäger freigeschaltet! Zentrale an alle Teams. Das erste Licht brennt!':'E.L.E.V.E.N. // Mein Toaster wird mich auslachen!') :
-        'E.L.E.V.E.N. // Noch eine Runde? Ich räume die Krümel weg.';
+      const track=!win?'lose':first?'first':rows?'clear':level===4?'legend':'win';
+      const line = (first?'★ Funkenjäger freigeschaltet! ':'')+caption(track);
+      mix(); voice(profile.sound,track);
       modal(win?'Sieg!':'Abgefangen',detail+' '+line, [
         [win?'Zentrale':'Nochmal',win?hub:restart],
         [win?'Nochmal':'Zentrale',win?restart:hub],
         ...(!win && !training ? [['Training',()=>launch(true)]]:[])
       ]);
+      dialog.className=win?'victory':'loss';
+      if(win&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        for(let i=0;i<32;i++){
+          const spark=document.createElement('i');
+          spark.className='shard';
+          spark.style.setProperty('--angle',i*11.25+'deg');
+          spark.style.setProperty('--range',(125+i%5*35)+'px');
+          dialog.append(spark);
+          spark.onanimationend=()=>spark.remove();
+        }
+      }
     }
   });
-  game.start();
+  game.start(); mix();
 }
 $('#home').onclick = () => game?.state==='running' ? pause() : hub();
 $('#pause').onclick = pause;
@@ -185,4 +235,4 @@ document.addEventListener('visibilitychange',()=> { if(document.hidden) pause();
 document.addEventListener('keydown',e=> {
   if (e.key==='Escape' && !dialog.open) pause();
 });
-sound(); save(); hub();
+sound(); save(); cover();

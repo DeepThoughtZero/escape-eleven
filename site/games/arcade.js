@@ -10,6 +10,11 @@ export function duel(factory) {
     const canvas=document.createElement('canvas');
     canvas.width=720;canvas.height=420;
     const c=canvas.getContext('2d');
+    const still=matchMedia('(prefers-reduced-motion: reduce)');
+    const art=new Image();
+    art.src='./assets/show/arcade.webp';
+    const sparks=[];
+    let flashUntil=0, flashColor;
     const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent');
     const haze=c.createRadialGradient(360,200,5,360,200,430);
     haze.addColorStop(0,'#14283a');haze.addColorStop(1,'#040a0f');
@@ -26,6 +31,31 @@ export function duel(factory) {
     let resetStick;
     let frame,last=0,credit=0,active=false,held=new Set(),cells=[];
     const dt=1/120;
+    function effects(){
+      if(still.matches)return;
+      const t=clock();
+      if(t<flashUntil){
+        c.save();c.strokeStyle=flashColor;c.shadowColor=flashColor;c.shadowBlur=22;
+        c.lineWidth=7;c.globalAlpha=(flashUntil-t)/270;c.strokeRect(1,1,718,418);c.restore();
+      }
+      while(sparks.length&&t-sparks[0].t>380)sparks.shift();
+      for(const p of sparks){
+        const age=(t-p.t)/380;
+        pen.circle(p.x+p.vx*age,p.y+p.vy*age+36*age*age,3*(1-age),p.color);
+      }
+    }
+    function burst(note){
+      if(still.matches||game.cells)return;
+      const t=clock();
+      flashColor=note<180?'#ff5362':'#69f9ff';flashUntil=t+270;
+      const id=ctx.mission.clip;
+      const x=id==='pong'?game.x:id==='catch'?game.x:id==='data'?60+(game.pos%11)*60:360;
+      const y=id==='pong'?game.by:id==='catch'?372:id==='data'?27+Math.floor(game.pos/11)*46:208;
+      for(let j=0;j<12;j++){
+        const angle=j*Math.PI/6;
+        sparks.push({x,y,vx:Math.cos(angle)*(40+j*4),vy:Math.sin(angle)*63-19,t,color:flashColor});
+      }
+    }
     function draw(){
       if(game.outcome){
         active=false;
@@ -34,12 +64,19 @@ export function duel(factory) {
       const line=game.score();
       if(hud.textContent!==line)hud.textContent=line;
       if(game.message!==undefined){say(game.message);delete game.message;}
-      if(game.note){beep(game.note,.15);game.note=0;}
+      if(game.note){burst(game.note);beep(game.note,.15);game.note=0;}
       if(game.cells) return game.render(cells);
       pen.rect(0,0,720,420,haze);
       for(let x=0;x<720;x+=40)pen.rect(x,0,1,420,'#38516a52');
       for(let y=10;y<420;y+=40)pen.rect(0,y,720,1,'#38516a52');
+      if(art.naturalWidth){
+        const n=ctx.mission.art;
+        c.save();c.globalAlpha=.115;
+        c.drawImage(art,n%3*300+3,Math.floor(n/3)*300+65,294,171,0,0,720,420);
+        c.restore();
+      }
       game.render(pen);
+      effects();
       for(const x of [0,714])for(const y of [0,414]){
         pen.rect(x,y,6,6,accent);
       }

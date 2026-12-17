@@ -66,13 +66,13 @@ def check():
         name = raw.decode()
         inspect(name, words)
         require(mode in (b'100644', b'100755') and kind == b'blob', 'Link oder Untermodul')
-        require(re.fullmatch(r'(?:LICENSE|[A-Z_]+\.md|\.gitignore|\.githooks/(?:pre-commit|commit-msg)|(?:site|tools|tests)/(?:[\w-]+/)*[\w-]+\.(?:html|css|js|mjs|cjs|sh|py|json|woff2|txt))', name),
+        require(name in REVIEWED or re.fullmatch(r'(?:LICENSE|[A-Z_]+\.md|\.gitignore|\.githooks/(?:pre-commit|commit-msg)|(?:site|tools|tests)/(?:[\w-]+/)*[\w-]+\.(?:html|css|js|mjs|cjs|sh|py|json|woff2|txt))', name),
                 'Datei außerhalb der erlaubten Projektstruktur')
         files.add(name)
         data = git('cat-file', 'blob', oid)
-        # Exact byte identities only for reviewed third-party fonts and license texts.
+        # Media and fonts are individually reviewed, including metadata.
         if name in REVIEWED:
-            require(digest(data) == REVIEWED[name], 'geänderte Schrift oder Lizenz')
+            require(digest(data) == REVIEWED[name], 'geänderte geprüfte Datei')
             continue
         require(b'\0' not in data and not name.endswith('.woff2'), 'ungeprüfte Binärdatei')
         try:
@@ -113,8 +113,54 @@ def main():
         raise SystemExit('Aufruf siehe AGENTS.md')
 
 
-# Public font distribution, including original attribution.
+# Approved project assets and original font attribution.
 REVIEWED = {
+    'site/assets/show/arcade.webp': (
+        '4df7484b7fc87de4469ed0e1b8c61eb1' 'fa33160cbdb03c9bb8a4e6be948d899a'),
+    'site/assets/show/back.mp3': (
+        '7ef3ac3149d72b13a041b0bfbe50c5ae' 'b0fdeecdccc38044e37435532653afe9'),
+    'site/assets/show/balance.mp3': (
+        '28748901e8cce45498140bac6c38ba71' '966be25de7e07c6a99c2cfbcdeae3fa1'),
+    'site/assets/show/blue.webp': (
+        '81deeb6546622f6127defcc3f291d9f5' '32ab7bf9af7949dc44f9a0db3c19da65'),
+    'site/assets/show/catch.mp3': (
+        '53c66605877621c81001567e7f83d05d' '21945187b911a5d0824eb030eb9cf400'),
+    'site/assets/show/chief.mp3': (
+        '5c38ae74680ad48bfb827c3f6e56905b' '75fb4024853a792940176ae4630c48f2'),
+    'site/assets/show/clear.mp3': (
+        '3380268caacf03d9a512e8c0f9646a18' '878c7cd51f6682a937f9174d1dd04b06'),
+    'site/assets/show/data.mp3': (
+        '848bf2a48e4ebff8e29ff7e266f15179' 'a72c13d13c5e9c102e702292d227c18c'),
+    'site/assets/show/echo.mp3': (
+        'e3af12cfb6af7a17f3dd7d0bcab477ee' 'cc7e686996617fdbd55fe8674e74698c'),
+    'site/assets/show/energy.mp3': (
+        '844082db85fe6d4d9adf755a1114366b' '491b5fa8c657e0da1d78ce46745bf920'),
+    'site/assets/show/first.mp3': (
+        '96534f85da46662c94ea26d4b2f8aca3' '106dc9d8cf31cd027e1ee726bf6590e6'),
+    'site/assets/show/green.webp': (
+        'b742ceb5c53db86d1dc4221fb0ce58d4' '4fd9904076bcd5e67e0f5609a9cf5176'),
+    'site/assets/show/hello.mp3': (
+        '0391a7028dfd4939a1358de1ade2d704' 'cff91f3ddcb070c597ee8794c69cd8ba'),
+    'site/assets/show/legend.mp3': (
+        '2e5321d7e1083d36c559dc4482bb9db5' '94ff19e94919a08d21075a6f2fd37220'),
+    'site/assets/show/lose.mp3': (
+        'f7560b70950fd2bd0aed2642f842d79f' '4a53d7439c190efe29f0cc4a08e5be4b'),
+    'site/assets/show/net.mp3': (
+        'bff3843b01c23d22ba8427511b780309' '46f36d35c872fcf79aac6bbcf9e7596c'),
+    'site/assets/show/pong.mp3': (
+        '865338f298a75ddd3038f43ccfb6bae2' '1e0db3834a68181305f71caffb102f17'),
+    'site/assets/show/quick.mp3': (
+        'be8612bf65d1866f8bf85f0adcab65d8' 'daeef62ef5fdb46bb490b58b65ed1c0e'),
+    'site/assets/show/red.webp': (
+        'ca1d2d9bb26564ebd96da6473698c23e' '7e5c5fb3775409424c3385671c15f92d'),
+    'site/assets/show/reflex.mp3': (
+        '46dd4a77eaed52e1b14811fbce56ba6b' 'a56288f1b87e39f12f39283c9c43f2dd'),
+    'site/assets/show/sky.mp4': (
+        '817a3783dae31ba1f038c6ed20822c7f' '6951917907c3490edc918a0046554c52'),
+    'site/assets/show/sky.webp': (
+        'be2de775547f3c5a8c0f55eb525a009a' 'eab0779add0b34bfe85bcd5a6bdbca35'),
+    'site/assets/show/win.mp3': (
+        '4108affccdd0bf29dc8ed9131b197252' '2de403a71beae2d4df06ccfa49f35274'),
     'site/assets/fonts/OFL-Rajdhani.txt': (
         'f62ef357d3a1c3d27edd35a6e1ba350e' '8a8d13499797964eeadefbf0b3b15d1f'),
     'site/assets/fonts/OFL-ShareTechMono.txt': (

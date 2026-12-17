@@ -2,7 +2,7 @@
 
 **Öffentliches Repository.** Vor jedem Commit sind die [Datenschutz- und Prüfregeln](AGENTS.md) verbindlich. Der gesamte Verlauf ist als öffentlich zu behandeln.
 
-**Welle 2** · Acht Duelle auf je zwölf Stufen, 36 Teamnetze und ein separates Schlussnetz stehen im freien Spiel bereit. Level 4 ist die Geburtstagsakte. Die erste gewonnene Mission schaltet den Titel Funkenjäger frei.
+**Welle 2** · Acht Duelle auf je zwölf Stufen, 36 Teamnetze und ein separates Schlussnetz stehen im freien Spiel bereit. Level 4 ist die Geburtstagsakte. Die erste gewonnene Mission schaltet den Titel Funkenjäger frei. „Funk starten“ aktiviert die Begrüßung. Der Ton lässt sich vor dem Einstieg abschalten. Die Musik hat einen eigenen Schalter. Bei reduzierter Bewegung bleibt die Stadt ein Standbild.
 
 ## Lokal ausprobieren
 
@@ -49,4 +49,4 @@ Die Spielprobe verwendet ein lokales Profil und bietet direkte Levelwahl. Persö
 
 ## Lizenz
 
-Der eigene Quellcode und die zugehörige Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Für die eingebetteten Schriftarten gelten die mitgelieferten SIL Open Font Licenses für [Rajdhani](site/assets/fonts/OFL-Rajdhani.txt) und [Share Tech Mono](site/assets/fonts/OFL-ShareTechMono.txt).
+Der eigene Quellcode und die zugehörige Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Bild-, Video- und Sprachdateien sind von dieser Lizenz ausgenommen. Siehe [Medienverzeichnis](QUELLEN.md). Für die eingebetteten Schriftarten gelten die mitgelieferten SIL Open Font Licenses für [Rajdhani](site/assets/fonts/OFL-Rajdhani.txt) und [Share Tech Mono](site/assets/fonts/OFL-ShareTechMono.txt).

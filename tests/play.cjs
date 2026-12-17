@@ -7,17 +7,38 @@ module.exports = async function(browser, url, dir) {
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.message);});
   const tap=selector=>page.locator(selector).first().tap();
   async function shot(name){
-    await page.screenshot({path:dir+'/'+name+'.png'});
+    await page.screenshot({animations:'disabled',path:dir+'/'+name+'.png'});
     const overflow=await page.evaluate(()=>[...document.querySelectorAll('body,main,button,nav')].filter(e=>
       e.scrollWidth>e.clientWidth+2||e.getBoundingClientRect().bottom>innerHeight+1).map(e=>e.tagName+':'+e.className));
     assert.deepEqual(overflow,[],name+JSON.stringify(overflow));
   }
+  await page.addInitScript(()=>{
+    window.clips=[];
+    document.addEventListener('playing',e=>{if(e.target instanceof HTMLVideoElement)window.movie=true;},true);
+    const play=HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play=function(){
+      if(this instanceof HTMLAudioElement)this.addEventListener('playing',()=>window.clips.push(this),{once:true});
+      return play.call(this);
+    };
+  });
   await page.goto(url);
   await page.evaluate(()=>document.fonts.ready);
+  await page.waitForFunction(()=>window.movie&&document.querySelector('video').currentTime>0);
+  await shot('cover');
+  await page.setViewportSize({width:1280,height:720});
+  await shot('intro-wide');
+  await page.setViewportSize({width:360,height:640});
+  await tap('#enter');
+  await page.waitForFunction(()=>window.clips.some(a=>a.src.endsWith('/hello.mp3')));
   await shot('welcome');
+  await tap('#sound');
+  assert.ok(await page.evaluate(()=>window.clips.every(a=>a.paused)));
+  await tap('#sound');
+  await page.emulateMedia({reducedMotion:'reduce'});
   await tap('.teams button');
   await page.selectOption('select','4');
   await shot('hub');
+  assert.ok(await page.evaluate(()=>document.querySelector('video').paused));
   await tap('[data-id="net-4-0"]');
   await tap('dialog button');
   await shot('board');
@@ -31,6 +52,7 @@ module.exports = async function(browser, url, dir) {
     if(k===6){
       await tap('#controls button:nth-child(3)');
       await page.reload();
+      await tap('#enter');
       await tap('[data-id="net-4-0"]');
       await shot('resumed');
     }

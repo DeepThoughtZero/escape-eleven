@@ -21,4 +21,18 @@ Erster Versuch auf normaler Stufe. Die Erleichterung nach zwei und drei Niederla
 
 - Die lokalen Schriftfamilien Rajdhani und Share Tech Mono liegen mit den zugehörigen Lizenz- und Urheberhinweisen unter `site/assets/fonts/`. Diese Hinweise vollständig erhalten.
 - Die beiden unabhängigen Brettprüfer und der Kandidatengenerator liegen in `tools/`. Die [Testanleitung](SPIELLEITUNG_ANLEITUNG.md) beschreibt die Prüfwerte.
-- Stimmen, Film, Musik und Grafiken vor Aufnahme ins Repository auf Herkunft, Nutzungsrechte, private Inhalte und versteckte Metadaten prüfen. Nur die freigegebenen Endfassungen dokumentieren.
+- Weitere Stimmen, Filme, Musik und Grafiken vor Aufnahme ins Repository auf Herkunft, Nutzungsrechte, private Inhalte und versteckte Metadaten prüfen. Nur die freigegebenen Endfassungen dokumentieren.
+
+## Spielmedien
+
+Die Bilder und gesprochenen Rollen sind fiktiv. Die Dateien in `site/assets/show/` sind Endfassungen für das Spiel und werden separat vom MIT-lizenzierten Quellcode geführt.
+
+| Dateien | Herkunft und Prüfung |
+|---|---|
+| `sky.webp` und `sky.mp4` | Generierte Stadtszene mit schwebendem Maschinenauge, daraus animierter viersekündiger Film ohne Ton. Standbild und Bildfolge auf Personen, Schrift und Orte gesichtet. |
+| `red.webp`, `blue.webp`, `green.webp` | Drei stilisierte Teamillustrationen aus dem Spielbestand mit verdeckten Gesichtern. |
+| `arcade.webp` | Generierte Tafel mit neun Spielmotiven, ohne Text oder Fotos. |
+| MP3-Dateien | 13 synthetische Ansagen der Gegenspielerin und vier der Zentrale. Keine Aufnahmen von Beteiligten. Wortlaut in `site/content/lines.js`, alle Clips per Rücktranskription geprüft. Keine Verwendung zum Training von Sprachmodellen. |
+| Musik und Effekte | Eigene Synthesizer-Sequenz und generierte Signaltöne im Browser. |
+
+Die exportierten Dateien wurden ohne private Metadaten abgelegt und mit einzelnen Prüfsummen erfasst. Keine Rohdaten oder Stimmmuster veröffentlichen.

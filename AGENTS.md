@@ -7,7 +7,7 @@ Dieses **gesamte Repository einschließlich aller früheren Commits** ist für d
 - Namen, Initialen, Spitznamen, Fotos, Originalstimmen oder andere Merkmale realer Kinder und Spielleitender. Keine persönlichen Widmungen, Gästelisten, Ortsangaben, Termine, Adressen oder Rückschlüsse auf private Veranstaltungen. Fiktive Figuren und die drei Teamnamen sind erlaubt.
 - Private Schlüssel, Zugangsdaten, Sitzungsdaten, Konfigurationsdateien, Protokolle und Spielstände. Keine Benutzernamen, Rechnernamen, privaten Pfade, Netzwerkdaten, Hardwareangaben, lokalen Dienste oder Hinweise auf die Arbeitsumgebung. Nur portable Startanleitungen und neutrale Testdaten.
 - Keine Rohmedien, persönlichen Druckvorlagen, internen Inventare oder Archive. Private Unterlagen bleiben ganz außerhalb dieses Ordners. Keine fremden Git-Verläufe einbinden. Keine privaten Daten in Branches, Tags, Commit-Texten, Issues oder Pull Requests.
-- Neue Medien erst nach Prüfung von Bild, Ton, Text, QR-Ziel, Metadaten, Vorschaubildern und Nutzungsrechten zulassen. Derzeit sind nur die exakt geprüften Schriften und zugehörigen Lizenztexte als Sonderfälle freigegeben. Die Urheberhinweise darin bewahren.
+- Neue Medien erst nach Prüfung von Bild, Ton, Text, QR-Ziel, Metadaten, Vorschaubildern und Nutzungsrechten zulassen. Freigaben gelten nur für die in `REVIEWED` mit ihrem exakten SHA-256-Wert hinterlegten Schriften, Lizenztexte und einzeln geprüften Spielmedien. Bei Austausch alle Prüfungen erneut durchführen. Keine pauschale Freigabe über Dateiendungen. Die Urheberhinweise darin bewahren.
 
 ## Einmal pro lokalem Klon
 
