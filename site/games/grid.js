@@ -1,0 +1,193 @@
+export function topology(rows) {
+  const size=rows.length, nodes=[], edges=[];
+  rows.forEach((line,y)=>[...line].forEach((ch,x)=>{
+    if (+ch) nodes.push({x,y,n:+ch});
+  }));
+  nodes.forEach((a,i)=>{
+    for (const horizontal of [true,false]) {
+      const j=nodes.findIndex((b,k)=>k>i && (horizontal?a.y===b.y:a.x===b.x));
+      if(j>=0) edges.push({i,j,a,b:nodes[j],horizontal});
+    }
+  });
+  return {nodes,edges,size};
+}
+function crosses(h,v) {
+  if(h.horizontal===v.horizontal) return false;
+  if(!h.horizontal) return crosses(v,h);
+  return h.a.x<v.a.x && v.a.x<h.b.x && v.a.y<h.a.y && h.a.y<v.b.y;
+}
+export function component(edges,w,start) {
+  const set=new Set([start]);
+  for(const node of set) edges.forEach(({i,j},k)=>{
+    if(w[k] && (node===i || node===j)) set.add(node===i?j:i);
+  });
+  return set;
+}
+export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,input,signal}) {
+  const {rows,solution,id}=mission;
+  const {nodes,edges,size}=topology(rows);
+  const original=mission.level===4;
+  const team=+id.split('-').at(-1);
+  const total=solution.reduce((a,b)=>a+b,0), doubles=solution.filter(n=>n===2).length;
+  const code=String(total)+doubles;
+  const hash=original?['GRID-84','GRID-62','GRID-48'][team]:'NETZ ONLINE';
+  let w=solution.map(()=>0), past=[], future=[], selected=-1, lit, hints=0, hint=0, drag, skipClick=false;
+  let phase='board', failures=0, remaining=false;
+  const key=i=>String.fromCharCode(65+nodes[i].x)+(nodes[i].y+1);
+  const complete=()=>w.every((v,k)=>solution[k]===v);
+  const valid=a=>Array.isArray(a)&&a.length===w.length&&a.every(v=>[0,1,2].includes(v));
+  const counts=()=>nodes.map((_,n)=>edges.reduce((s,e,k)=>s+((e.i===n||e.j===n)?w[k]:0),0));
+  const snapshot=()=>({w,past,future,hints,phase,failures});
+  const save=()=>event('board');
+  function paint() {
+    const degree=counts();
+    hud.textContent=`${degree.filter((v,i)=>nodes[i].n===v).length}/${nodes.length} versorgt · ${remaining?'Restbedarf':'Sollzahlen'}`;
+    nodes.forEach((node,i)=>{
+      const b=field.querySelector('[data-node="'+i+'"]');
+      const left=node.n-degree[i];
+      b.textContent=remaining?left:node.n;
+      b.className=[i===selected?'pick':'',!left?'full':'',lit?(lit.has(i)?'powered':'island'):''].join(' ');
+      b.setAttribute('aria-label',key(i)+', Ziel '+node.n+', noch '+left);
+    });
+    let lines='';
+    edges.forEach(({a,b,horizontal,i},k)=>{
+      for(let n=0;n<w[k];n++){
+        const d=w[k]===1?0:n?6:-6;
+        const pos=p=>`${p.x*100+50+(horizontal?0:d)},${p.y*100+50+(horizontal?d:0)}`;
+        lines+=`<path d="M${pos(a)} L${pos(b)}" class="${lit?.has(i)?'live':''}"/>`;
+      }
+    });
+    field.querySelector('svg').innerHTML=lines;
+    controls.children[0].disabled=!past.length;
+    controls.children[1].disabled=!future.length;
+  }
+  function change(k,value) {
+    past=[...past.slice(-249),w]; future=[]; w=w.slice(); w[k]=value;
+    selected=-1; hint=0; lit=null; beep(240+value*160);
+    paint(); save();
+    if(complete()) return lock();
+    if(counts().every((n,i)=>n===nodes[i].n)) return test();
+    say('E.L.E.V.E.N. // Keine Leitung quer durch eine andere!');
+  }
+  function connect(n) {
+    if(selected===-1 || n===selected) {
+      selected=selected===n?-1:n; lit=null; paint();
+      return say(selected<0?'Kontakt gelöst.':key(n)+' gewählt. Tippe auf die nächste Zahl in derselben Reihe oder Spalte.');
+    }
+    const k=edges.findIndex(({i,j})=>i===n&&j===selected||j===n&&i===selected);
+    selected=-1; paint();
+    if(k<0) return say('Nur bis zur nächsten Zahl und niemals schräg.');
+    if(edges.some((e,j)=>w[j]&&crosses(edges[k],e))) return say('Diese Gummis würden sich kreuzen.');
+    const degree=counts();
+    const full=[edges[k].i,edges[k].j].some(i=>degree[i]>=nodes[i].n);
+    if(full && !w[k]) return say('Einer der Kontakte ist bereits voll.');
+    change(k,full?0:(w[k]+1)%3);
+  }
+  function test() {
+    lit=component(edges,w,Math.max(selected,0));
+    paint(); beep(740);
+    say(`Stromtest ab ${key(Math.max(selected,0))}: ${lit.size} von ${nodes.length} verbunden. ${lit.size<nodes.length?'Gestrichelt = ohne Strom.':'Ein gemeinsames Netz!'}`);
+  }
+  function tip() {
+    const wrong=w.findIndex((v,i)=>v>solution[i]);
+    const k=wrong>=0?wrong:solution.findIndex((v,i)=>v>w[i]);
+    const {i,j}=edges[k];
+    hints++; hint++; save();
+    if(hint===1) return say(wrong>=0?'Eine Strecke hat zu viele Gummis. Noch ein Tipp zeigt sie.':'Suche Engstellen. Eine Insel darf nie allein bleiben. Noch ein Tipp markiert zwei Zahlen.');
+    selected=-1; lit=new Set([i,j]); paint();
+    say(hint===2?`Prüfe ${key(i)} und ${key(j)}. Nochmal tippen für die Anzahl.`:
+      `${key(i)} ↔ ${key(j)}: ${solution[k]} Gummis. ${wrong>=0?'Löse die Strecke und spanne neu.':'So bleibt die einzige vollständige Lösung möglich.'}`);
+  }
+  function undo(from,to) {
+    if(!from.length)return;
+    to.push(w); w=from.pop(); selected=-1; lit=null; hint=0;
+    paint(); save(); say('Leitungen aktualisiert.');
+  }
+  function board() {
+    phase='board'; field.className='grid'; field.style.setProperty('--n',size);
+    field.innerHTML=`<svg preserveAspectRatio="none" viewBox="0 0 ${size*100} ${size*100}"></svg>`;
+    controls.replaceChildren();
+    buttons(controls,[['↶',()=>undo(past,future)],['↷',()=>undo(future,past)],
+      ['Strom',test],['Tipp',tip],['Zahl',()=>{remaining=!remaining;paint();}],
+      ['Reset',()=>{if(confirm('Netz leeren?')){past.push(w);future=[];w=w.map(()=>0);selected=-1;lit=null;paint();save();}}]]);
+    ['Rückgängig','Wiederholen','Stromtest','Tipp','Restbedarf umschalten','Netz zurücksetzen'].forEach((label,i)=>controls.children[i].ariaLabel=label);
+    nodes.forEach(({x,y},i)=>{
+      const b=document.createElement('button');
+      b.style.gridArea=`${y+1} / ${x+1}`; b.dataset.node=i;
+      b.onclick=e=>{if(!skipClick || !e.detail) input(i);skipClick=false;};
+      b.onpointerdown=()=>{drag=i;skipClick=false;};
+      b.onpointerup=e=>{
+        const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-node]');
+        if(target && drag!=null && +target.dataset.node!==drag){
+          selected=drag; input(+target.dataset.node); skipClick=true;
+        }
+        drag=null;
+      };
+      field.append(b);
+    });
+    paint();
+    say('Zwei Zahlen antippen oder ziehen. Nochmal verbinden für Doppel oder Entfernen.');
+  }
+  function lock() {
+    phase='lock';save();beep(800);
+    field.className='lock'; controls.replaceChildren();
+    hud.textContent='Stromkreis geschlossen';
+    if(!original) return torch();
+    field.innerHTML=`<h2>Schloss · ${names[team]}</h2><label>Gummis + Doppelstrecken<input maxlength="3" inputmode="numeric" autocomplete="off" placeholder="– – –"></label>`;
+    const box=field.querySelector('input');
+    const check=()=>{
+      if(box.value.trim()===code) return torch();
+      failures++;save();beep(100);
+      say(failures>=2?`${total} Gummis und ${doubles} Doppelstrecken. Tippe ${code}.`:'Zähle beide Gummis einer Doppelstrecke einzeln. Hänge die Zahl der Doppelstrecken an.');
+    };
+    box.onkeydown=e=>{if(e.key==='Enter')check();};
+    buttons(controls,[['Öffnen',check],['Nachzählen',()=>{
+      say(`${total-2*doubles} einzelne Gummis plus ${doubles} doppelte Strecken. Erst Gesamtzahl, dann Doppelstrecken.`);
+    }]]);
+    say('Zuerst alle Gummis zählen, dann die Anzahl der Doppelstrecken anhängen.');
+  }
+  function torch() {
+    phase='torch'; save(); beep(950);
+    hud.textContent='Blackout-Fenster';
+    field.className='torch'; field.innerHTML=`<b>${hash}</b>`;
+    const move=e=>{
+      const r=field.getBoundingClientRect();
+      field.style.setProperty('--x',e.clientX-r.left+'px');
+      field.style.setProperty('--y',e.clientY-r.top+'px');
+    };
+    field.onpointermove=field.onpointerdown=move;
+    controls.replaceChildren();
+    buttons(controls,[['Alles ausleuchten',()=>{
+      field.classList.add('bright'); beep(1200);
+      controls.replaceChildren();
+      buttons(controls,[['Bergen',()=>finish('win',{summary:hash+' · '+total+' Gummis',hints},hints?['tip']:[])]]);
+      say('Zentrale // Signal gefunden. Jetzt bergen!');
+    }]]);
+    say('Bewege deinen Lichtkegel über das Fenster und leuchte es ganz aus.');
+  }
+  return {
+    snapshot, input:connect,
+    start(s){
+      if(valid(s?.w)){
+        w=s.w; past=s.past?.filter(valid)??[]; future=s.future?.filter(valid)??[];
+        hints=s.hints||0; failures=s.failures||0;
+      }
+      document.addEventListener('keydown',e=>{
+        if(phase!=='board'||document.querySelector('dialog[open]'))return;
+        const b=document.activeElement;
+        if(!b?.hasAttribute('data-node'))return;
+        const n=+b.dataset.node;
+        const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+        if(!d)return;
+        e.preventDefault();
+        for(let i=1;i<size;i++){
+          const k=nodes.findIndex(p=>p.x===nodes[n].x+i*d[0]&&p.y===nodes[n].y+i*d[1]);
+          if(k>=0){field.querySelector('[data-node="'+k+'"]').focus();break;}
+        }
+      },{signal});
+      if(complete()) return s?.phase==='torch'?torch():lock();
+      board();
+    },
+    pause(){drag=null;},resume(){},destroy(){}
+  };
+}

@@ -3,7 +3,7 @@ export const RULES = 1;
 export const SCHEMA = 1;
 export const KEY = 'eleven-revanche:probe';
 
-export function storeFor(storage = () => window.localStorage) {
+export function storeFor(storage = () => window.localStorage, key = KEY) {
   let memory = null;
   let local = true;
   return {
@@ -11,7 +11,7 @@ export function storeFor(storage = () => window.localStorage) {
     read() {
       if (local) {
         try {
-          const raw = storage().getItem(KEY);
+          const raw = storage().getItem(key);
           if (!raw) return null;
           const data = JSON.parse(raw);
           if (data.schema !== SCHEMA || data.rules !== RULES) return null;
@@ -23,7 +23,7 @@ export function storeFor(storage = () => window.localStorage) {
     write(data) {
       memory = { ...data, schema: SCHEMA, rules: RULES };
       if (local) {
-        try { storage().setItem(KEY, JSON.stringify(memory)); }
+        try { storage().setItem(key, JSON.stringify(memory)); }
         catch { local = false; }
       }
     }

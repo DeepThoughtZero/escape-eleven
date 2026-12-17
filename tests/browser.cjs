@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const http = require('node:http');
 const fs = require('node:fs');
-const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2'};
+const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.json':'application/json'};
 const screenshots = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'eleven-probe-'));
 const root = path.resolve(__dirname, '../site');
 const server = http.createServer((req,res) => {
@@ -19,11 +19,12 @@ async function check() {
   const browser = await chromium.launch(options);
   try {
     const errors = [];
+    await require('./play.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
     const page = await browser.newPage({reducedMotion:'reduce'});
     page.setDefaultTimeout(3000);
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (!r.ok()) errors.push(r.url()); });
-    await page.goto('http://127.0.0.1:' + server.address().port + '/revanche/');
+    await page.goto('http://127.0.0.1:' + server.address().port + '/revanche/probe.html');
     await page.evaluate(() => document.fonts.ready);
     for (const [width,height] of [[360,640],[390,844],[768,1024],[844,390],[1280,720],[1920,1080]]) {
       await page.setViewportSize({width,height});

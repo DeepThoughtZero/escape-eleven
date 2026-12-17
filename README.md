@@ -2,7 +2,7 @@
 
 **Öffentliches Repository.** Vor jedem Commit sind die [Datenschutz- und Prüfregeln](AGENTS.md) verbindlich. Der gesamte Verlauf ist als öffentlich zu behandeln.
 
-**Stand Welle 0** · Der Signaltest prüft die technische Basis. Er vergibt keine Kampagnensiege.
+**Welle 1** · Wähle eine Einheit, teste Code-Echo auf Level 1, 4 oder 12 oder öffne das rote Originalnetz. Die erste gewonnene Mission schaltet den Titel Funkenjäger frei.
 
 ## Lokal ausprobieren
 
@@ -12,7 +12,7 @@ Im Stammverzeichnis des Repositorys ausführen
 python3 -m http.server 8780 --bind 127.0.0.1 --directory site
 ```
 
-[Signaltest öffnen](http://127.0.0.1:8780/). Mit Strg+C beenden. Nur `site/` gehört ins Web. Der Prototyp verwendet JavaScript-Module und benötigt HTTP auf localhost oder HTTPS. Kein Build, keine Paketinstallation für das Spiel, keine Verbindung zur Party. GitHub Pages ist für eine spätere Welle vorgesehen.
+[Spiel öffnen](http://127.0.0.1:8780/). Mit Strg+C beenden. Nur `site/` gehört ins Web. Der Prototyp verwendet JavaScript-Module und benötigt HTTP auf localhost oder HTTPS. Kein Build, keine Paketinstallation für das Spiel, keine Verbindung zur Party. GitHub Pages ist für eine spätere Welle vorgesehen.
 
 ## Tests aus diesem Ordner
 
@@ -28,7 +28,7 @@ Node 22 und Python 3 verwenden. Der Browsercheck braucht Playwright mit Chromium
 ## Spielvertrag v1
 
 - **Zuständigkeiten.** `site/app/runtime.js` verwaltet Zeit und Versuch. `main.js` ist der Testhost für Oberfläche, Eingaben, Ereignisse und Speicher. Spiele in `site/games/` greifen weder auf Profile noch auf localStorage zu. `pulse.js` zeigt den vollständigen Ablauf. Das Spiel liefert nur Daten. Darstellung und Audio können unabhängig ausgetauscht werden.
-- **Erzeugung.** `session({create, missionId, attemptId, seed, mode, onEvent, audio, now, elapsed, snapshot})`. Stabile Missions-ID, neue Versuchs-ID je neuem Durchlauf, bei Fortsetzung dieselbe ID. Startwert als vorzeichenlose 32-Bit-Zahl. Modi `regular`, `training`, `guest`. Zeit in Millisekunden. `audio.play?.(id)` ist optional. Der Signaltest bleibt stumm.
+- **Erzeugung.** `session({create, missionId, attemptId, seed, mode, onEvent, audio, now, elapsed, snapshot})`. Stabile Missions-ID, neue Versuchs-ID je neuem Durchlauf, bei Fortsetzung dieselbe ID. Startwert als vorzeichenlose 32-Bit-Zahl. Modi `regular`, `training`, `guest`. Zeit in Millisekunden. `audio.play?.(id)` ist optional. Der separate Signaltest unter `probe.html` bleibt stumm.
 - **Spielinstanz.** `create({missionId, attemptId, seed, mode, rules, clock, signal, event, finish, audio})` gibt `start(snapshot)`, `input(action)`, `pause()`, `resume()`, `destroy()` und optional `snapshot()` zurück. Spielaktionen werden nur im laufenden Zustand zugestellt. Beim Signaltest ist die Aktion ein Index 0–8. Spielzeit ausschließlich über `clock()`. Abbruchsignal für Listener verwenden und Timer, Animationen und Töne im Aufräumen beenden. Zwischenstände sind JSON-Daten und werden vom jeweiligen Spiel validiert.
 - **Host.** `start → running ⇄ paused → running → finished`. `close()` ist aus jedem Zustand möglich. `save()` fragt im laufenden oder pausierten Zustand einen Zwischenstand ab. Der Host pausiert bei Fokusverlust und speichert bei Pause und vor dem Schließen. `finish('win'|'loss', metrics, aids)` beendet den Versuch genau einmal. Abbruch gibt kein Ergebnis. Späte Meldungen werden ignoriert. Für die spätere Kampagne zusätzlich nach Versuchs-ID deduplizieren.
 - **Ereignisse.** Jedes Ereignis enthält die Identität, Regelversion, aktive Gesamtzeit und Nutzdaten. `start`, `pause`, `resume`, `close` senden leere Nutzdaten. `event(name,data)` erzeugt `cue` mit Name und Daten. `checkpoint` trägt `snapshot`. Beispiel für `result`
@@ -43,7 +43,7 @@ Node 22 und Python 3 verwenden. Der Browsercheck braucht Playwright mit Chromium
 
 [Konzept und Wellen](KONZEPT.md) · [Inventur und Regelwerte](QUELLEN.md) · [Testanleitung und Lösungen](SPIELLEITUNG_ANLEITUNG.md)
 
-Als Nächstes folgt die Spielprobe mit Teamwahl, erster Straße, Code-Echo 1/4/12 und dem roten 4×4-Brett. Private Druckdaten und Inventarlisten bleiben außerhalb des Repositorys.
+Die Spielprobe verwendet ein lokales Profil und bietet direkte Levelwahl. Persönliche Druckdaten bleiben außerhalb des Projekts.
 
 ## Lizenz
 

@@ -1,26 +1,17 @@
 <!doctype html>
 <html lang="de">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Signaltest · Escape Eleven – Die Revanche</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b0e">
+<title>Escape Eleven · Die Revanche</title>
 <link rel="stylesheet" href="./app/style.css">
-<header><b>E11</b> ESCAPE ELEVEN <small>DIE REVANCHE</small></header>
-<main>
-  <section>
-    <div class="tag">WELLE 00 &nbsp; / &nbsp; SYSTEMTEST</div>
-    <h1>Signaltest</h1>
-    <p id="message" aria-live="polite">Aktiviere die sechs leuchtenden Kontakte der Reihe nach.</p>
-    <div id="meter" aria-hidden="true"></div>
-    <div class="stats"><span id="score">0 / 6</span><span id="time">0,0 s</span><span id="errors">0 Fehler</span></div>
-  </section>
-  <div id="board" aria-label="Schaltfeld" role="group"></div>
-  <nav aria-label="Teststeuerung">
-    <button id="run">Start</button>
-    <button id="save" disabled>Speichern</button>
-    <button id="close" disabled>Schließen</button>
-    <output id="status"></output>
-  </nav>
-</main>
-<footer>PROTOTYP &nbsp; // &nbsp; KEINE KAMPAGNENWERTUNG</footer>
+<header>
+  <button id="home" aria-label="Zur Zentrale"><b>E11</b><span>Escape Eleven</span></button>
+  <span id="storage" role="status"></span>
+  <button id="sound">Ton an</button>
+  <button id="pause" hidden>Pause</button>
+</header>
+<main id="stage"></main>
+<dialog id="modal"></dialog>
 <script type="module" src="./app/main.js"></script>
 </html>

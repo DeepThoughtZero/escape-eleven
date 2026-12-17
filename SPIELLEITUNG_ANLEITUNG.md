@@ -1,6 +1,10 @@
 # Nur für die Spielleitung · Welle 0
 
-Private Testversion mit Lösungen. Start und Tests stehen in der [README](README.md). Der Test ist stumm, benötigt keine Raumserver und hat noch keine Teams oder Kampagnenwertung.
+Spielprobe mit Lösungen. Start und Tests stehen in der [README](README.md). Über die Kopfzeile lässt sich der Synthesizerton abschalten. Ein Team auswählen und eine Mission antippen. Pause oder Escape bietet Fortsetzen, Neustart und Rückkehr. Beim Verlassen bleibt der letzte Brettzug gespeichert. Auf demselben Gerät und im selben Browser das Netz erneut öffnen. Duelle beginnen neu. Der Profil-Schlüssel ist `escape-eleven:pilot`.
+
+Code-Echo verwendet Tasten 1–6. In der höchsten Stufe wird die letzte Folge rückwärts abgefragt. Training gibt mehr Zeit und zwei zusätzliche Fehler. Beim roten Netz die Lösung unten spannen, 141 eingeben, ausleuchten und bergen. Mit Strom wird der erreichbare Teil angezeigt. Zahl wechselt zwischen Ziel und Restbedarf.
+
+## Separater Signaltest unter `probe.html`
 
 1. „Start“ drücken. Die markierten Kontakte antippen oder per Zahlentaste 1–9 wählen. Die Reihenfolge ist **5, 1, 8, 4, 6, 2**. Ein falscher Kontakt erhöht nur den Fehlerzähler.
 2. Nach zwei Treffern mit Escape pausieren. Uhr und Eingaben müssen stehen. „Weiter“ und „Speichern“ drücken. Neu laden und „Laden“ wählen. Kontakt 8 muss aktiv sein.
