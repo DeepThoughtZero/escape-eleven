@@ -12,7 +12,7 @@ Im Stammverzeichnis des Repositorys ausführen
 python3 -m http.server 8780 --bind 127.0.0.1 --directory site
 ```
 
-[Spiel öffnen](http://127.0.0.1:8780/). Mit Strg+C beenden. Nur `site/` gehört ins Web. Der Prototyp verwendet JavaScript-Module und benötigt HTTP auf localhost oder HTTPS. Kein Build, keine Paketinstallation für das Spiel, keine Verbindung zur Party. GitHub Pages ist für eine spätere Welle vorgesehen.
+[Spiel öffnen](http://127.0.0.1:8780/). Mit Strg+C beenden. Nur `site/` gehört ins Web. Der Prototyp verwendet JavaScript-Module und benötigt HTTP auf localhost oder HTTPS. Kein Build, keine Paketinstallation für das Spiel, keine Verbindung zur Party. In Settings → Pages „GitHub Actions“ wählen. Der Workflow veröffentlicht nur `site/` bei Änderungen daran auf `main` oder per manuellem Start auf `main`.
 
 ## Tests aus diesem Ordner
 

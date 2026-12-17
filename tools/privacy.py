@@ -66,7 +66,7 @@ def check():
         name = raw.decode()
         inspect(name, words)
         require(mode in (b'100644', b'100755') and kind == b'blob', 'Link oder Untermodul')
-        require(name in REVIEWED or re.fullmatch(r'(?:LICENSE|[A-Z_]+\.md|\.gitignore|\.githooks/(?:pre-commit|commit-msg)|(?:site|tools|tests)/(?:[\w-]+/)*[\w-]+\.(?:html|css|js|mjs|cjs|sh|py|json|woff2|txt))', name),
+        require(name == '.github/workflows/pages.yml' or name in REVIEWED or re.fullmatch(r'(?:LICENSE|[A-Z_]+\.md|\.gitignore|\.githooks/(?:pre-commit|commit-msg)|(?:site|tools|tests)/(?:[\w-]+/)*[\w-]+\.(?:html|css|js|mjs|cjs|sh|py|json|woff2|txt))', name),
                 'Datei außerhalb der erlaubten Projektstruktur')
         files.add(name)
         data = git('cat-file', 'blob', oid)
