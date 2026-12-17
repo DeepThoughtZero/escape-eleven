@@ -54,14 +54,14 @@ function activeFx() {
 document.addEventListener('keydown', () => device = 'Tastatur', true);
 document.addEventListener('pointerdown', e => device = e.pointerType === 'mouse' ? 'Maus' : 'Touch', true);
 
-let current, game, context, roundSpoke = false, waitingWorker = null;
+let current, game, context, roundSpoke = false, waitingWorker = null, updatingWorker = false;
 function showUpdatePrompt() {
   if (!waitingWorker || game?.state === 'running' || $('#sw-update')) return;
   const b = document.createElement('button');
   b.id = 'sw-update';
   b.textContent = '↻ Update';
   b.ariaLabel = 'Neue Version zwischen den Partien laden';
-  b.onclick = () => waitingWorker?.postMessage({ type: 'SKIP_WAITING' });
+  b.onclick = () => { updatingWorker = true; waitingWorker?.postMessage({ type: 'SKIP_WAITING' }); };
   $('#storage').after(b);
 }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -77,9 +77,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       });
     });
   }).catch(() => {});
-  let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!reloaded && game?.state !== 'running') { reloaded = true; location.reload(); }
+    if (updatingWorker && game?.state !== 'running') { updatingWorker = false; location.reload(); }
   });
 }
 const voiceOn = () => profile.sound && profile.voice !== false;
@@ -381,7 +380,7 @@ function launch(training = false) {
         : stats.nets === 36 && before.nets < 36 ? 'workshop'
         : stats.level === 12 && before.level < 12 ? 'secret12'
         : !before.total && !t.kind ? 'first'
-        : t.clip === 'catch' && level >= 4 && !e.payload.metrics.hits ? 'veggie'
+        : t.clip === 'catch' && !e.payload.metrics.hits ? 'veggie'
         : rows ? 'clear'
         : level === 4 && before.counts[3] === 0 ? 'legend'
         : 'win';

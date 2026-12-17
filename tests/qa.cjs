@@ -1,0 +1,199 @@
+const assert = require('node:assert/strict');
+
+module.exports = async function(browser, url, dir) {
+  const checkTouchTargets = async (page, label) => {
+    const small = await page.evaluate(() => [...document.querySelectorAll('button')]
+      .filter(b => b.offsetParent !== null && !b.hidden)
+      .map(b => ({ text: b.textContent.trim().slice(0, 24), h: b.getBoundingClientRect().height }))
+      .filter(b => b.h > 0 && b.h < 47.5));
+    assert.deepEqual(small, [], `${label} touch targets < 48px: ${JSON.stringify(small)}`);
+  };
+
+  // 1. Muted playthrough ("Leise spielen") + blocked media resilience (404/aborted .mp3 & .mp4)
+  {
+    const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route(/\.(mp3|mp4)$/, r => r.abort());
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    await checkTouchTargets(page, 'cover-mobile');
+    await page.locator('#silent').tap();
+    await page.waitForSelector('.teams button');
+    assert.match(await page.textContent('#sound'), /Ton aus/);
+    assert.match(await page.textContent('.brief'), /Kuchen auf meine Tastatur/);
+    await checkTouchTargets(page, 'welcome-mobile');
+    await page.locator('.teams button').first().tap();
+    await page.waitForSelector('.missions button');
+    await checkTouchTargets(page, 'hub-mobile');
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
+  // 2. Full sound-on Wave 4 staging check: Trophies, Funkarchiv, Audio/LowData, Finale & Secret Ending (zero overlapping voices)
+  {
+    const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => {
+      window.activeAudio = new Set();
+      window.maxOverlap = 0;
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function() {
+        if (this instanceof HTMLAudioElement) {
+          window.activeAudio.add(this);
+          window.maxOverlap = Math.max(window.maxOverlap, [...window.activeAudio].filter(a => !a.paused).length);
+          const clean = () => window.activeAudio.delete(this);
+          this.addEventListener('pause', clean, { once: true });
+          this.addEventListener('ended', clean, { once: true });
+        }
+        return play.call(this);
+      };
+    });
+    await page.goto(url);
+    await page.evaluate(async () => {
+      const { tasks, fresh } = await import('./app/campaign.js');
+      const p = fresh();
+      p.team = 0;
+      p.stage = 3;
+      p.comet = p.ice = p.chip = true;
+      for (const t of tasks) {
+        p.wins[t.id] = 'regular';
+        p.colors[t.id] = 7;
+      }
+      localStorage.setItem('escape-eleven:slot-0', JSON.stringify(p));
+    });
+    await page.reload();
+    await page.waitForSelector('.cover.daylight');
+    await page.screenshot({ animations: 'disabled', path: dir + '/cover-day.png' });
+    await page.locator('#enter').tap();
+    await page.waitForSelector('.stamp');
+
+    // Trophäenfach & interactive toggles
+    await page.locator('#menu').tap();
+    await page.getByText('Trophäen', { exact: true }).tap();
+    await page.waitForSelector('.trophy-list');
+    await checkTouchTargets(page, 'trophies-mobile');
+    await page.screenshot({ animations: 'disabled', path: dir + '/trophies-mobile.png' });
+    // Toggle Drahtgitter (opt-in) on
+    const wireBtn = page.locator('.trophy-item', { hasText: 'Drahtgitter' }).locator('button');
+    assert.equal(await wireBtn.textContent(), 'Aus');
+    await wireBtn.tap();
+    assert.equal(await page.locator('.trophy-item', { hasText: 'Drahtgitter' }).locator('button').textContent(), 'Aktiv');
+    await page.getByText('Funkarchiv', { exact: true }).tap();
+
+    // Funkarchiv
+    await page.waitForSelector('.archive-list');
+    await checkTouchTargets(page, 'archive-mobile');
+    await page.screenshot({ animations: 'disabled', path: dir + '/archive-mobile.png' });
+    assert.equal(await page.locator('.archive-item.unlocked').count(), 9);
+    await page.locator('.archive-item', { hasText: 'Toaster-Training' }).locator('button').tap();
+    await page.waitForTimeout(120);
+    await page.locator('.archive-item', { hasText: 'Geheimer Schluss' }).locator('button').tap();
+    await page.waitForTimeout(120);
+    assert.ok(await page.evaluate(() => window.maxOverlap <= 1), 'No overlapping audio clips');
+    await page.getByText('Zurück', { exact: true }).tap();
+
+    // Audio & Anzeige + LowData
+    await page.getByText('Audio & Anzeige', { exact: true }).tap();
+    await checkTouchTargets(page, 'audio-mobile');
+    await page.getByText('Datenarmer Modus: AUS').tap();
+    assert.ok(await page.getByText('Datenarmer Modus: AN (Standbild)').isVisible());
+    await page.getByText('Zurück', { exact: true }).tap();
+
+    // Finale reveal & daylight Secret Ending (mobile + desktop screenshots)
+    await page.getByText('Licht an!', { exact: true }).tap();
+    await page.waitForSelector('.twelve');
+    await page.getByText('Funk empfangen', { exact: true }).tap();
+    await page.waitForSelector('.ending-hero img');
+    assert.match(await page.textContent('.transcript'), /zwölfte Platine selbst eingebaut/);
+    assert.match(await page.textContent('.transcript'), /lassen wir das Licht für dich an/);
+    await page.screenshot({ animations: 'disabled', path: dir + '/ending-mobile.png' });
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.screenshot({ animations: 'disabled', path: dir + '/ending-desktop.png' });
+    await page.getByText('Zentrale', { exact: true }).tap();
+    await page.waitForSelector('.city.wire');
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
+  // 3. Corrupted localStorage -> backup restore + Blocked localStorage -> "Nur für diese Sitzung"
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(url);
+    await page.evaluate(async () => {
+      const { fresh } = await import('./app/campaign.js');
+      const good = fresh();
+      good.team = 1;
+      good.wins['pong-4'] = 'regular';
+      localStorage.setItem('escape-eleven:slot-0-backup', JSON.stringify(good));
+      localStorage.setItem('escape-eleven:slot-0', '{broken json');
+    });
+    await page.reload();
+    assert.equal(await page.textContent('#storage'), 'Sicherung geladen');
+    await page.click('#enter');
+    assert.match(await page.textContent('.meter'), /1\/132 Siege/);
+    assert.deepEqual(errors, []);
+    await context.close();
+
+    const blockedCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const blockedPage = await blockedCtx.newPage();
+    const blockedErrors = [];
+    blockedPage.on('pageerror', e => blockedErrors.push(e.message));
+    await blockedPage.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() { throw new DOMException('Blocked', 'SecurityError'); }
+      });
+    });
+    await blockedPage.goto(url);
+    assert.equal(await blockedPage.textContent('#storage'), 'Nur für diese Sitzung');
+    await blockedPage.click('#enter');
+    await blockedPage.click('.teams button');
+    await blockedPage.waitForSelector('.missions button');
+    assert.deepEqual(blockedErrors, []);
+    await blockedCtx.close();
+  }
+
+  // 4. Offline Service Worker verification under project subpath (/revanche/)
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
+    const page = await context.newPage();
+    page.setDefaultTimeout(8000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(url);
+    await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.ready;
+      if (!reg.active) throw new Error('SW not active');
+    });
+    // Reload once so the active Service Worker controls the page
+    await page.reload();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    // Switch browser completely offline and verify reload + gameplay
+    await context.setOffline(true);
+    await page.reload();
+    await page.waitForSelector('#enter');
+    await page.click('#enter');
+    await page.click('.teams button');
+    await page.selectOption('select', '4');
+    await page.click('[data-id="net-4-0"]');
+    await page.click('dialog button');
+    await page.waitForSelector('[data-node="0"]');
+    await page.click('[data-node="0"]');
+    await page.click('[data-node="1"]');
+    assert.match(await page.textContent('#hud'), /versorgt/);
+    await context.setOffline(false);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
+  console.log('QA checks passed: muted, blocked-media, trophies, archive, finale, storage-recovery, offline-SW, touch-targets');
+};

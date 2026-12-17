@@ -20,6 +20,7 @@ async function check() {
   try {
     const errors = [];
     await require('./play.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
+    await require('./qa.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
     const page = await browser.newPage({reducedMotion:'reduce'});
     page.setDefaultTimeout(3000);
     page.on('pageerror', e => errors.push(e.message));
