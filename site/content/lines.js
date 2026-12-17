@@ -10,10 +10,31 @@ export const lines = {
   "balance": "Keine Sorge. Ich puste nur ein kleines bisschen.",
   "net": "Schrauben, Gummis und du. Was soll da schon schiefgehen?",
   "lose": "Noch eine Runde? Ich räume die Krümel weg.",
+  "retry": "Sollen wir kurz üben? Ich drehe mich auch um.",
   "win": "Unmöglich! Mein Toaster wird mich auslachen!",
   "back": "Schon wieder da? Ich war überhaupt nicht einsam.",
+  "resume": "Dein Netz ist noch halb fertig. Ich habe extra nichts angefasst. Fast nichts.",
+  "island": "Hübsche Insel. Hast du da auch WLAN?",
+  "veggie": "Kein einziges Gemüse. Ich werde das beim Abendessen melden.",
+  "level11": "Level elf. Ende. Mehr Zahlen habe ich nicht installiert.",
+  "toaster": "Toaster-Training, Versuch 14. Aufschlag von links ... Hey! Nicht auf meinen Toast! Aufnahme stopp!",
+  "reveal": "Moment. Ich habe das dreimal nachgezählt. Das ist schon wieder eine Zwölf!",
+  "encore": "Noch eine Runde? Ich habe diesmal den Kuchen abgedeckt.",
+  "confess": "Okay, ich gebe es zu. Ich habe die zwölfte Platine selbst eingebaut. Ich wollte noch mal mit euch spielen.",
   "chief": "Hier ist die Zentrale. Ich habe nachgesehen. Es war ihr eigener Kuchen.",
   "first": "Zentrale an alle Teams. Das erste Licht brennt! Gut gemacht!",
   "clear": "Stromkreis geschlossen. Du hast das ganze Viertel wieder ans Netz gebracht.",
-  "legend": "Bis hierher kenne ich den Einsatzbericht. Ab jetzt schreibst du ihn."
+  "legend": "Bis hierher kenne ich den Einsatzbericht. Ab jetzt schreibst du ihn.",
+  "secret12": "Matrix hat eine Leitung gefunden. Rot, gebt Strom. Blau, haltet das Bild fest. Siehst du die Zwölf?",
+  "workshop": "Alle sechsunddreißig Netze unter Strom. Die Netzwerkstatt gehört dir! Starke Arbeit.",
+  "final1": "Code Red, Generator laden! Triff den Energiekern.",
+  "final2": "Subzero, übertrage die Startfolge. Eleven hört mit.",
+  "final3": "Matrix Runners, schließt den Stromkreis. Dann schauen wir auf die Stadt.",
+  "outro": "Code Red, Subzero, Matrix Runners, hört ihr mich? Schaut aus dem Fenster. Die ganze Stadt leuchtet. Damals wart ihr ein Team. Heute hast du den letzten Draht selbst gespannt. Gut gemacht. Hier ist die Zentrale des Widerstands. Einsatz beendet.",
+  "keep": "Dann lassen wir das Licht für dich an, Eleven."
 };
+
+export const chiefLines = new Set([
+  'chief', 'first', 'clear', 'legend', 'secret12', 'workshop',
+  'final1', 'final2', 'final3', 'outro', 'keep'
+]);

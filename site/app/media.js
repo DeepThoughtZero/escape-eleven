@@ -1,4 +1,4 @@
-import {lines} from '../content/lines.js';
+import {lines,chiefLines} from '../content/lines.js';
 
 const path='./assets/show/';
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,7 +46,7 @@ export function voice(enabled,...ids){
   play();
 }
 export function caption(id){
-  return (['chief','first','clear','legend'].includes(id)?'ZENTRALE':'E.L.E.V.E.N.')+' // '+lines[id];
+  return (chiefLines.has(id)?'ZENTRALE':'E.L.E.V.E.N.')+' // '+lines[id];
 }
 
 // A four-bar sequencer. Sound cues always have the foreground.

@@ -161,6 +161,40 @@ REVIEWED = {
         'be2de775547f3c5a8c0f55eb525a009a' 'eab0779add0b34bfe85bcd5a6bdbca35'),
     'site/assets/show/win.mp3': (
         '4108affccdd0bf29dc8ed9131b197252' '2de403a71beae2d4df06ccfa49f35274'),
+    'site/assets/show/confess.mp3': (
+        'a7159f276b11914ca60fec976eef51f5' '2d772e84f5574533c417f10c745e5e9b'),
+    'site/assets/show/day.webp': (
+        '1d397699cc8e45f1f9144e5ef62a406e' 'dfd6862852fdefbecbfe976fac9fb092'),
+    'site/assets/show/encore.mp3': (
+        'e6fd94f5b0cd5a8fb0236d3f06daeb6d' '4128ccbae542cfdc5ee7478357b409ee'),
+    'site/assets/show/final1.mp3': (
+        '4ac125762e13efb6f35a7c0246971dcc' '459dd34e562170fa7ce0f8c6aeed651e'),
+    'site/assets/show/final2.mp3': (
+        'b10d0812bd99f5a6c16f6946f77f61cb' '53c3a8980a0853429a8278fb8c1604f1'),
+    'site/assets/show/final3.mp3': (
+        'f9a1a5e6cd676288df5081f9a99188c0' '37dc655d90bc0a145fbe95a3ff9f72e1'),
+    'site/assets/show/island.mp3': (
+        '49084a8f0b86b3358990457f5f6414ea' '244b8233059c111e0b0df30acf2039c6'),
+    'site/assets/show/keep.mp3': (
+        'a222c6addd04775818618a90d23c8df8' '558ccaa4345a26557405244924b8798e'),
+    'site/assets/show/level11.mp3': (
+        '9c59368e7b456b654f85e4ef02abfb7e' 'e5eb593631e82e7377f8cac464b828aa'),
+    'site/assets/show/outro.mp3': (
+        '2ffdd5afa63174cf9b9d30810db006a0' '6eb8b83f6d81b555ece14bd028ec56ca'),
+    'site/assets/show/resume.mp3': (
+        '2d4809eddcc3a4e1669648b73de319d0' 'b45af1fc0f94e9cbe5f37836b4ecc0c4'),
+    'site/assets/show/retry.mp3': (
+        '70ecd838cdaeb1b0f04385094347099e' 'efb88330d5e4e46568cf31904c067448'),
+    'site/assets/show/reveal.mp3': (
+        'fbf806cbbbb4f961d36c88f45f5f9557' 'da5f7c2cb56a4eeaa5b1e2417bb5685c'),
+    'site/assets/show/secret12.mp3': (
+        '440bfd171dd2bd0a7546a86cdb391315' 'fc819f82a0e3ea8a0223bcd12e0afcc3'),
+    'site/assets/show/toaster.mp3': (
+        'eb74e2926bffe9c8c85f5080cab61531' 'e428125c6df0cdb3b2cde52456900d65'),
+    'site/assets/show/veggie.mp3': (
+        '2024634c50d5fc018e35299b53911ee1' 'a704301c3e124ed541eec996c16e2ef8'),
+    'site/assets/show/workshop.mp3': (
+        '7ae4655d462fe199499e6ecc330ccb06' 'cab42280caffd6fc7a07a4453f8d6f97'),
     'site/assets/fonts/OFL-Rajdhani.txt': (
         'f62ef357d3a1c3d27edd35a6e1ba350e' '8a8d13499797964eeadefbf0b3b15d1f'),
     'site/assets/fonts/OFL-ShareTechMono.txt': (

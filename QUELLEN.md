@@ -30,9 +30,10 @@ Die Bilder und gesprochenen Rollen sind fiktiv. Die Dateien in `site/assets/show
 | Dateien | Herkunft und Prüfung |
 |---|---|
 | `sky.webp` und `sky.mp4` | Generierte Stadtszene mit schwebendem Maschinenauge, daraus animierter viersekündiger Film ohne Ton. Standbild und Bildfolge auf Personen, Schrift und Orte gesichtet. |
+| `day.webp` | Generierte Tagesansicht der geretteten Stadt bei Sonnenaufgang als Freischaltung nach dem Finale. Standbild ohne Personen, Schrift oder reale Orte gesichtet. |
 | `red.webp`, `blue.webp`, `green.webp` | Drei stilisierte Teamillustrationen aus dem Spielbestand mit verdeckten Gesichtern. |
 | `arcade.webp` | Generierte Tafel mit neun Spielmotiven, ohne Text oder Fotos. |
-| MP3-Dateien | 13 synthetische Ansagen der Gegenspielerin und vier der Zentrale. Keine Aufnahmen von Beteiligten. Wortlaut in `site/content/lines.js`, alle Clips per Rücktranskription geprüft. Keine Verwendung zum Training von Sprachmodellen. |
-| Musik und Effekte | Eigene Synthesizer-Sequenz und generierte Signaltöne im Browser. |
+| MP3-Dateien | 22 synthetische Ansagen der Gegenspielerin und 11 der Zentrale (insgesamt 33 Clips inkl. Finale, geheimem Schluss, Trophäen- und Kapitelansagen). Keine Aufnahmen von Beteiligten. Wortlaut in `site/content/lines.js`, alle Clips per Rücktranskription geprüft und ohne Metadaten exportiert. Keine Verwendung zum Training von Sprachmodellen. |
+| Musik und Effekte | Eigene Synthesizer-Sequenz mit dreitönigem Leitmotiv und generierte Web-Audio-Effekte im Browser. |
 
 Die exportierten Dateien wurden ohne private Metadaten abgelegt und mit einzelnen Prüfsummen erfasst. Keine Rohdaten oder Stimmmuster veröffentlichen.
