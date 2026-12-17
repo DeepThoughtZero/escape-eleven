@@ -1,5 +1,5 @@
 // Only the host owns time, persistence and result identity.
-export const RULES = 2;
+export const RULES = 3;
 export const SCHEMA = 2;
 export const KEY = 'eleven-revanche:probe';
 

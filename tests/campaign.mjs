@@ -76,4 +76,9 @@ test('Migration, zwei Tabs, Sicherung und blockierter Speicher',()=>{
   assert.equal(openSlot(0,()=>{throw Error()}).status,'Nur für diese Sitzung');
   for(const bad of [{team:9},{extra:1},{boards:{final:{}}},{wins:{final:'regular'}},{schema:3}])
     assert.throws(()=>parse(JSON.stringify({...fresh(),...bad})));
+  const r2={...fresh(),rules:2,team:1,wins:{'pong-4':'regular'},records:{'E2-04-PONG-10-A':[0]}};
+  const migrated=parse(JSON.stringify(r2));
+  assert.equal(migrated.rules,fresh().rules);
+  assert.deepEqual(migrated.wins,{'pong-4':'regular'});
+  assert.deepEqual(migrated.records,{});
 });

@@ -54,7 +54,34 @@ function activeFx() {
 document.addEventListener('keydown', () => device = 'Tastatur', true);
 document.addEventListener('pointerdown', e => device = e.pointerType === 'mouse' ? 'Maus' : 'Touch', true);
 
-let current, game, context, roundSpoke = false;
+let current, game, context, roundSpoke = false, waitingWorker = null;
+function showUpdatePrompt() {
+  if (!waitingWorker || game?.state === 'running' || $('#sw-update')) return;
+  const b = document.createElement('button');
+  b.id = 'sw-update';
+  b.textContent = '↻ Update';
+  b.ariaLabel = 'Neue Version zwischen den Partien laden';
+  b.onclick = () => waitingWorker?.postMessage({ type: 'SKIP_WAITING' });
+  $('#storage').after(b);
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).then(reg => {
+    if (reg.waiting) { waitingWorker = reg.waiting; showUpdatePrompt(); }
+    reg.addEventListener('updatefound', () => {
+      const next = reg.installing;
+      next?.addEventListener('statechange', () => {
+        if (next.state === 'installed' && navigator.serviceWorker.controller) {
+          waitingWorker = next;
+          showUpdatePrompt();
+        }
+      });
+    });
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!reloaded && game?.state !== 'running') { reloaded = true; location.reload(); }
+  });
+}
 const voiceOn = () => profile.sound && profile.voice !== false;
 const sfxOn = () => profile.sound && profile.sfx !== false;
 function playSfx(name, param) { sfx(context, sfxOn(), name, param); }
@@ -129,6 +156,7 @@ function cleanup() {
   dialog.close();
   mix();
   $('#pause').hidden = true;
+  if (waitingWorker) showUpdatePrompt();
   stage.className = '';
   stage.replaceChildren();
 }
