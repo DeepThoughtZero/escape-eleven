@@ -241,5 +241,64 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     }
   }
 
-  console.log('QA checks passed: muted, blocked-media, trophies, archive, finale, storage-recovery, offline-SW, sw-update, touch-targets');
+  // 6. Fullscreen toggle button + automatic fullscreen on "Funk starten" and "Weiterspielen"
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => {
+      let fsEl = null;
+      Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, get: () => true });
+      Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => fsEl });
+      Element.prototype.requestFullscreen = function() {
+        fsEl = this;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        return Promise.resolve();
+      };
+      document.exitFullscreen = function() {
+        fsEl = null;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        return Promise.resolve();
+      };
+    });
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    await checkTouchTargets(page, 'fullscreen-desktop');
+    const fsBtn = page.locator('#fullscreen');
+    assert.ok(await fsBtn.isVisible(), 'Fullscreen button visible');
+    assert.equal(await page.evaluate(() => document.querySelector('header').lastElementChild.id), 'fullscreen');
+    assert.equal(await fsBtn.getAttribute('aria-pressed'), 'false');
+    assert.match(await fsBtn.textContent(), /Vollbild/);
+
+    // Toggle on and off via header button
+    await fsBtn.click();
+    assert.equal(await fsBtn.getAttribute('aria-pressed'), 'true');
+    assert.equal(await fsBtn.getAttribute('aria-label'), 'Vollbild deaktivieren');
+    assert.match(await fsBtn.textContent(), /Vollbild aus/);
+    await fsBtn.click();
+    assert.equal(await fsBtn.getAttribute('aria-pressed'), 'false');
+    assert.equal(await fsBtn.getAttribute('aria-label'), 'Vollbild aktivieren');
+
+    // "Funk starten" enters fullscreen automatically
+    assert.match(await page.textContent('#enter'), /Funk starten/);
+    await page.click('#enter');
+    assert.equal(await fsBtn.getAttribute('aria-pressed'), 'true');
+    await fsBtn.click();
+    assert.equal(await fsBtn.getAttribute('aria-pressed'), 'false');
+
+    // "Weiterspielen" enters fullscreen automatically
+    await page.locator('.teams button').first().click();
+    await page.reload();
+    assert.match(await page.textContent('#enter'), /Weiterspielen/);
+    assert.equal(await fsBtn.getAttribute('aria-pressed'), 'false');
+    await page.click('#enter');
+    assert.equal(await fsBtn.getAttribute('aria-pressed'), 'true');
+
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
+  console.log('QA checks passed: muted, blocked-media, trophies, archive, finale, storage-recovery, offline-SW, sw-update, fullscreen, touch-targets');
 };

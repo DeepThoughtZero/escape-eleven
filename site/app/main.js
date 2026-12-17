@@ -126,6 +126,53 @@ $('#sound').onclick = () => {
   sound(); unlock(); playSfx('click');
 };
 
+const fsBtn = $('#fullscreen');
+const fsSupported = () => !!(
+  (document.fullscreenEnabled ?? document.webkitFullscreenEnabled) &&
+  (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)
+);
+const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function renderFullscreen() {
+  if (!fsBtn) return;
+  const supported = fsSupported();
+  fsBtn.hidden = !supported;
+  if (!supported) return;
+  const active = fsActive();
+  fsBtn.classList.toggle('active', active);
+  fsBtn.ariaPressed = String(active);
+  fsBtn.ariaLabel = active ? 'Vollbild deaktivieren' : 'Vollbild aktivieren';
+  fsBtn.title = fsBtn.ariaLabel;
+  fsBtn.innerHTML = active ? '✕ <span>Vollbild aus</span>' : '⛶ <span>Vollbild</span>';
+}
+function enterFullscreen() {
+  if (!fsSupported() || fsActive()) return;
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  try {
+    const res = req.call(el);
+    if (res && typeof res.catch === 'function') res.catch(() => {});
+  } catch {}
+}
+function exitFullscreen() {
+  if (!fsActive()) return;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (!exit) return;
+  try {
+    const res = exit.call(document);
+    if (res && typeof res.catch === 'function') res.catch(() => {});
+  } catch {}
+}
+function toggleFullscreen() {
+  if (fsActive()) exitFullscreen();
+  else enterFullscreen();
+}
+if (fsBtn) {
+  fsBtn.onclick = () => { toggleFullscreen(); playSfx('click'); };
+  document.addEventListener('fullscreenchange', renderFullscreen);
+  document.addEventListener('webkitfullscreenchange', renderFullscreen);
+  renderFullscreen();
+}
+
 function buttons(parent, items) {
   for (const [label, action] of items) {
     const b = document.createElement('button');
@@ -196,7 +243,10 @@ function cover() {
       }
     }
   };
-  $('#enter').onclick = start;
+  $('#enter').onclick = () => {
+    enterFullscreen();
+    start();
+  };
   const silentBtn = $('#silent');
   if (silentBtn) {
     silentBtn.onclick = () => {

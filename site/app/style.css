@@ -247,8 +247,12 @@ dialog.victory {border-color:#00f58a;box-shadow:0 0 54px #00f58a38}
 }
 body:has(.cover):before {opacity:.12;filter:blur(20px)}
 header #home span {font-size:clamp(18px,2.4vw,27px)}
+#fullscreen {white-space:nowrap}
+#fullscreen.active {border-color:var(--accent);background-color:var(--a)}
 @media(max-width:720px){
-  header #home span {display:none}
+  header #home span,#fullscreen span {display:none}
+  #fullscreen {min-width:42px;padding:4px 8px}
+  header button {font-size:14px;padding:4px 5px}
   .missions button {font-size:clamp(15px,4.2vw,20px)}
   .missions button[data-id^="quick"] {letter-spacing:-.4px}
 }
