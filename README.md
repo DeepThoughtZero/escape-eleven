@@ -1,20 +1,53 @@
 # Escape Eleven · Die Revanche
 
-**Öffentliches Repository.** Vor jedem Commit sind die [Datenschutz- und Prüfregeln](AGENTS.md) verbindlich. Der gesamte Verlauf ist als öffentlich zu behandeln.
+[![Escape Eleven – Die nächtliche Stadt unter dem Auge von E.L.E.V.E.N.](site/assets/show/sky.webp)](https://deepthoughtzero.github.io/escape-eleven/)
 
-**Welle 3** · Die Stadt hat 132 Missionen, eine eigene Netzwerkstatt, Wochenaufträge, Trophäen, ein dreiteiliges Finale und Meisterserien. Sieben Siege öffnen den nächsten Bezirk. Level 4 ist die Geburtstagsakte. Die erste gewonnene Mission schaltet den Titel Funkenjäger frei. „Funk starten“ aktiviert die Begrüßung. Der Ton lässt sich vor dem Einstieg abschalten. Die Musik hat einen eigenen Schalter. Bei reduzierter Bewegung bleibt die Stadt ein Standbild.
+### ▶ [Jetzt direkt im Browser spielen → deepthoughtzero.github.io/escape-eleven](https://deepthoughtzero.github.io/escape-eleven/)
 
-## Lokal ausprobieren
+*Kein Download, kein Konto, keine Werbung – einfach öffnen, Team wählen und loslegen. Läuft auf Handy, Tablet und PC.*
 
-Im Stammverzeichnis des Repositorys ausführen
+---
+
+> **„Ich habe den letzten Einsatz ausgewertet. Ihr wart ein ganzes Team. Ich war allein. Und irgendjemand hat Kuchen auf meine Tastatur gekrümelt. Revanche?“**
+> — *E.L.E.V.E.N.*
+
+Heimlich über Nacht hat **E.L.E.V.E.N.** eine ganze Stadt aus zwölf dunklen Platinen gebaut – fest entschlossen, diesmal endlich bei der **11** Schluss zu machen. Doch in ihrem Bauplan steckt ein winziger Fehler, der erst auffällt, wenn wieder überall das Licht angeht.
+
+Schnapp dir dein Team, hol dir Bezirk für Bezirk zurück und zeig E.L.E.V.E.N., dass die Krümel nicht schuld waren!
+
+## Was dich in der Stadt erwartet
+
+- **12 Bezirke & 132 Missionen:** Jeder Sieg lässt Fenster und Straßenlaternen aufleuchten. Sieben Siege öffnen den nächsten Bezirk, alle elf vergolden ihn – bis zum großen dreiteiligen Finale **„Licht an!“**.
+- **8 rasante Action- & Denk-Duelle:** Stell dich E.L.E.V.E.N. in *Neon-Pong*, *Datenjagd*, *Reaktionsduell*, *Code-Echo*, *Energie-Stopp*, *Schnellzieher*, *Brokkoli-Alarm* und *Balance-Akt*.
+- **36 knifflige Netzpläne:** Spanne auf dem digitalen Schraubenbrett Leitungen zwischen den Kontakten, jage Stromimpulse durch dein Netz und knacke die Schlösser.
+- **Wähle dein Team:** Tritt für **CODE RED**, **SUBZERO** oder **MATRIX RUNNERS** an – mit eigenen Farben, Symbolen, Funksprüchen und bis zu drei getrennten Profilen auf demselben Gerät.
+- **Immer wieder neu:** Knobel dich frei durch die **Netzwerkstatt**, hol dir Medaillen in den **Wochenaufträgen**, sammle **Trophäen**, stelle dich nach dem Finale den **Meisterserien** und fordere andere per **Challenge-Code** auf genau derselben Mission heraus.
+
+## So spielst du los
+
+1. **[Spiel öffnen](https://deepthoughtzero.github.io/escape-eleven/)** und auf **„Funk starten“** tippen – oder Ton und Synth-Musik schon vor dem Einstieg stumm schalten.
+2. **Team aussuchen** und einfach rein in den ersten Bezirk (oder direkt in die **Geburtstagsakte** auf Level 4 bzw. die **Netzwerkstatt**).
+3. **Fair bleiben, weiterkommen:** Hängt eine Mission mal, hilft der sichtbare Trainingsmodus weiter. Wer später ohne Hilfe gewinnt, wertet seinen Sieg auf.
+4. **Alles bleibt bei dir:** Dein Spielstand bleibt rein lokal im Browser (mit Export & Import für die Sicherung). Bei reduzierter Bewegung bleibt die Stadt ein ruhiges Standbild.
+
+---
+
+<details>
+<summary><strong>Lokal starten, Tests &amp; Projektdokumentation</strong></summary>
+
+### Lokal ausprobieren
+
+Im Stammverzeichnis des Repositorys ausführen (ohne Build und ohne Paketinstallation):
 
 ```sh
 python3 -m http.server 8780 --bind 127.0.0.1 --directory site
 ```
 
-[Spiel öffnen](http://127.0.0.1:8780/). Mit Strg+C beenden. Nur `site/` gehört ins Web. Der Prototyp verwendet JavaScript-Module und benötigt HTTP auf localhost oder HTTPS. Kein Build, keine Paketinstallation für das Spiel, keine Verbindung zur Party. In Settings → Pages „GitHub Actions“ wählen. Der Workflow veröffentlicht nur `site/` bei Änderungen daran auf `main` oder per manuellem Start auf `main`.
+Danach [http://127.0.0.1:8780/](http://127.0.0.1:8780/) öffnen und mit `Strg+C` beenden. GitHub Pages veröffentlicht über GitHub Actions ausschließlich den Ordner `site/` aus `main`.
 
-## Tests aus diesem Ordner
+### Tests
+
+Benötigt Node 22, Python 3 und für den Browsercheck Playwright mit Chromium (`ELEVEN_CHROME` bei Bedarf setzen):
 
 ```sh
 node tests/runtime.mjs
@@ -26,28 +59,16 @@ python3 -B tools/search.py
 bash tests/browser.sh
 ```
 
-Node 22 und Python 3 verwenden. Der Browsercheck braucht Playwright mit Chromium. Playwright lokal bereitstellen und bei Bedarf `ELEVEN_CHROME` setzen. Der Test startet seinen eigenen temporären Server unter einem Projekt-Unterpfad und schreibt Kontrollbilder ins temporäre Systemverzeichnis. Er prüft Layout und Spielablauf in Chromium bei sechs Fenstergrößen. Die Prüfung mit einem echten Handy steht aus. Die Simulationen in `tests/games.mjs` prüfen Sieg und Niederlage pro Duellstufe. `tools/boards.py` prüft beide Lösungszähler, Eindeutigkeit, Symmetrien und Regelprotokolle und erneuert Katalog und [Lösungsheft](NETZE.md).
+### Weitere Unterlagen
 
-## Spielvertrag v2
+- [Konzept & Spielaufbau](KONZEPT.md)
+- [Quellen, Regelwerte & Medienverzeichnis](QUELLEN.md)
+- [Spielleitung & Lösungen](SPIELLEITUNG_ANLEITUNG.md)
+- [Lösungsheft Netze](NETZE.md)
+- [Datenschutz- und Prüfregeln für dieses öffentliche Repository](AGENTS.md)
 
-- **Zuständigkeiten.** `site/app/runtime.js` verwaltet Zeit und Versuch. `main.js` ist der Testhost für Oberfläche, Eingaben, Ereignisse und Speicher. Spiele in `site/games/` greifen weder auf Profile noch auf localStorage zu. `pulse.js` zeigt den vollständigen Ablauf. Das Spiel liefert nur Daten. Darstellung und Audio können unabhängig ausgetauscht werden.
-- **Erzeugung.** `session({create, missionId, attemptId, seed, mode, onEvent, audio, now, elapsed, snapshot})`. Stabile Missions-ID, neue Versuchs-ID je neuem Durchlauf, bei Fortsetzung dieselbe ID. Startwert als vorzeichenlose 32-Bit-Zahl. Modi `regular`, `training`, `guest`. Zeit in Millisekunden. `audio.play?.(id)` ist optional. Der separate Signaltest unter `probe.html` bleibt stumm.
-- **Spielinstanz.** `create({missionId, attemptId, seed, mode, rules, clock, signal, event, finish, audio})` gibt `start(snapshot)`, `input(action)`, `pause()`, `resume()`, `destroy()` und optional `snapshot()` zurück. Spielaktionen werden nur im laufenden Zustand zugestellt. Beim Signaltest ist die Aktion ein Index 0–8. Spielzeit ausschließlich über `clock()`. Abbruchsignal für Listener verwenden und Timer, Animationen und Töne im Aufräumen beenden. Zwischenstände sind JSON-Daten und werden vom jeweiligen Spiel validiert.
-- **Host.** `start → running ⇄ paused → running → finished`. `close()` ist aus jedem Zustand möglich. `save()` fragt im laufenden oder pausierten Zustand einen Zwischenstand ab. Der Host pausiert bei Fokusverlust und speichert bei Pause und vor dem Schließen. `finish('win'|'loss', metrics, aids)` beendet den Versuch genau einmal. Abbruch gibt kein Ergebnis. Späte Meldungen werden ignoriert. Die Kampagne dedupliziert zusätzlich nach Versuchs-ID.
-- **Ereignisse.** Jedes Ereignis enthält die Identität, Regelversion, aktive Gesamtzeit und Nutzdaten. `start`, `pause`, `resume`, `close` senden leere Nutzdaten. `event(name,data)` erzeugt `cue` mit Name und Daten. `checkpoint` trägt `snapshot`. Beispiel für `result`
-
-```json
-{"missionId":"probe.pulse","attemptId":"test","seed":4,"mode":"regular","rules":2,"elapsed":342,"type":"result","payload":{"outcome":"win","metrics":{"step":6,"errors":0},"aids":[]}}
-```
-
-- **Versionen.** Bei Änderungen an Simulation, Startwertverarbeitung, Eingaberegeln oder Wertung `RULES` erhöhen. Vergleich nur für identische Regelversion, Mission, Modus und Startwert. Bei Änderungen am Speicherformat `SCHEMA` erhöhen. Die Probe speichert das letzte Checkpoint- oder Ergebnisereignis mit zusätzlichem `schema` unter `eleven-revanche:probe`. Nur passende Checkpoints laden. Unlesbare Daten oder Speicherfehler schalten auf Sitzungsspeicher. Die Kampagne nutzt eigene versionierte Plätze und je eine Sicherung. Testdaten nie als Kampagnenstand übernehmen.
-
-## Übergabe
-
-[Konzept und Wellen](KONZEPT.md) · [Inventur und Regelwerte](QUELLEN.md) · [Testanleitung und Lösungen](SPIELLEITUNG_ANLEITUNG.md)
-
-Drei lokale Profile sind verfügbar. Der erste Platz übernimmt den gültigen Pilotstand beim ersten Speichern. Ein alter Sieg im separaten Schlussnetz zählt nicht als Finale. Vergleiche laufen über Codes im URL-Fragment. Keine Spielstände, Kennungen oder Messwerte im Link. Der Webhost erhält die üblichen Seitenabrufe. Offline-Cache und endgültige Sprachfassung des Finales stehen noch aus. Persönliche Druckdaten bleiben außerhalb des Projekts.
+</details>
 
 ## Lizenz
 
-Der eigene Quellcode und die zugehörige Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Bild-, Video- und Sprachdateien sind von dieser Lizenz ausgenommen. Siehe [Medienverzeichnis](QUELLEN.md). Für die eingebetteten Schriftarten gelten die mitgelieferten SIL Open Font Licenses für [Rajdhani](site/assets/fonts/OFL-Rajdhani.txt) und [Share Tech Mono](site/assets/fonts/OFL-ShareTechMono.txt).
+Der eigene Quellcode und die Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Bild-, Video- und Sprachdateien sind davon ausgenommen (siehe [Medienverzeichnis](QUELLEN.md)). Für die eingebetteten Schriftarten gelten die mitgelieferten SIL Open Font Licenses für [Rajdhani](site/assets/fonts/OFL-Rajdhani.txt) und [Share Tech Mono](site/assets/fonts/OFL-ShareTechMono.txt).
