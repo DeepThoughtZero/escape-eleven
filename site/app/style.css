@@ -107,3 +107,38 @@ dialog button:first-child,#controls button:only-child {color:#050a0c;background:
   #controls {flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){* {animation:none!important;transition:none!important}}
+canvas {display:block;width:min(100cqw,171.42cqh);aspect-ratio:12/7;touch-action:none;border:1px solid #446067}
+#controls button {user-select:none;touch-action:none}
+#field.cells {grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px;max-width:660px}
+.cells button {width:100%;height:100%;color:#95aeb9}
+.cells .packet,.cells .virus {background:#20eab3;color:#081d19;font-size:clamp(22px,6vmin,44px)}
+.cells .virus {background:#c577f6}
+.hub .sky {min-height:0;flex-shrink:1}
+@media(min-width:721px){.missions {grid-template-columns:repeat(3,1fr)}}
+@media(orientation:landscape) and (max-height:560px){
+  .missions {grid-template-columns:repeat(4,1fr)}
+  .missions em {display:none}
+  .hub {font-size:16px}
+}
+.viewport {container-type:size;display:grid;place-items:center;flex:1;min-height:0;width:100%;overflow:hidden}
+.viewport #field.grid {width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+.viewport.zoom {overflow:auto;place-items:start;overscroll-behavior:contain}
+.viewport.zoom #field.grid {width:max(100cqw,100cqh,540px);height:max(100cqw,100cqh,540px);max-width:none;touch-action:pan-x pan-y}
+.viewport.zoom button {touch-action:pan-x pan-y}
+.grid button {width:min(90%,max(78%,48px))}
+.zoom-toggle {min-height:48px;font-size:16px}
+.cells button {position:relative}
+.cells small {position:absolute;right:4px;top:3px;color:#0a2335}
+#field.screen {background:linear-gradient(180deg,#07141c,transparent 35% 65%,#07141c),repeating-linear-gradient(45deg,#16233040 0 2px,transparent 2px 9px)}
+canvas {box-shadow:0 10px 24px #0009,0 0 30px var(--a)}
+@media(orientation:portrait) and (max-width:720px){
+  .screen:before,.screen:after {position:absolute;color:#8da5b3;letter-spacing:3px;font-size:14px}
+  .screen:before {content:attr(data-game);top:8%;text-transform:uppercase}
+  .screen:after {content:'E L E V E N    / /    1 1';bottom:8%}
+  #controls:has(button:only-child) button {min-height:72px}
+  #field.screen canvas {width:min(100cqw,120cqh)}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .viewport {grid-area:1/1/5/2;height:100%}
+  .viewport #field {grid-area:auto}
+}

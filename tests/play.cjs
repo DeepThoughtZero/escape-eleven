@@ -16,6 +16,7 @@ module.exports = async function(browser, url, dir) {
   await page.evaluate(()=>document.fonts.ready);
   await shot('welcome');
   await tap('.teams button');
+  await page.selectOption('select','4');
   await shot('hub');
   await tap('[data-id="net-4-0"]');
   await tap('dialog button');
@@ -35,6 +36,7 @@ module.exports = async function(browser, url, dir) {
     }
     for(const n of pair) await tap('[data-node="'+n+'"]');
   }
+  if(!await page.locator('input').count())console.log(errors,await page.textContent('main'));
   await page.fill('input','141');
   await tap('#controls button');
   await tap('#controls button');
@@ -48,6 +50,67 @@ module.exports = async function(browser, url, dir) {
     await tap('[data-id="echo-'+l+'"]');
     await tap('dialog button');
     await shot('echo'+l);
+    await tap('#pause');
+    await tap('dialog button:last-child');
+  }
+  await page.setViewportSize({width:360,height:640});
+  await shot('master');
+  for(const id of ['pong','data','reflex','echo','energy','quick','catch','balance']){
+    await tap('[data-id="'+id+'-12"]');
+    await tap('dialog button');
+    await shot(id);
+    await tap('#pause');
+    await tap('dialog button:first-child');
+    await tap('#pause');
+    await tap('dialog button:nth-child(2)');
+    await tap('#pause');
+    await tap('dialog button:last-child');
+    await tap('[data-id="'+id+'-12"]');
+    await tap('dialog button:nth-child(2)');
+    assert.equal(await page.textContent('main small'),'TRAINING');
+    await tap('#pause');
+    await tap('dialog button:last-child');
+  }
+  await tap('[data-id="net-12-0"]');
+  await tap('dialog button');
+  for(let i=0;i<3;i++)await tap('#controls button:nth-child(4)');
+  await shot('tip');
+  await tap('.zoom-toggle');
+  assert.ok(await page.locator('.viewport').evaluate(v=>v.scrollWidth>v.clientWidth));
+  await tap('.zoom-toggle');
+  await tap('#pause');
+  await tap('dialog button:last-child');
+  await page.evaluate(async()=>{
+    const {boards}=await import('./app/register.js');
+    const {topology}=await import('./games/grid.js');
+    const click=sel=>document.querySelector(sel).click();
+    for(const p of boards){
+      const select=document.querySelector('select');
+      select.value=p.level;
+      select.dispatchEvent(new Event('change'));
+      click('[data-id="'+p.id+'"]');
+      if(document.querySelector('dialog').open)click('dialog button');
+      for(const [k,{i,j}] of topology(p.rows).edges.entries()){
+        for(let n=0;n<p.solution[k];n++){
+          click('[data-node="'+i+'"]');click('[data-node="'+j+'"]');
+        }
+      }
+      if(p.level===4){
+        document.querySelector('input').value=['141','151','173'][+p.id.at(-1)];
+        click('#controls button');
+      }
+      click('#controls button');
+      click('#controls button');
+      if(!document.querySelector('dialog').open)throw Error('missing victory '+p.id);
+      click('dialog button');
+    }
+  });
+  for(const [width,height] of [[844,390],[768,1024],[1280,720],[1920,1080]]){
+    await page.setViewportSize({width,height});
+    await shot('hub-'+width);
+    await tap('[data-id="pong-12"]');
+    await tap('dialog button');
+    await shot('pong-'+width);
     await tap('#pause');
     await tap('dialog button:last-child');
   }

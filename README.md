@@ -2,7 +2,7 @@
 
 **Öffentliches Repository.** Vor jedem Commit sind die [Datenschutz- und Prüfregeln](AGENTS.md) verbindlich. Der gesamte Verlauf ist als öffentlich zu behandeln.
 
-**Welle 1** · Wähle eine Einheit, teste Code-Echo auf Level 1, 4 oder 12 oder öffne das rote Originalnetz. Die erste gewonnene Mission schaltet den Titel Funkenjäger frei.
+**Welle 2** · Acht Duelle auf je zwölf Stufen, 36 Teamnetze und ein separates Schlussnetz stehen im freien Spiel bereit. Level 4 ist die Geburtstagsakte. Die erste gewonnene Mission schaltet den Titel Funkenjäger frei.
 
 ## Lokal ausprobieren
 
@@ -18,12 +18,14 @@ python3 -m http.server 8780 --bind 127.0.0.1 --directory site
 
 ```sh
 node tests/runtime.mjs
+node tests/games.mjs
+python3 -B tools/boards.py
 python3 -B tools/verify.py
 python3 -B tools/search.py
 bash tests/browser.sh
 ```
 
-Node 22 und Python 3 verwenden. Der Browsercheck braucht Playwright mit Chromium. Playwright lokal bereitstellen und bei Bedarf `ELEVEN_CHROME` setzen. Der Test startet seinen eigenen temporären Server unter einem Projekt-Unterpfad und schreibt Kontrollbilder ins temporäre Systemverzeichnis. Er prüft Layout und Spielablauf in Chromium bei sechs Fenstergrößen. Eine echte Handyprobe folgt in Welle 1.
+Node 22 und Python 3 verwenden. Der Browsercheck braucht Playwright mit Chromium. Playwright lokal bereitstellen und bei Bedarf `ELEVEN_CHROME` setzen. Der Test startet seinen eigenen temporären Server unter einem Projekt-Unterpfad und schreibt Kontrollbilder ins temporäre Systemverzeichnis. Er prüft Layout und Spielablauf in Chromium bei sechs Fenstergrößen. Die Prüfung mit einem echten Handy steht aus. Die Simulationen in `tests/games.mjs` prüfen Sieg und Niederlage pro Duellstufe. `tools/boards.py` prüft beide Lösungszähler, Eindeutigkeit, Symmetrien und Regelprotokolle und erneuert Katalog und [Lösungsheft](NETZE.md).
 
 ## Spielvertrag v1
 

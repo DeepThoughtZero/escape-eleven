@@ -25,6 +25,20 @@ export function component(edges,w,start) {
 }
 export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,input,signal}) {
   const {rows,solution,id}=mission;
+  const viewport=document.createElement('div');
+  viewport.className='viewport';
+  field.replaceWith(viewport);
+  viewport.append(field);
+  const zoom=document.createElement('button');
+  zoom.textContent='Lupe +';
+  zoom.onclick=()=>{
+    const large=viewport.classList.toggle('zoom');
+    zoom.textContent=large?'Lupe −':'Lupe +';
+    if(large)say('Verschiebe das Brett zwischen den Schrauben. Verbinde die Zahlen durch Tippen.');
+    else say('Übersicht aktiv.');
+  };
+  hud.parentNode.querySelector(".row").insertBefore(zoom,hud.parentNode.querySelector(".row small"));
+  zoom.className='zoom-toggle';
   const {nodes,edges,size}=topology(rows);
   const original=mission.level===4;
   const team=+id.split('-').at(-1);
@@ -90,13 +104,19 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
   }
   function tip() {
     const wrong=w.findIndex((v,i)=>v>solution[i]);
-    const k=wrong>=0?wrong:solution.findIndex((v,i)=>v>w[i]);
+    const deduction=mission.trace.flatMap(([rule,changes])=>
+      changes.map(([edge,min])=>({edge,min,rule}))).find(d=>d.min>w[d.edge]);
+    const k=wrong>=0?wrong:deduction.edge;
+    const reason=['','Eine Zahl braucht alle übrigen Leitungen.',
+      'Die anderen Nachbarn reichen nicht aus.','Das Netz darf nicht in Inseln zerfallen.',
+      'Mit weniger Leitungen entsteht später ein Widerspruch.'][deduction?.rule];
     const {i,j}=edges[k];
     hints++; hint++; save();
     if(hint===1) return say(wrong>=0?'Eine Strecke hat zu viele Gummis. Noch ein Tipp zeigt sie.':'Suche Engstellen. Eine Insel darf nie allein bleiben. Noch ein Tipp markiert zwei Zahlen.');
     selected=-1; lit=new Set([i,j]); paint();
     say(hint===2?`Prüfe ${key(i)} und ${key(j)}. Nochmal tippen für die Anzahl.`:
-      `${key(i)} ↔ ${key(j)}: ${solution[k]} Gummis. ${wrong>=0?'Löse die Strecke und spanne neu.':'So bleibt die einzige vollständige Lösung möglich.'}`);
+      wrong>=0?`${key(i)} ↔ ${key(j)}: Löse die Strecke. Ziel: ${solution[k]}.`:
+      `${key(i)} ↔ ${key(j)}: mindestens ${deduction.min}. ${reason}`);
   }
   function undo(from,to) {
     if(!from.length)return;
@@ -115,7 +135,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
       const b=document.createElement('button');
       b.style.gridArea=`${y+1} / ${x+1}`; b.dataset.node=i;
       b.onclick=e=>{if(!skipClick || !e.detail) input(i);skipClick=false;};
-      b.onpointerdown=()=>{drag=i;skipClick=false;};
+      b.onpointerdown=()=>{drag=viewport.classList.contains('zoom')?null:i;skipClick=false;};
       b.onpointerup=e=>{
         const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-node]');
         if(target && drag!=null && +target.dataset.node!==drag){
@@ -129,11 +149,11 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
     say('Zwei Zahlen antippen oder ziehen. Nochmal verbinden für Doppel oder Entfernen.');
   }
   function lock() {
-    phase='lock';save();beep(800);
+    phase='lock';zoom.hidden=true;viewport.classList.remove('zoom');save();beep(800);
     field.className='lock'; controls.replaceChildren();
     hud.textContent='Stromkreis geschlossen';
     if(!original) return torch();
-    field.innerHTML=`<h2>Schloss · ${names[team]}</h2><label>Gummis + Doppelstrecken<input maxlength="3" inputmode="numeric" autocomplete="off" placeholder="– – –"></label>`;
+    field.innerHTML=`<h2>Schloss · ${mission.name.split(" ").at(-1)}</h2><label>Gummis + Doppelstrecken<input maxlength="3" inputmode="numeric" autocomplete="off" placeholder="– – –"></label>`;
     const box=field.querySelector('input');
     const check=()=>{
       if(box.value.trim()===code) return torch();
@@ -147,7 +167,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
     say('Zuerst alle Gummis zählen, dann die Anzahl der Doppelstrecken anhängen.');
   }
   function torch() {
-    phase='torch'; save(); beep(950);
+    phase='torch';zoom.hidden=true;viewport.classList.remove('zoom');save();beep(950);
     hud.textContent='Blackout-Fenster';
     field.className='torch'; field.innerHTML=`<b>${hash}</b>`;
     const move=e=>{

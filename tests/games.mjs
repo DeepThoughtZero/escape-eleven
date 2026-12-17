@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import {random} from '../site/games/arcade.js';
+import {pong,catcher,balance} from '../site/games/motion.js';
+import {quick,reflex,energy} from '../site/games/signals.js';
+import {maze} from '../site/games/maze.js';
+import {games,levels,boards} from '../site/app/register.js';
+import {topology,component} from '../site/games/grid.js';
+
+assert.equal(games.length*levels.length,96);
+assert.equal(boards.length,37);
+for(const b of boards){
+  const {nodes,edges}=topology(b.rows);
+  assert.equal(edges.length,b.solution.length);
+  assert.equal(component(edges,b.solution,0).size,nodes.length);
+  for(const [index,n] of nodes.entries()){
+    assert.equal(edges.reduce((sum,e,k)=>sum+([e.i,e.j].includes(index)?b.solution[k]:0),0),n.n);
+  }
+}
+function route(g,avoid){
+  const queue=[[g.pos,-1]],seen=new Set([g.pos]);
+  while(queue.length){
+    const [p,d]=queue.shift();
+    if(g.items.has(p))return d;
+    for(const n of g.options(p)){
+      if(seen.has(n)||(avoid&&!g.power&&p===g.pos&&g.foes.includes(n)&&g.options(p).length>1))continue;
+      seen.add(n);
+      queue.push([n,d<0?[-1,1,-11,11].indexOf(n-p):d]);
+    }
+  }
+  throw Error('unreachable');
+}
+function play(type,l,win,avoid=true){
+  const g=type(l,random(l*101+11),false);
+  let old=-1;
+  for(let i=0;!g.outcome&&i<120*220;i++){
+    if(type===reflex && win && i%30===0)g.act(g.target,true);
+    if(type===quick && (win?g.go:true))g.act(0,true);
+    if(type===energy){g.act(0,true);if(win&&g.value>=g.zone-.002)g.act(0,false);}
+    if(type===balance)g.pointer(win?360-2*g.x-1.6*g.v:0,0);
+    if(type===pong)g.pointer(0,win?g.by+(Math.floor(i/240)%2?1:-1)*g.height*.48:(g.by>210?0:420));
+    if(type===catcher){
+      const o=g.items.filter(o=>o.y<396).sort((a,b)=>(375-a.y)/a.speed-(375-b.y)/b.speed)[0];
+      if(o)g.pointer(win===o.bad?(o.landing>360?60:660):o.landing,0);
+    }
+    if(type===maze&&g.pos!==old){
+      old=g.pos;
+      g.act(win?route(g,avoid):1,true);
+    }
+    g.step(1/120);
+  }
+  return g;
+}
+let failures=0;
+for(const type of [reflex,quick,energy,balance,pong,catcher,maze]){
+  for(const level of levels)for(const win of [true,false]){
+    let g=play(type,level,win);
+    if(type===maze&&win&&g.outcome!=='win')g=play(type,level,win,false);
+    if(g.outcome!==(win?'win':'loss')){
+      failures++;
+      console.log(type.name,level,win?'win':'loss',g.outcome,g.score());
+    }
+  }
+}
+assert.equal(failures,0);
+console.log('84 arcade wins and losses, 37 boards connected');
+
+// Feed keyboard-equivalent input from the illuminated pads, using a virtual frame clock.
+const {echo,lengths}=await import('../site/games/echo.js');
+let callback;
+globalThis.document={
+  createElement:()=>({style:{setProperty(){}},classList:{toggle(){}}}),
+  addEventListener(){}
+};
+globalThis.requestAnimationFrame=fn=>{callback=fn;return 1;};
+globalThis.cancelAnimationFrame=()=>{callback=null;};
+for(const level of levels)for(const win of [true,false]){
+  const visible=[],pads=[];
+  let now=0,outcome,ready=false,round=0;
+  const game=echo({
+    level,seed:level*101+11,clock:()=>now,field:{append(b){pads.push(b);}},
+    hud:{},say(line){if(line.startsWith('Jetzt'))ready=true;},beep(){},finish(result){outcome=result;}
+  });
+  game.start();
+  for(const [j,pad] of pads.entries())pad.classList.toggle=(name,on)=>{
+    if(on&&!ready)visible.push(j);
+  };
+  game.pause();assert.equal(callback,null);
+  game.resume();
+  for(let i=0;i<5000&&!outcome;i++){
+    now+=40;callback();
+    if(!ready)continue;
+    assert.equal(visible.length,lengths[level-1][round]);
+    if(level>=9 && round===lengths[level-1].length-1)visible.reverse();
+    if(win){for(const key of visible)game.input(key);round++;}
+    else game.input((visible[0]+1)%6);
+    ready=false;visible.length=0;
+  }
+  assert.equal(outcome,win?'win':'loss');
+  game.destroy();
+}
+console.log('12 echo wins and losses');

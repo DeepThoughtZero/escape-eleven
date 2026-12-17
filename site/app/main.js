@@ -100,7 +100,7 @@ function hub() {
     <nav class="missions"></nav>`;
   $('#team').onclick = welcome;
   $('select').onchange = e => { profile.level = Number(e.target.value); save(); hub(); };
-  for (const item of [...games, ...boards.filter(b=>b.level===level || b.demo)]) {
+  for (const item of [...games, ...boards.filter(b=>b.level===level)]) {
     const id = item.rows ? item.id : item.id+'-'+level;
     const b = document.createElement('button');
     const resumed = profile.boards[id];

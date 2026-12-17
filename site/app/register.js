@@ -1,10 +1,28 @@
-import {echo,lengths} from '../games/echo.js';
-import {plans} from '../content/plans.js';
+import { echo,lengths } from '../games/echo.js';
+import { plans } from '../content/plans.js';
+import { duel } from '../games/arcade.js';
+import { pong,balance,catcher } from '../games/motion.js';
+import { maze } from '../games/maze.js';
+import { reflex,energy,quick } from '../games/signals.js';
 
-export const levels = [1,4,12];
-export const games = [
+export const levels=Array.from({length:12},(_,i)=>i+1);
+export const games=[
+  {id:'pong',name:'Neon-Pong',icon:'◧',create:duel(pong),
+    help:l=>`Steuere links mit ↑ ↓, W/S oder Ziehen. Triff den Ball am Rand des Schlägers für einen Winkel. Wer zuerst ${l<4?3:l<8?5:7} Punkte hat, gewinnt.`},
+  {id:'data',name:'Datenjagd',icon:'⬡',create:duel(maze),
+    help:l=>'Lenke den Ring mit Pfeilen oder WASD. Sammle die hellen Pakete. Die Kreuze kosten ein Leben. Rauten schützen dich kurz.'+(l>=6?' S öffnet abwechselnd zwei Abkürzungen.':'')},
+  {id:'reflex',name:'Reaktion',icon:'✦',create:duel(reflex),
+    help:l=>'Tippe schneller als Eleven auf die Pakete oder drücke die passende Feldtaste. Violette Viren kosten Punkte.'+(l>=6?' Triff nur die Form aus der Anzeige!':'')},
   {id:'echo',name:'Code-Echo',icon:'◉',create:echo,
-    help:l=>'Merke dir die leuchtenden Tasten. Tippe sie danach in Reihenfolge an (1–6). Folgen: '+lengths[l-1].join(' · ')+'. Drei Fehler beenden das Spiel.'+(l>=9?' Letzte Folge rückwärts!':'')}
+    help:l=>'Merke dir die leuchtenden Tasten. Tippe sie danach in Reihenfolge an (1–6). Folgen: '+lengths[l-1].join(' · ')+'. Drei Fehler beenden das Spiel.'+(l>=9?' Letzte Folge rückwärts!':'')},
+  {id:'energy',name:'Energie-Stopp',icon:'ϟ',create:duel(energy),
+    help:()=> 'Halte die Leertaste oder den Knopf und lasse direkt im gestreiften Ziel los. Es bewegt sich! Drei Fehler beenden die Runde.'},
+  {id:'quick',name:'Schnellzieher',icon:'✧',create:duel(quick),
+    help:l=>'Drücke FEUER oder die Leertaste erst bei Grün'+(l>=7?' mit dem passenden Symbol':'')+'. Bei Fehlstart erhält Eleven einen Punkt.'},
+  {id:'catch',name:'Brokkoli-Alarm',icon:'❀',create:duel(catcher),
+    help:l=>'Bewege den Fänger mit ← →, A/D oder Ziehen. Gold zählt doppelt. Drei Brokkoli beenden die Runde.'+(l>=7?' Pfeile zeigen den Seitenwind.':'')},
+  {id:'balance',name:'Balance-Akt',icon:'⚖',create:duel(balance),
+    help:()=> 'Kippe den Balken mit ← →, A/D oder Ziehen. Halte die Kugel in der grünen Mitte. Wind drückt sie zur Seite. Drei Abstürze beenden die Runde.'}
 ];
-export const boards = plans.map(p=>({...p, demo:true, icon:'▦',name:'Netz · Rot',
+export const boards=plans.map(p=>({...p,icon:'▦',name:p.id==='final'?'Schlussnetz':'Netz · '+['Rot','Blau','Grün'][+p.id.at(-1)],
   help:()=> 'Verbinde zwei Zahlen waagerecht oder senkrecht. Tippe beide an oder ziehe. Noch einmal ergibt zwei Gummis, danach null. Kein Kreuzen. Alle Zahlen müssen stimmen und zusammenhängen.'}));
