@@ -1,4 +1,4 @@
-import { project, caption, music, voice, silence } from './media.js';
+import { project, caption, music, voice, silence, sfx, rememberLine } from './media.js';
 import { session } from './runtime.js';
 import { city } from './city.js';
 import {openSlot,parse} from './profiles.js';
@@ -28,16 +28,24 @@ function update(fn,replace=false){
 function setting(key,value){update(p=>p[key]=value);}
 document.addEventListener('keydown',()=>device='Tastatur',true);
 document.addEventListener('pointerdown',e=>device=e.pointerType==='mouse'?'Maus':'Touch',true);
-let current, game, context;
+let current, game, context, roundSpoke=false;
+const voiceOn=()=>profile.sound && profile.voice!==false;
+const sfxOn=()=>profile.sound && profile.sfx!==false;
+function playSfx(name,param){sfx(context,sfxOn(),name,param);}
 function mix(){
   const enabled=profile.sound && profile.music!==false;
   $('#music').textContent=profile.music===false?'♫ Aus':'♫ Musik';
   $('#music').ariaPressed=String(profile.music!==false);
-  music(context,enabled && game?.state!=='paused' ? ($('.twelve')?'final':game?.state==='running'?(current.rows?'net':'game'):'menu'):null);
+  const mode=enabled && game?.state!=='paused'
+    ? ($('.twelve')||current?.kind==='final'?'final':game?.state==='running'?(current.rows?'net':'game'):'menu')
+    : null;
+  const voices=$('.twelve')?3:current?.kind==='final'?(current.i+1):3;
+  const unlockedTheme=awards(profile)[7]?.done && profile.fx?.theme!==false;
+  music(context,mode,{team:profile.team??0,voices,teamTheme:unlockedTheme});
 }
 $('#music').onclick=()=>{setting('music',!profile.music);mix();};
 function beep(f = 460, length = .1) {
-  if (!profile.sound || !context || document.hidden) return;
+  if (!sfxOn() || !context || document.hidden) return;
   const osc = context.createOscillator(), gain = context.createGain();
   osc.frequency.value = f;
   osc.connect(gain).connect(context.destination);
@@ -202,6 +210,7 @@ function restart() {
 function launch(training = false) {
   cleanup();
   current.training = training;
+  roundSpoke = false;
   const {id, level, rows, name} = current;
   stage.className = 'play panel';
   stage.innerHTML = `<div class="row"><h2>${name}</h2><small>${training?'TRAINING':'LV '+level}</small></div>
@@ -210,7 +219,7 @@ function launch(training = false) {
   const t=current, persist=rows&&(!t.kind||t.kind==='final');
   const checkpoint=persist?profile.boards[id]:null;
   const ui = {
-    field: $('#field'), controls: $('#controls'), hud: $('#hud'), buttons, beep,
+    field: $('#field'), controls: $('#controls'), hud: $('#hud'), buttons, beep, playSfx,
     say: text => { $('#radio').textContent = text; },
     input: action => game?.input(action)
   };
@@ -221,6 +230,13 @@ function launch(training = false) {
     attemptId:checkpoint?.attemptId || Array.from(crypto.getRandomValues(new Uint32Array(2))).join('-'),
     snapshot:checkpoint?.snapshot, elapsed:checkpoint?.elapsed,
     onEvent(e) {
+      if(e.type==='cue'&&e.payload.name==='island'&&!roundSpoke){
+        roundSpoke=true;
+        if(rememberLine('island')){
+          voice(voiceOn(),'island');
+          $('#radio').textContent=caption('island');
+        }
+      }
       if(e.type==='cue'&&persist)game.save();
       if(e.type==='checkpoint'&&persist){
         const copy=structuredClone({attemptId:e.attemptId,snapshot:e.payload.snapshot,elapsed:e.elapsed});
@@ -233,12 +249,18 @@ function launch(training = false) {
         if(persist)delete p.boards[id];
         settle(p,t,e);
       });
-      beep(win?880:160,.35);
+      playSfx(win?'win':'loss');
       $('#pause').hidden=true;
-      const track=!win?'lose':!before.total&&!t.kind?'first':rows?'clear':level===4?'legend':'win';
-      mix(); voice(profile.sound,track);
-      const earned=awards(profile).filter((a,i)=>a.done&&!previous[i].done);
       const stats=progress(profile);
+      const track=!win?'lose'
+        :stats.nets===36&&before.nets<36?'workshop'
+        :!before.total&&!t.kind?'first'
+        :t.clip==='catch'&&level>=4&&!e.payload.metrics.hits?'veggie'
+        :rows?'clear'
+        :level===4&&before.counts[3]===0?'legend'
+        :'win';
+      mix(); voice(voiceOn(),track);
+      const earned=awards(profile).filter((a,i)=>a.done&&!previous[i].done);
       const detail=[t.name+' · L'+level+' · '+device,e.payload.metrics.summary,caption(track)];
       if(earned.length)detail.push('★ '+earned.map(a=>a.name).join(' · '));
       const clean=win&&!training&&!e.payload.aids.length;

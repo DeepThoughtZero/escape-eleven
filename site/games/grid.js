@@ -23,7 +23,8 @@ export function component(edges,w,start) {
   });
   return set;
 }
-export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,input,signal}) {
+export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,finish,input,signal}) {
+  const cue=(name,param)=>playSfx?playSfx(name,param):beep(name==='bad'?120:name==='lock'?800:name==='torch'?1200:name==='power'?740:380);
   const {rows,solution,id}=mission;
   const viewport=document.createElement('div');
   viewport.className='viewport';
@@ -77,7 +78,9 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
   }
   function change(k,value) {
     past=[...past.slice(-249),w]; future=[]; w=w.slice(); w[k]=value;
-    selected=-1; hint=0; lit=null; beep(240+value*160);
+    selected=-1; hint=0; lit=null;
+    const edge=edges[k];
+    cue('band',{len:Math.abs(edge.b.x-edge.a.x)+Math.abs(edge.b.y-edge.a.y),wires:value});
     paint(); save();
     if(complete()) return lock();
     if(counts().every((n,i)=>n===nodes[i].n)) return test();
@@ -99,8 +102,13 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
   }
   function test() {
     lit=component(edges,w,Math.max(selected,0));
-    paint(); beep(740);
-    say(`Stromtest ab ${key(Math.max(selected,0))}: ${lit.size} von ${nodes.length} verbunden. ${lit.size<nodes.length?'Gestrichelt = ohne Strom.':'Ein gemeinsames Netz!'}`);
+    paint(); cue('power');
+    if(lit.size<nodes.length){
+      event('island');
+      say(`Stromtest ab ${key(Math.max(selected,0))}: ${lit.size} von ${nodes.length} verbunden. Gestrichelt = isolierte Insel.`);
+    } else {
+      say(`Stromtest ab ${key(Math.max(selected,0))}: Alle ${nodes.length} verbunden – ein gemeinsames Netz!`);
+    }
   }
   function tip() {
     if(["master","week","guest"].includes(mission.kind))return say("Im Vergleich gibt es keine Tipps. Übe in der Werkstatt.");
@@ -150,7 +158,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
     say('Zwei Zahlen antippen oder ziehen. Nochmal verbinden für Doppel oder Entfernen.');
   }
   function lock() {
-    phase='lock';zoom.hidden=true;viewport.classList.remove('zoom');save();beep(800);
+    phase='lock';zoom.hidden=true;viewport.classList.remove('zoom');save();cue('lock');
     field.className='lock'; controls.replaceChildren();
     hud.textContent='Stromkreis geschlossen';
     if(!original) return torch();
@@ -158,7 +166,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
     const box=field.querySelector('input');
     const check=()=>{
       if(box.value.trim()===code) return torch();
-      failures++;save();beep(100);
+      failures++;save();cue('bad');
       say(failures>=2?`${total} Gummis und ${doubles} Doppelstrecken. Tippe ${code}.`:'Zähle beide Gummis einer Doppelstrecke einzeln. Hänge die Zahl der Doppelstrecken an.');
     };
     box.onkeydown=e=>{if(e.key==='Enter')check();};
@@ -168,7 +176,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
     say('Zuerst alle Gummis zählen, dann die Anzahl der Doppelstrecken anhängen.');
   }
   function torch() {
-    phase='torch';zoom.hidden=true;viewport.classList.remove('zoom');save();beep(950);
+    phase='torch';zoom.hidden=true;viewport.classList.remove('zoom');save();cue('lock');
     hud.textContent='Blackout-Fenster';
     field.className='torch'; field.innerHTML=`<b>${hash}</b>`;
     const move=e=>{
@@ -179,7 +187,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,event,finish,i
     field.onpointermove=field.onpointerdown=move;
     controls.replaceChildren();
     buttons(controls,[['Alles ausleuchten',()=>{
-      field.classList.add('bright'); beep(1200);
+      field.classList.add('bright'); cue('torch');
       controls.replaceChildren();
       buttons(controls,[['Bergen',()=>finish('win',{summary:hash+' · '+total+' Gummis',hints},hints?['tip']:[])]]);
       say('Zentrale // Signal gefunden. Jetzt bergen!');

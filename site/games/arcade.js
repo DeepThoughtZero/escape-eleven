@@ -6,7 +6,7 @@ export function random(seed){
 }
 export function duel(factory) {
   return ctx=>{
-    const {field,controls,clock,hud,level,seed,training,signal,finish,say,beep,input}=ctx;
+    const {field,controls,clock,hud,level,seed,training,signal,finish,say,beep,playSfx,input,fx}=ctx;
     const canvas=document.createElement('canvas');
     canvas.width=720;canvas.height=420;
     const c=canvas.getContext('2d');
@@ -28,7 +28,7 @@ export function duel(factory) {
       }
     };
     const game=factory(level,random(seed),training);
-    let resetStick;
+    let resetStick,countdown=0,lastTick=0;
     let frame,last=0,credit=0,active=false,held=new Set(),cells=[];
     const dt=1/120;
     function effects(){
@@ -65,7 +65,12 @@ export function duel(factory) {
       const line=game.score();
       if(hud.textContent!==line)hud.textContent=line;
       if(game.message!==undefined){say(game.message);delete game.message;}
-      if(game.note){burst(game.note);beep(game.note,.15);game.note=0;}
+      if(game.note){
+        burst(game.note);
+        if(playSfx)playSfx(game.note<180?'bad':game.note>=940?'gold':'good',game.note);
+        else beep(game.note,.15);
+        game.note=0;
+      }
       if(game.cells) return game.render(cells);
       pen.rect(0,0,720,420,haze);
       for(let x=0;x<720;x+=40)pen.rect(x,0,1,420,'#38516a52');
@@ -76,8 +81,13 @@ export function duel(factory) {
         c.drawImage(art,n%3*300+3,Math.floor(n/3)*300+65,294,171,0,0,720,420);
         c.restore();
       }
-      game.render(pen);
+      game.render(pen,fx);
       effects();
+      if(countdown>0){
+        const n=Math.ceil(countdown/.38);
+        pen.rect(0,0,720,420,'#040812aa');
+        pen.label(String(n),360,210,120,accent);
+      }
       for(const x of [0,714])for(const y of [0,414]){
         pen.rect(x,y,6,6,accent);
       }
@@ -85,8 +95,17 @@ export function duel(factory) {
     function loop(){
       if(!active)return;
       const now=clock();
-      credit+=Math.min(.15,(now-last)/1000);
+      const stepSec=Math.min(.15,(now-last)/1000);
       last=now;
+      if(countdown>0){
+        countdown=Math.max(0,countdown-stepSec);
+        const tick=Math.ceil(countdown/.38);
+        if(tick!==lastTick){lastTick=tick;playSfx?.('countdown',tick);}
+        draw();
+        if(active)frame=requestAnimationFrame(loop);
+        return;
+      }
+      credit+=stepSec;
       while(credit>=dt&&!game.outcome){game.step(dt);credit-=dt;}
       draw();
       if(active)frame=requestAnimationFrame(loop);
@@ -152,8 +171,14 @@ export function duel(factory) {
         else game.act(i,down);
         draw();
       },
-      pause:stop,
-      resume(){game.rearm?.();last=clock();active=true;loop();},
+      pause(){countdown=0;stop();},
+      resume(){
+        game.rearm?.();
+        countdown=still.matches||game.cells?0:1.14;
+        lastTick=Math.ceil(countdown/.38);
+        if(countdown)playSfx?.('countdown',lastTick);
+        last=clock();active=true;loop();
+      },
       destroy:stop
     };
   };
