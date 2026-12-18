@@ -29,7 +29,7 @@ module.exports = async function(browser, url, dir) {
     await key(arrow);
     await enter();
   }
-  assert.match(await page.textContent('dialog'),/1\/3.*Code-Echo/);
+  assert.match(await page.textContent('dialog'),/1\/3[\s\S]*Weiter → Code-Echo/);
   await enter();
   // Skip only the waiting time between the visible echo signals.
   await page.evaluate(()=>{
@@ -50,7 +50,7 @@ module.exports = async function(browser, url, dir) {
     await advance(gap);
     for(const n of sequence)await key(n);
   }
-  assert.match(await page.textContent('dialog[open]'),/2\/3.*Schnellzieher/);
+  assert.match(await page.textContent('dialog[open]'),/2\/3[\s\S]*Weiter → Schnellzieher/);
   await enter();
   await page.evaluate(()=>{
     const draw=CanvasRenderingContext2D.prototype.fillText;
@@ -108,9 +108,12 @@ module.exports = async function(browser, url, dir) {
   await enter();
   await page.waitForSelector('dialog[open].victory');
   await shot('tiny-assisted');
+  assert.equal(await page.locator('.victory details').evaluate(el=>el.open),false);
+  await page.click('.victory summary');
+  assert.ok(await page.locator('.victory details p').isVisible());
   const result=await page.textContent('dialog');
   assert.match(result,/Mit Hilfe/);
-  assert.match(result,/Level 1 · noch 4/);
+  assert.deepEqual(await page.locator('.level-route [role=progressbar]').evaluateAll(bars=>bars.map(b=>b.getAttribute('aria-valuenow'))),['3','0','0','7']);
   assert.doesNotMatch(result,/Bestwert|Drahtgitter|Link/);
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('escape-eleven:slot-0')).wins['net-4-0']==='help');
   assert.deepEqual(errors,[]);

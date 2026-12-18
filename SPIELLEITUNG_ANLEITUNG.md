@@ -76,7 +76,7 @@ Alle **37 Netzlösungen mit Prüfdaten** stehen im [Lösungsheft Netze](NETZE.md
   - **SUBZERO:** 15 Gummis, 1 Doppelstrecke → **`151`** → `GRID-62`
   - **MATRIX RUNNERS:** 17 Gummis, 3 Doppelstrecken → **`173`** → `GRID-48`
 
-Das gelöste Brett bleibt beim Zählen sichtbar. Der Schloss-Tipp und die nach zwei Fehlern eingeblendete Lösung zählen auch nach dem Neuladen als Hilfe. Der Sieg zählt zum Fortschritt, für Drahtgitter, Bestwert und Vergleich ist ein Durchgang ohne Hilfe nötig. Der Teamcode erscheint direkt nach dem Öffnen des Schlosses im Siegfenster. Außerhalb von Level 4 endet das Netzrätsel mit der letzten richtigen Verbindung.
+Das gelöste Brett bleibt beim Zählen sichtbar. Der Schloss-Tipp und die nach zwei Fehlern eingeblendete Lösung zählen auch nach dem Neuladen als Hilfe. Die Balken zeigen die Siege je Level. Unter „Ergebnisdetails“ stehen die Messwerte. Der Sieg zählt zum Fortschritt, für Drahtgitter, Bestwert und Vergleich ist ein Durchgang ohne Hilfe nötig. Der Teamcode erscheint direkt nach dem Öffnen des Schlosses im Siegfenster. Außerhalb von Level 4 endet das Netzrätsel mit der letzten richtigen Verbindung.
 
 ### Lösungswege der Originalnetze & Meisterprobe
 

@@ -51,3 +51,31 @@ dialog:has(.dispatch) p {margin:12px 0;overflow-wrap:anywhere}
   dialog.victory nav {display:grid;grid-template-columns:1fr 1fr}
   dialog.victory h2 {font-size:28px}
 }
+.victory h2 small {
+  display:inline-block;vertical-align:middle;margin-left:12px;padding:4px 8px;
+  color:#ffdf88;background:#392c18;border:1px solid #866736;font:bold 16px Rajdhani,sans-serif
+}
+.victory-panel {margin-top:5px}
+.result-line {color:#ebf8ff}
+.award-line {color:#ffdc79}
+.victory-panel>strong {display:block;margin-top:12px;color:#b9d1e4}
+.victory-meter {
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;
+  margin:8px 0;padding:9px 11px;background:linear-gradient(115deg,#113039,#0a1724);
+  border:1px solid #36515e;border-radius:4px
+}
+.victory-meter strong {color:#e2f5ff}
+.victory-meter b {font-size:22px;color:#6bffbd}
+.victory-meter [role=progressbar] {display:flex;gap:4px;grid-column:1/-1;transform:skewX(-12deg)}
+.victory-meter i {flex:1;height:12px;background:#28434f;border-radius:1px}
+.victory-meter .on {background:linear-gradient(#98ffdd,#00e98a);box-shadow:0 0 7px #00f58a65}
+.level-route {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.level-route .victory-meter {margin:0;padding:6px 8px}
+.level-route [role=progressbar] {gap:2px}
+.level-route i {height:9px}
+.victory-panel summary {cursor:pointer;color:#a8c8dd;padding:8px 0}
+.victory-panel summary:focus-visible {outline:2px solid #ffdc55}
+@media(prefers-reduced-motion:no-preference){
+  .victory-meter .on {animation:charge .22s ease-out backwards}
+  @keyframes charge {from{opacity:.15;transform:scaleY(.4)}}
+}

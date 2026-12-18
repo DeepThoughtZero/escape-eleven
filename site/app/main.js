@@ -439,6 +439,68 @@ function explain() {
   dialog.style.setProperty('--pos', (t.art % 3) * 50 + '% ' + Math.floor(t.art / 3) * 50 + '%');
 }
 
+function victoryPanel(t, stats, clean, detail) {
+  const panel = document.createElement('section');
+  panel.className = 'victory-panel';
+  const add = (parent, tag, text) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  };
+  if (!clean) add(dialog.querySelector('h2'), 'small', 'Mit Hilfe');
+  add(panel, 'div', detail[1] || t.name).className = 'result-line';
+  if (detail[2]?.startsWith('★')) add(panel, 'div', detail[2]).className = 'award-line';
+
+  function bar(parent, label, value, max) {
+    const row = add(parent, 'div', '');
+    row.className = 'victory-meter';
+    add(row, 'strong', label);
+    add(row, 'b', value + '/' + max);
+    const track = add(row, 'div', '');
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-label', label);
+    track.setAttribute('aria-valuenow', value);
+    track.setAttribute('aria-valuemax', max);
+    for (let i = 0; i < max; i++) {
+      const segment = add(track, 'i', '');
+      if (i < value) {
+        segment.className = 'on';
+        segment.style.animationDelay = i * 55 + 'ms';
+      }
+    }
+  }
+
+  if (t.short) {
+    bar(panel, 'Kurze Revanche', t.short, shortRun.length);
+  } else if (workshop) {
+    const level = Math.min(12, stats.workshop);
+    const won = tasks.filter(x => x.level === level && x.rows && profile.wins[x.id]).length;
+    bar(panel, 'Werkstatt · L' + level, Math.min(2, won), 2);
+    if (stats.workshop > 12) add(panel, 'span', 'Alle Netzstufen offen!');
+  } else if (t.level === 4 && stats.level < 4) {
+    add(panel, 'strong', 'Ziel · Level 5');
+    const route = add(panel, 'div', '');
+    route.className = 'level-route';
+    for (let i = 1; i <= 4; i++) {
+      bar(route, 'Level ' + i, Math.min(7, stats.counts[i-1]), 7);
+    }
+  } else if (stats.level > 12) {
+    bar(panel, 'Finale bereit!', 12, 12);
+  } else {
+    const level = stats.level;
+    const target = level === 12 ? 'Finale' : 'Level ' + (level + 1);
+    bar(panel, 'Level ' + level + ' → ' + target, stats.counts[level-1], 7);
+  }
+
+  const details = add(panel, 'details', '');
+  add(details, 'summary', 'Ergebnisdetails');
+  const text = dialog.querySelector('p');
+  text.replaceWith(panel);
+  if (!clean) text.prepend('Mit Hilfe · kein Rekord oder Vergleich\n');
+  details.append(text);
+}
+
 function pause() {
   if (game?.state !== 'running') return;
   game.pause(); game.save(); silence(); mix();
@@ -518,20 +580,6 @@ function launch(training = false) {
       }
       const finishShort = win && t.short === shortRun.length;
       const moreShort = win && t.short && !finishShort;
-      if (win && !clean) detail.unshift('Mit Hilfe · kein Rekord oder Vergleich');
-      if (finishShort) detail.unshift('3/3 · Netz an, Code geknackt, Eleven besiegt!');
-      if (moreShort) detail.unshift(t.short + '/3 · Weiter mit ' + shortRun[t.short].name);
-      if (!t.kind && win && workshop) {
-        const goal = stats.workshop;
-        const won = tasks.filter(x => x.level === goal && x.rows && profile.wins[x.id]).length;
-        detail.push(goal > 12 ? 'Alle Netzstufen offen!' : 'Werkstatt · Level ' + goal + ' · ' + won + '/2 Netze');
-      } else if (!t.kind && win && !moreShort) {
-        if (level === 4 && stats.level < 4)
-          detail.push('Level 4 ist vorab offen. Für Level 5 brauchst du je 7 Siege in Level 1–4.');
-        const left = 7 - (stats.counts[stats.level - 1] ?? 0);
-        detail.push(stats.level > 12 ? 'Finale bereit!' :
-          'Level ' + stats.level + ' · noch ' + left + (left === 1 ? ' neuer Sieg' : ' neue Siege') + (stats.level === 12 ? ' fürs Finale' : ''));
-      }
       if (win && t.kind === 'week' && profile.weeks[t.round] === 7) detail.push('★ Wochenmedaille');
       const next = t.kind === 'master' ? master : t.kind === 'week' ? () => weekly(t.round) : t.kind === 'final' ? endgame : null;
       const goal = workshop ? stats.workshop : stats.level;
@@ -551,6 +599,8 @@ function launch(training = false) {
         ...(share ? [['Link', () => link(key)]] : [])
       ]);
       dialog.className = win ? 'victory' : 'loss';
+      if (win && t.kind && !clean) dialog.querySelector('p').prepend('Mit Hilfe · kein Rekord oder Vergleich\n');
+      if (win && !t.kind) victoryPanel(t, stats, clean, detail);
       transmit((finishShort ? ['bravo', 'encore'] : tracks).map(pick));
       if (win && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (let i = 0; i < 32; i++) {
