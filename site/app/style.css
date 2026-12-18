@@ -192,7 +192,12 @@ body:before {content:'';position:fixed;inset:0;z-index:-1;background:linear-grad
 .hub .sky {min-height:66px}
 .hub .city {position:absolute;left:0;bottom:-6%;width:100%;height:64%;mask-image:linear-gradient(transparent 25%,#000a 75%,black)}
 .hub .city>g:first-child {display:none}
-.sky aside {position:absolute;left:0;bottom:0;background:#030914de;color:white;padding:6px 12px;font-size:16px;animation:radioOut 5s forwards}
+.sky aside {position:absolute;z-index:3;left:0;bottom:0;background:#030914f5;color:white;padding:4px 8px;font-size:16px;line-height:1.15;animation:radioOut 8s forwards}
+.hub .sky:has(aside) .meter {top:0;bottom:auto}
+@media (orientation:landscape) and (min-height:390px) and (max-height:560px) {
+  .hub .sky {display:block;min-height:48px;height:48px}
+  .hub .sky aside {width:100%}
+}
 @keyframes radioOut {0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
 .missions button {background:linear-gradient(115deg,#182637,#0c131eda);padding:0 12px 0 0;border:1px solid #37465b;
  font:700 clamp(19px,1.9vw,26px)/1 Rajdhani;text-transform:uppercase;transition:border-color .15s,background .15s}
@@ -239,7 +244,8 @@ dialog.victory {border-color:#00f58a;box-shadow:0 0 54px #00f58a38}
   .briefing h2:before {width:40px}
 }
 @media(prefers-reduced-motion:reduce){
-  video,.sky aside {display:none}
+  video {display:none}
+  .sky aside {animation:none}
   .cover-title,.brief,.teams,.missions,dialog[open]{animation:none}
 }
 body:has(.cover):before {opacity:.12;filter:blur(20px)}

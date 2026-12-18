@@ -1,4 +1,4 @@
-const VERSION = 'eleven-revanche-v10';
+const VERSION = 'eleven-revanche-v11';
 const PREFIX = 'eleven-revanche-';
 const CORE = [
   './',
@@ -7,6 +7,7 @@ const CORE = [
   './app/main.js',
   './app/media.js',
   './app/dispatch.js',
+  './app/rotation.js',
   './app/dispatch.css',
   './app/runtime.js',
   './app/city.js',

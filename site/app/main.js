@@ -1,10 +1,11 @@
-import { project, caption, speaker, music, voice, silence, sfx, rememberLine } from './media.js';
+import { project, caption, speaker, music, voice, silence, sfx } from './media.js';
 import { session } from './runtime.js';
 import { city } from './city.js';
 import { openSlot, parse } from './profiles.js';
 import { fresh, progress, tasks, settle, awards, week, weekDate, series, score, code, decode, describe, finale } from './campaign.js';
 import { levels } from './register.js';
 import { grid } from '../games/grid.js';
+import { rotation } from './rotation.js';
 import { exchange } from './dispatch.js';
 import { lines, chiefLines } from '../content/lines.js';
 
@@ -17,6 +18,8 @@ const teams = [
 ];
 const symbols = ['⚡','◆','✦'];
 const slots = symbols.map((_, i) => openSlot(i));
+const radios = slots.map((_, i) => rotation(i));
+const pick = id => radios[slot].pick(id);
 let slot = 0;
 try { slot = Number(localStorage.getItem('escape-eleven:active')) || 0; } catch {}
 if (!slots[slot]) slot = 0;
@@ -239,15 +242,10 @@ function cover() {
       if (pending()) return guest(pending());
       const openBoardId = Object.keys(profile.boards)[0];
       const openTask = openBoardId && tasks.find(t => t.id === openBoardId);
-      hub();
-      if (openTask) {
-        voice(voiceOn(), 'resume');
-        $('.sky')?.insertAdjacentHTML('beforeend',
-          `<aside>E.L.E.V.E.N. // ${openTask.name} (Level ${openTask.level}) ist noch halb fertig. Ich habe extra nichts angefasst. Fast nichts.</aside>`);
-      } else {
-        voice(voiceOn(), 'back');
-        $('.sky')?.insertAdjacentHTML('beforeend', `<aside>${caption('back')}</aside>`);
-      }
+      hub({ returning: true });
+      const id = pick(openTask ? 'resume' : 'back');
+      const prefix = openTask ? openTask.name + ' · L' + openTask.level + ' · ' : '';
+      announce(id, prefix);
     }
   };
   $('#enter').onclick = () => {
@@ -266,13 +264,15 @@ function cover() {
 
 function welcome() {
   cleanup(); theme(0);
+  const hello = pick('hello');
+  const chief = hello.replace('hello', 'chief');
   stage.className = 'welcome panel';
   stage.innerHTML = `<div class="sky"></div>
     <div class="brief"><small>FUNK // E.L.E.V.E.N.</small>
-    <p data-clip="hello">${lines.hello}</p>
-    <strong data-clip="chief">${caption('chief')}</strong><h2>Wähle dein Team</h2></div><nav class="teams"></nav>`;
+    <p data-clip="${hello}">${lines[hello]}</p>
+    <strong data-clip="${chief}">${caption(chief)}</strong><h2>Wähle dein Team</h2></div><nav class="teams"></nav>`;
   project($('.sky'), { day: false, lowData: !!profile.lowData });
-  voice(voiceOn(), ['hello', 'chief'], {
+  voice(voiceOn(), [hello, chief], {
     onLine(id) {
       stage.querySelectorAll('[data-clip]').forEach(el => el.classList.toggle('speaking', el.dataset.clip === id));
     },
@@ -289,7 +289,15 @@ function welcome() {
   });
 }
 
-function hub() {
+function announce(id, prefix = '') {
+  const note = document.createElement('aside');
+  note.textContent = prefix + caption(id);
+  $('.sky').append(note);
+  voice(voiceOn(), id);
+  setTimeout(() => note.remove(), 8500);
+}
+
+function hub({ returning = false } = {}) {
   cleanup();
   if (!teams[profile.team]) return welcome();
   theme(profile.team);
@@ -339,10 +347,9 @@ function hub() {
     next ? () => go(level + 1) : stats.level > 12 ? endgame : workshop ? () => toggle(false) : () => weekly()]]);
 
   // Chapter radio moment for Level 11 (once per session, never over existing voice)
-  if (!workshop && level === 11 && !heard.has('level11')) {
-    heard.add('level11');
-    voice(voiceOn(), 'level11');
-    skyEl.insertAdjacentHTML('beforeend', `<aside>${caption('level11')}</aside>`);
+  if (!returning && !workshop && level === 11 && !heard.has(slot)) {
+    heard.add(slot);
+    announce(pick('level11'));
   }
 }
 
@@ -404,7 +411,7 @@ function explain() {
     ['Zurück', hub]
   ]);
   dialog.className = 'briefing';
-  transmit([t.clip]);
+  transmit([pick(t.clip)]);
   dialog.style.setProperty('--pos', (t.art % 3) * 50 + '% ' + Math.floor(t.art / 3) * 50 + '%');
 }
 
@@ -450,10 +457,9 @@ function launch(training = false) {
     onEvent(e) {
       if (e.type === 'cue' && e.payload.name === 'island' && !roundSpoke) {
         roundSpoke = true;
-        if (rememberLine('island')) {
-          voice(voiceOn(), 'island');
-          $('#radio').textContent = caption('island');
-        }
+        const line = pick('island');
+        voice(voiceOn(), line);
+        $('#radio').textContent = caption(line);
       }
       if (e.type === 'cue' && persist) game.save();
       if (e.type === 'checkpoint' && persist) {
@@ -506,7 +512,7 @@ function launch(training = false) {
         ...(share ? [['Link', () => link(key)]] : [])
       ]);
       dialog.className = win ? 'victory' : 'loss';
-      transmit(tracks);
+      transmit(tracks.map(pick));
       if (win && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (let i = 0; i < 32; i++) {
           const spark = document.createElement('i');
@@ -854,6 +860,8 @@ function link(key) {
 function profiles(back) {
   const again = () => profiles(back);
   function replace(data) {
+    radios[slot].clear();
+    heard.delete(slot);
     update(p => {
       for (const k of Object.keys(p)) delete p[k];
       Object.assign(p, structuredClone(data));

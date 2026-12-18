@@ -9,6 +9,44 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     assert.deepEqual(small, [], `${label} touch targets < 48px: ${JSON.stringify(small)}`);
   };
 
+  // On each return the actual audio, caption and saved rotation must agree.
+  {
+    const page = await browser.newPage({ viewport: { width: 360, height: 640 }, reducedMotion: 'reduce' });
+    page.setDefaultTimeout(5000);
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function() {
+        if (this instanceof HTMLAudioElement) {
+          this.addEventListener('playing', () => { window.currentClip = this.src.split('/').pop().split('.')[0]; }, {once:true});
+        }
+        return play.call(this);
+      };
+    });
+    await page.goto(url);
+    await page.evaluate(async () => {
+      const { fresh } = await import('./app/campaign.js');
+      localStorage.setItem('escape-eleven:slot-0', JSON.stringify({...fresh(), team:1}));
+    });
+    const greetings = new Set();
+    for (let i = 0; i < 4; i++) {
+      await page.reload();
+      await page.click('#enter');
+      await page.waitForFunction(() => !!window.currentClip);
+      const id = await page.evaluate(() => window.currentClip);
+      const text = await page.evaluate(async () => (await import('./app/media.js')).caption(window.currentClip));
+      const note = page.locator('.sky aside');
+      assert.ok(await note.isVisible());
+      assert.equal(await note.textContent(), text);
+      if (!i) {
+        assert.notEqual(id, 'back');
+        await page.screenshot({path:dir+'/greeting.png'});
+      }
+      greetings.add(id);
+    }
+    assert.equal(greetings.size, 4);
+    await page.close();
+  }
+
   // Resume a solved lock saved before the flashlight step was removed.
   {
     const page = await browser.newPage({ reducedMotion: 'reduce' });

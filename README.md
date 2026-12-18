@@ -20,6 +20,7 @@ Schnapp dir dein Team, hol dir Bezirk für Bezirk zurück und zeig E.L.E.V.E.N.,
 - **12 Bezirke & 132 Missionen:** Jeder Sieg lässt Fenster und Straßenlaternen aufleuchten. Sieben Siege öffnen den nächsten Bezirk, alle elf vergolden ihn – bis zum großen dreiteiligen Finale **„Licht an!“**.
 - **8 rasante Action- & Denk-Duelle:** Stell dich E.L.E.V.E.N. in *Neon-Pong*, *Datenjagd*, *Reaktionsduell*, *Code-Echo*, *Energie-Stopp*, *Schnellzieher*, *Brokkoli-Alarm* und *Balance-Akt*.
 - **36 knifflige Netzpläne:** Spanne auf dem digitalen Schraubenbrett Leitungen zwischen den Kontakten, jage Stromimpulse durch dein Netz und knacke die Schlösser.
+- **20 Begrüßungen zum Weiterspielen** und acht eigene Sprüche für offene Netze. Die Stimmen wechseln auch bei Briefings, Siegen und neuen Versuchen.
 - **Duellfunk mit zwei Stimmen** – der Crew-Chef gratuliert, E.L.E.V.E.N. sucht Ausreden. Beim Sprecherwechsel wechselt auch das Bild zwischen Neonflug und Maschinenauge.
 - **Wähle dein Team:** Tritt für **CODE RED**, **SUBZERO** oder **MATRIX RUNNERS** an – mit eigenen Farben, Symbolen, Funksprüchen und bis zu drei getrennten Profilen auf demselben Gerät.
 - **Immer wieder neu:** Knobel dich frei durch die **Netzwerkstatt**, hol dir Medaillen in den **Wochenaufträgen**, sammle **Trophäen**, stelle dich nach dem Finale den **Meisterserien** und fordere andere per **Challenge-Code** auf genau derselben Mission heraus.
@@ -53,6 +54,7 @@ Benötigt Node 22, Python 3 und für den Browsercheck Playwright mit Chromium (`
 ```sh
 node tests/runtime.mjs
 node tests/dispatch.mjs
+node tests/rotation.mjs
 node tests/campaign.mjs
 node tests/games.mjs
 node tests/balance.mjs

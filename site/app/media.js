@@ -5,7 +5,6 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let clip,timer,epoch=0,scene,beat=0,next=0,bus,filter,ctx,noiseBuf;
 let musicOpts={team:0,voices:3,teamTheme:false};
 let videoOpts={day:false,lowData:false};
-const recent=[];
 
 const reel=document.createElement('video');
 reel.playsInline=true;
@@ -89,18 +88,6 @@ export function voice(enabled,...rest){
     sound.play().catch(done);
   }
   step();
-}
-
-export function rememberLine(id){
-  if(!id)return false;
-  if(recent.includes(id))return false;
-  recent.push(id);
-  if(recent.length>5)recent.shift();
-  return true;
-}
-
-export function resetRecent(){
-  recent.length=0;
 }
 
 function getNoise(context){
