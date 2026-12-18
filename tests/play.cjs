@@ -40,6 +40,13 @@ module.exports = async function(browser, url, dir) {
   assert.equal(await page.textContent('.hub h2'),'Level 1');
   assert.equal(await page.locator('.missions [data-id^="net-"]').count(),1);
   await shot('hub');
+  for(const width of [768,1920]){
+    await page.setViewportSize({width,height:1080});
+    await shot('board-count-'+width);
+    const count=page.locator('.team-board span');
+    assert.ok(await count.evaluate(el=>el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1));
+  }
+  await page.setViewportSize({width:360,height:640});
   await tap('#map');await shot('atlas');
   assert.equal(await page.locator('.districts button:enabled').count(),1);
   assert.equal(await page.locator('.districts button:nth-child(4)').isDisabled(),true);

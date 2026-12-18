@@ -59,7 +59,7 @@ Anschließend folgt die Stadtenthüllung, bei der alle 12 Bezirke gemeinsam die 
 | Neon-Pong | Links abwehren. Daumenstick hoch/runter (Ausschlag = Tempo), `↑ ↓`, `W/S` oder Ziehen. Je nach Level 5 oder 7 Punkte. |
 | Datenjagd | Daumenstick in vier Richtungen (Loslassen stoppt), Pfeiltasten oder `WASD`. Alle Datenpunkte sammeln; die Geister bewegen sich auch im Stand. Große Power-Punkte machen sie kurz blau und harmlos. Ab Level 4 schaltet das S-Feld die Abkürzungen um. Die Taste S lenkt nach unten. Drei Leben. |
 | Reaktion | Helle Felder antippen oder Feldtaste drücken. Ab Level 4 muss das Symbol zur Anzeige passen. 10 bis 16 Punkte vor Eleven. |
-| Code-Echo | Folge mit `1–6` oder Antippen wiedergeben. Ab Level 9 letzte Folge rückwärts. Drei Fehler beenden die Runde. |
+| Code-Echo | Folge mit `1–6` oder Antippen wiedergeben. Ab Level 9 letzte Folge rückwärts. Grün zeigt die geschaffte Runde und die nächste Folge an. Bei Rot kommt dieselbe Folge erneut. Der dritte Fehler beendet den Versuch. |
 | Energie-Stopp | Leertaste oder Knopf halten und im gestreiften Ziel loslassen. 5 bis 7 Treffer vor dem dritten Fehler. |
 | Schnellzieher | Leertaste oder `FEUER` erst bei Grün, ab Stufe 7 zusätzlich Symbol vergleichen. Wer zuerst 3 bis 5 Punkte hat, gewinnt. |
 | Brokkoli-Alarm | `A/D`, `← →` oder Ziehen. 25 bis 40 Chips fangen; Gold zählt doppelt; drei Brokkoli beenden die Runde. |

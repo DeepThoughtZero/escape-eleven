@@ -45,6 +45,15 @@ module.exports = async function(browser, url, dir) {
   await enter();
   for(const [i,length] of [3,4,4,5,6].entries()){
     const advance=ms=>page.evaluate(ms=>window.advance(ms),ms);
+    if(i){
+      const result=page.locator('.echo-result');
+      assert.match(await result.innerText(),new RegExp('Runde '+i+' geschafft','i'));
+      assert.equal(await result.locator('.done').count(),i);
+      if(i===1)await shot('echo-success');
+      await key('1');
+      await advance(1800);
+      assert.equal(await result.isVisible(),false);
+    }
     const gap=[1050,1000,960,920,880][i];
     const sequence=[await advance(950)];
     while(sequence.length<length)sequence.push(await advance(gap));

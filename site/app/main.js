@@ -376,7 +376,7 @@ function hub({ returning = false } = {}) {
     b.style.setProperty('--pos', (t.art % 3) * 50 + '% ' + Math.floor(t.art / 3) * 50 + '%');
     const won = profile.wins[t.id];
     const grouped = t.rows && !workshop;
-    const label = grouped ? 'Schraubenbrett' : t.name;
+    const label = grouped ? 'Schrauben&shy;brett' : t.name;
     const status = grouped ? solved + '/3' : won === 'help' ? '＋' : won ? '✓' : '›';
     if (grouped ? solved === plans.length : won) b.className = 'won';
     b.innerHTML = `<em aria-hidden="true"></em>${label}<span>${profile.boards[t.id] ? '↻ ' : ''}${status}</span>`;
