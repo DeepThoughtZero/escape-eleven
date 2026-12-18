@@ -40,9 +40,10 @@ async function main() {
     await page.locator('#silent').tap();
     await page.waitForSelector('.teams button');
     await page.locator('.teams button').first().tap();
+    await page.click('.orders button:nth-child(2)');
     await page.waitForSelector('.missions button');
 
-    await page.selectOption('select', '4');
+    assert.equal(await page.inputValue('select'), '4');
     await page.locator('[data-id="net-4-0"]').tap();
     await page.locator('dialog button').first().tap();
     await page.waitForSelector('[data-node="0"]');

@@ -31,7 +31,7 @@ export function maze(l,rng,training){
   const g={pos:0,foes:[98,54],lives:3,items:new Set(walkable.slice(1)),power:0,gate:0,
     keys:{arrowleft:0,a:0,arrowright:1,d:1,arrowup:2,w:2,arrowdown:3,s:3},
     labels:['←','→','↑','↓'],metrics:{},
-    message:'Sammle alle Datenpunkte. Große Punkte machen die Geister kurz harmlos.'+(l>=4?' S schaltet Abkürzungen.':'')};
+    message:'Sammle alle Datenpunkte. Große Punkte machen die Geister kurz harmlos.'+(l>=4?' S-Feld betreten zum Umschalten. Taste S = abwärts.':'')};
   const tick=(.18-(l-1)*.005)*(training?1.38:1);
   let t=0,anim=0,steps=0,queued=-1,dir=-1,facing=1,shield=9;
   let prevPos=0,prevFoes=[98,54],foeDir=[[-1,0],[0,-1]];

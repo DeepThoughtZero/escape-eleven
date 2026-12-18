@@ -80,6 +80,7 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     await page.goto(url);
     await page.click('#enter');
     await page.click('.teams button');
+    await page.click('.orders button:last-child');
     await page.click('[data-id="quick-1"]');
     await page.waitForFunction(() => document.querySelector('.feed video')?.currentTime > 0);
     await page.screenshot({animations:'disabled',path:dir+'/dispatch.png'});
@@ -119,6 +120,7 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     assert.match(await page.textContent('.brief'), /Kuchen auf meine Tastatur/);
     await checkTouchTargets(page, 'welcome-mobile');
     await page.locator('.teams button').first().tap();
+    await page.click('.orders button:last-child');
     await page.waitForSelector('.missions button');
     await checkTouchTargets(page, 'hub-mobile');
     assert.deepEqual(errors, []);
@@ -250,6 +252,7 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     assert.equal(await blockedPage.textContent('#storage'), 'Nur für diese Sitzung');
     await blockedPage.click('#enter');
     await blockedPage.click('.teams button');
+    await blockedPage.click('.orders button:last-child');
     await blockedPage.waitForSelector('.missions button');
     assert.deepEqual(blockedErrors, []);
     await blockedCtx.close();
@@ -276,6 +279,7 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     await page.waitForSelector('#enter');
     await page.click('#enter');
     await page.click('.teams button');
+    await page.click('.orders button:last-child');
     await page.selectOption('select', '4');
     await page.click('[data-id="net-4-0"]');
     await page.click('dialog button');
@@ -383,6 +387,7 @@ module.exports = async function(browser, url, dir, hooks = {}) {
 
     // "Weiterspielen" enters fullscreen automatically
     await page.locator('.teams button').first().click();
+    await page.click('.orders button:last-child');
     await page.reload();
     assert.match(await page.textContent('#enter'), /Weiterspielen/);
     assert.equal(await fsBtn.getAttribute('aria-pressed'), 'false');

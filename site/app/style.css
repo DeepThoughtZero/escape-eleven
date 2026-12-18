@@ -74,7 +74,10 @@ dialog button:first-child,#controls button:only-child {color:#050a0c;background:
 .grid button.powered,.grid button.pick {box-shadow:0 0 0 4px #ffcf61,0 0 22px #ffc51a}
 .grid button.pick {background:#ffe488}
 .lock {align-content:center;gap:20px;text-align:center;background:repeating-linear-gradient(135deg,#102026 0 12px,#14252a 12px 24px)}
-.lock input {display:block;width:180px;font-size:42px;text-align:center;margin:14px auto;letter-spacing:8px}
+.lock input {width:5em;font-size:20px;text-align:center;letter-spacing:3px}
+.orders nav {display:grid;grid-template-columns:1fr}
+.grid button.spark {box-shadow:0 0 18px #00f58a}
+.grid button.spark.pick {outline:3px solid #ffdc55}
 @media(max-width:720px){
   #home span,.teams span {display:none}
   .teams {gap:5px}
@@ -118,7 +121,7 @@ canvas {display:block;width:min(100cqw,171.42cqh);aspect-ratio:12/7;touch-action
 }
 .viewport {container-type:size;display:grid;place-items:center;flex:1;min-height:0;width:100%;overflow:hidden}
 .viewport #field.grid {width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
-.viewport #field.lock {width:100%;height:100%}
+.grid[inert] button {cursor:default}
 .viewport.zoom {overflow:auto;place-items:start;overscroll-behavior:contain}
 .viewport.zoom #field.grid {width:max(100cqw,100cqh,540px);height:max(100cqw,100cqh,540px);max-width:none;touch-action:pan-x pan-y}
 .viewport.zoom button {touch-action:pan-x pan-y}
@@ -279,6 +282,13 @@ header #home span {font-size:clamp(18px,2.4vw,27px)}
 
 /* Campaign console */
 #slots {display:block;margin:10px auto 0;background:#030914ce}
+@media(max-height:610px) and (orientation:portrait){
+  .hub .sky {min-height:0}
+  .hub .missions em {display:none}
+  .hub .missions button {padding-inline:5px}
+  .hub .missions {gap:3px}
+  .hub {gap:4px;padding:5px}
+}
 .hub .meter {position:absolute;bottom:0;right:0;padding:6px 12px;background:#020918e8;color:#e3fbff}
 .hub #team {border-left:4px solid var(--accent)}
 .hub .won {border-color:#00f58a88;background:linear-gradient(110deg,#133c39,#0a1923)}

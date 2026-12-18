@@ -24,6 +24,7 @@ async function check() {
   const browser = await chromium.launch(options);
   try {
     const errors = [];
+    await require('./entry.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
     await require('./play.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
     await require('./qa.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots,{setSwNext:v=>{swNext=v;}});
     const page = await browser.newPage({reducedMotion:'reduce'});

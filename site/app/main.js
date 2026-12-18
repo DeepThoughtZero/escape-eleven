@@ -284,9 +284,31 @@ function welcome() {
     const b = document.createElement('button');
     b.style.setProperty('--accent', color);
     b.innerHTML = `<img alt="" src="./assets/show/${['red','blue','green'][i]}.webp"><small>${token}</small><b>${name}</b><span>${tool}</span>`;
-    b.onclick = () => { setting('team', i); playSfx('click'); pending() ? guest(pending()) : hub(); };
+    b.onclick = () => { setting('team', i); playSfx('click'); pending() ? guest(pending()) : orders(); };
     $('.teams').append(b);
   });
+  $('.teams button').focus();
+}
+
+const shortRun = ['net-1-1', 'echo-1', 'quick-1'].map(id => tasks.find(t => t.id === id));
+function shortStep(i) {
+  workshop = false;
+  setting('level', 1);
+  current = { ...shortRun[i], short: i + 1 };
+  if (i === 0) launch();
+  else explain();
+}
+
+function orders() {
+  workshop = false;
+  hub({ returning: true });
+  const missing = shortRun.findIndex(t => !profile.wins[t.id]);
+  modal('Kurze Revanche', 'Bring das Mini-Netz zum Leuchten. Dann knacke das Code-Echo und besiege Eleven beim Schnellziehen.', [
+    [missing > 0 ? 'Weiter mit ' + shortRun[missing].name : 'Ersten Auftrag spielen', () => shortStep(Math.max(0, missing))],
+    ['Wie auf der Feier', () => go(4)],
+    ['Alle Missionen', () => $('.missions button').focus()]
+  ]);
+  dialog.className = 'orders';
 }
 
 function announce(id, prefix = '') {
@@ -346,6 +368,8 @@ function hub({ returning = false } = {}) {
   buttons($('.missions'), [[next ? 'Weiter → ' + (level + 1) : stats.level > 12 ? 'ϟ Finale' : workshop ? 'Zur Kampagne' : '◇ Woche',
     next ? () => go(level + 1) : stats.level > 12 ? endgame : workshop ? () => toggle(false) : () => weekly()]]);
 
+  $('.missions button').focus({ preventScroll: true });
+
   // Chapter radio moment for Level 11 (once per session, never over existing voice)
   if (!returning && !workshop && level === 11 && !heard.has(slot)) {
     heard.add(slot);
@@ -404,7 +428,7 @@ function transmit(tracks) {
 
 function explain() {
   const t = current;
-  const prefix = { guest: 'Gastprobe · ohne Wertung', master: 'Meisterserie', week: 'Wochenmission', final: 'Finale' }[t.kind] || 'Auftrag';
+  const prefix = t.short ? 'Kurze Revanche ' + t.short + '/3' : { guest: 'Gastprobe · ohne Wertung', master: 'Meisterserie', week: 'Wochenmission', final: 'Finale' }[t.kind] || 'Auftrag';
   modal(t.name, prefix + ' · Level ' + t.level + '\n' + t.help(t.level), [
     ['Start', () => launch()],
     ...(t.rows || t.kind && t.kind !== 'final' ? [] : [['Training', () => launch(true)]]),
@@ -437,7 +461,7 @@ function launch(training = false) {
   roundSpoke = false;
   const { id, level, rows, name } = current;
   stage.className = 'play panel';
-  stage.innerHTML = `<div class="row"><h2>${name}</h2><small>${training ? 'TRAINING' : 'LV ' + level}</small></div>
+  stage.innerHTML = `<div class="row"><h2>${name}</h2><small>${current.short ? current.short + '/3' : training ? 'TRAINING' : 'LV ' + level}</small></div>
     <output id="hud"></output><div id="field"></div><nav id="controls"></nav><p id="radio" aria-live="polite"></p>`;
   $('#pause').hidden = false;
   const t = current, persist = rows && (!t.kind || t.kind === 'final');
@@ -492,18 +516,33 @@ function launch(training = false) {
         detail.push(describe(t, score(t, e.payload.metrics, e.elapsed)), key);
         if (!t.kind && profile.records[key]) detail.push('Bestwert · ' + describe(t, profile.records[key]));
       }
-      if (!t.kind && win) {
-        const left = 7 - stats.counts[level - 1];
-        detail.push(left > 0 ? 'Noch ' + left + ' Siege auf Level ' + level : stats.level > 12 ? 'Finale bereit!' : 'Level ' + stats.level + ' offen');
+      const finishShort = win && t.short === shortRun.length;
+      const moreShort = win && t.short && !finishShort;
+      if (win && !clean) detail.unshift('Mit Hilfe · kein Rekord oder Vergleich');
+      if (finishShort) detail.unshift('3/3 · Netz an, Code geknackt, Eleven besiegt!');
+      if (moreShort) detail.unshift(t.short + '/3 · Weiter mit ' + shortRun[t.short].name);
+      if (!t.kind && win && workshop) {
+        const goal = stats.workshop;
+        const won = tasks.filter(x => x.level === goal && x.rows && profile.wins[x.id]).length;
+        detail.push(goal > 12 ? 'Alle Netzstufen offen!' : 'Werkstatt · Level ' + goal + ' · ' + won + '/2 Netze');
+      } else if (!t.kind && win && !moreShort) {
+        if (level === 4 && stats.level < 4)
+          detail.push('Level 4 ist vorab offen. Für Level 5 brauchst du je 7 Siege in Level 1–4.');
+        const left = 7 - (stats.counts[stats.level - 1] ?? 0);
+        detail.push(stats.level > 12 ? 'Finale bereit!' :
+          'Level ' + stats.level + ' · noch ' + left + (left === 1 ? ' neuer Sieg' : ' neue Siege') + (stats.level === 12 ? ' fürs Finale' : ''));
       }
       if (win && t.kind === 'week' && profile.weeks[t.round] === 7) detail.push('★ Wochenmedaille');
       const next = t.kind === 'master' ? master : t.kind === 'week' ? () => weekly(t.round) : t.kind === 'final' ? endgame : null;
-      const nextMission = !t.kind && win ? tasks.find(x => x.level === level && !profile.wins[x.id] && (!workshop || x.rows)) : null;
-      modal(win ? 'Sieg!' : 'Abgefangen', detail.filter(Boolean).join('\n'), [
+      const goal = workshop ? stats.workshop : stats.level;
+      const target = goal > 12 ? level : goal;
+      const nextMission = !t.kind && win && !moreShort ? tasks.find(x => x.level === target && !profile.wins[x.id] && (!workshop || x.rows)) : null;
+      modal(finishShort ? 'Revanche gewonnen!' : win ? 'Sieg!' : 'Abgefangen', detail.filter(Boolean).join('\n'), [
+        ...(moreShort ? [['Weiter → ' + shortRun[t.short].name, () => shortStep(t.short)]] : []),
         ...(next ? [[t.kind === 'master' ? 'Serie' : 'Weiter', next]] : []),
         ...(!next || !win && t.kind !== 'master'
           ? [[win ? 'Zentrale' : 'Nochmal', win ? hub : restart],
-             ...(nextMission ? [['Nächster Auftrag', () => choose(nextMission)]] : []),
+             ...(nextMission ? [[target === level ? 'Nächster Auftrag' : 'Zu Level ' + target, () => { setting('level', target); choose(nextMission); }]] : []),
              [win ? 'Nochmal' : 'Zentrale', win ? restart : hub]]
           : [['Zentrale', hub]]),
         ...(!win && !training && (!t.kind || t.kind === 'final') && !rows
@@ -512,7 +551,7 @@ function launch(training = false) {
         ...(share ? [['Link', () => link(key)]] : [])
       ]);
       dialog.className = win ? 'victory' : 'loss';
-      transmit(tracks.map(pick));
+      transmit((finishShort ? ['bravo', 'encore'] : tracks).map(pick));
       if (win && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (let i = 0; i < 32; i++) {
           const spark = document.createElement('i');
@@ -526,6 +565,7 @@ function launch(training = false) {
     }
   });
   game.start(); mix();
+  if (!rows) { stage.tabIndex = -1; stage.focus({ preventScroll: true }); }
 }
 
 $('#home').onclick = () => game?.state === 'running' ? pause() : hub();
@@ -552,6 +592,7 @@ function menu() {
     ['Funkarchiv', archive],
     ['Audio & Anzeige', audioMenu],
     ['Profile', () => profiles(hub)],
+    ['Kurze Revanche', orders],
     ['Zurück', hub]
   ]);
 }

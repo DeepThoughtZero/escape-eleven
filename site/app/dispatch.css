@@ -46,3 +46,8 @@ dialog:has(.dispatch) p {margin:12px 0;overflow-wrap:anywhere}
   .dispatch {grid-column:2;grid-row:1/3}
   dialog:has(.dispatch) nav {grid-column:1/-1}
 }
+@media(max-height:680px) and (orientation:portrait){
+  dialog.victory .feed {display:none}
+  dialog.victory nav {display:grid;grid-template-columns:1fr 1fr}
+  dialog.victory h2 {font-size:28px}
+}

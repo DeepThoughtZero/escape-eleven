@@ -36,7 +36,8 @@ module.exports = async function(browser, url, dir) {
   await tap('#sound');
   await page.emulateMedia({reducedMotion:'reduce'});
   await tap('.teams button');
-  await page.selectOption('select','4');
+  await page.click('.orders button:nth-child(2)');
+  assert.equal(await page.inputValue('select'), '4');
   await shot('hub');
   await tap('#map');await shot('atlas');await tap('dialog nav button');
   await tap('#menu');await tap('dialog button:nth-child(4)');await shot('week');
@@ -51,7 +52,19 @@ module.exports = async function(browser, url, dir) {
     const p=boards.find(b=>b.id==='net-4-0');
     return topology(p.rows).edges.flatMap(({i,j},k)=>Array(p.solution[k]).fill([i,j]));
   });
+  // Drag the first band using a touch pointer, then finish by tapping.
+  const touch=await page.context().newCDPSession(page);
+  for(const [index,n] of pairs[0].entries()){
+    const {x,y,width,height}=await page.locator('[data-node="'+n+'"]').boundingBox();
+    await touch.send('Input.dispatchTouchEvent',{
+      type:index?'touchMove':'touchStart',touchPoints:[{x:x+width/2,y:y+height/2}]
+    });
+  }
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.waitForSelector('.grid path',{state:'attached'});
+  await touch.detach();
   for (const [k,pair] of pairs.entries()){
+    if(!k)continue;
     if(k===6){
       await tap('#controls button:nth-child(3)');
       await page.reload();

@@ -10,7 +10,7 @@ export const games=[
   {id:'pong',name:'Neon-Pong',icon:'◧',create:duel(pong),
     help:l=>`Bewege den Stick hoch oder runter. Je weiter, desto schneller. Auch ↑ ↓, W/S oder Ziehen. Triff den Ball am Rand des Schlägers für einen Winkel. Wer zuerst ${l<7?5:7} Punkte hat, gewinnt.`},
   {id:'data',name:'Datenjagd',icon:'◔',create:duel(maze),
-    help:l=>'Bewege den Stick in vier Richtungen. Loslassen stoppt. Auch Pfeile oder WASD. Sammle alle Datenpunkte. Die Geister jagen dich, auch wenn du stehen bleibst. Große Punkte machen sie kurz blau und harmlos.'+(l>=4?' S öffnet abwechselnd zwei Abkürzungen.':'')},
+    help:l=>'Bewege den Stick in vier Richtungen. Loslassen stoppt. Auch Pfeile oder WASD. Sammle alle Datenpunkte. Die Geister jagen dich, auch wenn du stehen bleibst. Große Punkte machen sie kurz blau und harmlos.'+(l>=4?' Laufe über das S-Feld im Labyrinth, um die Abkürzungen umzuschalten. Die Taste S lenkt nach unten.':'')},
   {id:'reflex',name:'Reaktion',icon:'✦',create:duel(reflex),
     help:l=>'Tippe schneller als Eleven auf die Pakete oder drücke die passende Feldtaste. Violette Viren kosten Punkte.'+(l>=4?' Triff nur die Form aus der Anzeige!':'')},
   {id:'echo',name:'Code-Echo',icon:'◉',create:echo,

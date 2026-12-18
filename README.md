@@ -28,7 +28,7 @@ Schnapp dir dein Team, hol dir Bezirk für Bezirk zurück und zeig E.L.E.V.E.N.,
 ## So spielst du los
 
 1. **[Spiel öffnen](https://deepthoughtzero.github.io/escape-eleven/)** und auf **„Funk starten“** tippen – oder Ton und Synth-Musik schon vor dem Einstieg stumm schalten.
-2. **Team aussuchen** und einfach rein in den ersten Bezirk (oder direkt in die **Geburtstagsakte** auf Level 4 bzw. die **Netzwerkstatt**).
+2. **Team aussuchen** und „Ersten Auftrag spielen“ wählen. Schalte das Mini-Netz ein, merke dir das Code-Echo und gewinne beim Schnellziehen. „Wie auf der Feier“ öffnet direkt die Geburtstagsakte auf Level 4.
 3. **Fair bleiben, weiterkommen:** Hängt eine Mission mal, hilft der sichtbare Trainingsmodus weiter. Wer später ohne Hilfe gewinnt, wertet seinen Sieg auf.
 4. **Alles bleibt bei dir:** Dein Spielstand bleibt rein lokal im Browser (mit Export & Import für die Sicherung). Bei reduzierter Bewegung bleibt die Stadt ein ruhiges Standbild.
 

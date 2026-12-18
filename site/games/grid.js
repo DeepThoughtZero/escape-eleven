@@ -62,6 +62,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
       const left=node.n-degree[i];
       b.textContent=remaining?left:node.n;
       b.className=[i===selected?'pick':'',!left?'full':'',lit?(lit.has(i)?'powered':'island'):''].join(' ');
+      b.classList.toggle('spark',!!mission.short && degree[i]>0);
       b.setAttribute('aria-label',key(i)+', Ziel '+node.n+', noch '+left);
     });
     let lines='';
@@ -85,7 +86,8 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
     paint(); save();
     if(complete()) return lock();
     if(counts().every((n,i)=>n===nodes[i].n)) return test();
-    say('E.L.E.V.E.N. // Keine Leitung quer durch eine andere!');
+    say(mission.short ? 'Grün heißt fertig. Verbinde die übrigen Zahlen gerade, bis jede so viele Gummis hat, wie sie zeigt.' :
+      'E.L.E.V.E.N. // Keine Leitung quer durch eine andere!');
   }
   function connect(n) {
     if(selected===-1 || n===selected) {
@@ -162,40 +164,56 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
       const b=document.createElement('button');
       b.style.gridArea=`${y+1} / ${x+1}`; b.dataset.node=i;
       b.onclick=e=>{if(!skipClick || !e.detail) input(i);skipClick=false;};
-      b.onpointerdown=()=>{drag=viewport.classList.contains('zoom')?null:i;skipClick=false;};
+      b.onpointercancel=()=>{drag=null;};
+      b.onpointerdown=e=>{
+        if(!viewport.classList.contains('zoom')) b.setPointerCapture(e.pointerId);
+        drag=viewport.classList.contains('zoom')?null:i;skipClick=false;};
       b.onpointerup=e=>{
         const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-node]');
         if(target && drag!=null && +target.dataset.node!==drag){
           selected=drag; input(+target.dataset.node); skipClick=true;
+        } else if(target===b && drag!=null && e.pointerType==='touch'){
+          // Browsers may suppress the click immediately after dragging.
+          input(i); skipClick=true;
         }
         drag=null;
       };
       field.append(b);
     });
     paint();
-    say('Zwei Zahlen antippen oder ziehen. Nochmal verbinden für Doppel oder Entfernen.');
+    field.querySelector('[data-node]').focus({preventScroll:true});
+    say(mission.short ? (w.some(Boolean) ? 'Die Zahl zeigt, wie viele Gummis hier enden sollen. Grün heißt fertig.' :
+      'Tippe oben links auf die 1 und dann auf die 2 daneben. So fließt Strom!') :
+      'Zwei Zahlen antippen oder ziehen. Nochmal verbinden für Doppel oder Entfernen.');
   }
-  const done=()=>finish('win',{summary:hash+' · '+total+' Gummis',hints},hints?['tip']:[]);
+  const done=()=>finish('win',{summary:hash+' · '+total+' Gummis',hints},hints||failures>=2?['tip']:[]);
   function lock() {
     phase='lock';zoom.hidden=true;viewport.classList.remove('zoom');save();cue('lock');
-    field.className='lock'; controls.replaceChildren();
+    controls.replaceChildren();
     hud.textContent='Stromkreis geschlossen';
     if(!original) return done();
-    field.innerHTML=`<h2>Schloss · ${mission.name.split(" ").at(-1)}</h2><label>Gummis + Doppelstrecken<input maxlength="3" inputmode="numeric" autocomplete="off" placeholder="– – –"></label>`;
-    const box=field.querySelector('input');
+    field.inert=true;
+    controls.className='lock';
+    controls.innerHTML='<input aria-label="Schloss · Gummis und Doppelstrecken" maxlength="3" inputmode="numeric" autocomplete="off" placeholder="– – –">';
+    const box=controls.querySelector('input');
+    const reveal=()=>say(`Mit Hilfe · ${total} Gummis und ${doubles} Doppelstrecken. Tippe ${code}.`);
     const check=()=>{
       if(box.value.trim()===code) return done();
-      failures++;save();cue('bad');
-      say(failures>=2?`${total} Gummis und ${doubles} Doppelstrecken. Tippe ${code}.`:'Zähle beide Gummis einer Doppelstrecke einzeln. Hänge die Zahl der Doppelstrecken an.');
+      failures++;save();cue('bad');box.select();
+      if(failures>=2) reveal();
+      else say('Doppelte zählen zweimal. Noch ein Fehler zeigt die Lösung und zählt als Hilfe.');
     };
-    box.onkeydown=e=>{if(e.key==='Enter')check();};
-    buttons(controls,[['Öffnen',check],['Nachzählen',()=>{
-      say(`${total-2*doubles} einzelne Gummis plus ${doubles} doppelte Strecken. Erst Gesamtzahl, dann Doppelstrecken.`);
+    box.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!e.repeat)check();}};
+    buttons(controls,[['Öffnen',check],['Tipp',()=>{
+      hints++;save();
+      say(`Mit Hilfe · ${total-2*doubles} einzelne Gummis plus ${doubles} doppelte Strecken. Erst Gesamtzahl, dann Doppelstrecken.`);
     }]]);
-    say('Zuerst alle Gummis zählen, dann die Anzahl der Doppelstrecken anhängen.');
+    if(failures>=2) reveal();
+    else say('Zähle alle Gummis. Hänge die Anzahl der Doppelstrecken an.');
+    if(matchMedia('(pointer:fine)').matches)box.focus();
   }
   return {
-    snapshot, input:connect,
+    snapshot, input:n=>{if(phase==='board')connect(n);},
     start(s){
       if(valid(s?.w)){
         w=s.w; past=s.past?.filter(valid)??[]; future=s.future?.filter(valid)??[];
@@ -215,8 +233,9 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
         }
       },{signal});
       // A saved flashlight screen means the lock was already opened.
-      if(complete()) return s?.phase==='torch'?done():lock();
+      if(complete() && s?.phase==='torch')return done();
       board();
+      if(complete())lock();
     },
     pause(){drag=null;},resume(){},destroy(){}
   };
