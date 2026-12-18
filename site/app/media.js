@@ -162,10 +162,6 @@ export function sfx(context,enabled,name,param){
       tone(context,out,587.3,t+.04,.14,.08,'triangle');
       tone(context,out,880,t+.13,.24,.09,'sine');
       break;
-    case 'torch':
-      tone(context,out,330,t,.32,.055,'sine',990);
-      tone(context,out,660,t+.08,.3,.045,'triangle',1320);
-      break;
     case 'good':
       tone(context,out,620,t,.11,.075,'triangle',840);
       break;

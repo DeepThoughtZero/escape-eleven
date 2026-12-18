@@ -9,6 +9,32 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     assert.deepEqual(small, [], `${label} touch targets < 48px: ${JSON.stringify(small)}`);
   };
 
+  // Resume a solved lock saved before the flashlight step was removed.
+  {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.goto(url);
+    await page.evaluate(async () => {
+      const { fresh, tasks } = await import('./app/campaign.js');
+      const p = fresh();
+      p.team = 0;
+      p.level = 4;
+      p.sound = false;
+      const board = tasks.find(t => t.id === 'net-4-0');
+      p.boards[board.id] = {
+        attemptId: '4-1', elapsed: 1500,
+        snapshot: { w: board.solution, past: [], future: [], hints: 0, failures: 0, phase: 'torch' }
+      };
+      localStorage.setItem('escape-eleven:slot-0', JSON.stringify(p));
+    });
+    await page.reload();
+    await page.click('#enter');
+    await page.click('[data-id="net-4-0"]');
+    assert.match(await page.textContent('dialog.victory', { timeout: 3000 }), /GRID-84/);
+    await page.click('dialog button');
+    await page.waitForSelector('[data-id="net-4-0"].won');
+    await page.close();
+  }
+
   // Trigger three false starts and wait for the hand-off to the crew.
   {
     const page = await browser.newPage({ viewport: { width: 360, height: 640 } });

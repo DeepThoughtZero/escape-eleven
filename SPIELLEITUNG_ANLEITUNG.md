@@ -73,6 +73,8 @@ Alle **37 Netzlösungen mit Prüfdaten** stehen im [Lösungsheft Netze](NETZE.md
   - **SUBZERO:** 15 Gummis, 1 Doppelstrecke → **`151`** → `GRID-62`
   - **MATRIX RUNNERS:** 17 Gummis, 3 Doppelstrecken → **`173`** → `GRID-48`
 
+Der Teamcode erscheint direkt nach dem Öffnen des Schlosses im Siegfenster. Außerhalb von Level 4 endet das Netzrätsel mit der letzten richtigen Verbindung.
+
 ### Lösungswege der Originalnetze & Meisterprobe
 
 Einfacher Strich = 1 Leitung, doppelter Strich = 2 Leitungen, Punkt = leer.

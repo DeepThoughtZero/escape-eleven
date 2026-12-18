@@ -58,11 +58,9 @@ async function main() {
     }
     await page.fill('input', '141');
     await page.locator('#controls button').first().tap();
-    await page.locator('#controls button').first().tap();
-    assert.equal(await page.textContent('.torch b'), 'GRID-84');
-    await page.locator('#controls button').first().tap();
     await page.waitForSelector('dialog[open]');
     const dialogText = await page.textContent('dialog');
+    assert.match(dialogText, /GRID-84/);
     const codeMatch = dialogText.match(/E\d+-\d{2}-[A-Z0-9-]+/);
     assert.ok(codeMatch, `Challenge code missing in dialog: ${dialogText}`);
     const challengeCode = codeMatch[0];

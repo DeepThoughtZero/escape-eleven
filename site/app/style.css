@@ -73,12 +73,8 @@ dialog button:first-child,#controls button:only-child {color:#050a0c;background:
 .grid .island {border:3px dashed #e54422}
 .grid button.powered,.grid button.pick {box-shadow:0 0 0 4px #ffcf61,0 0 22px #ffc51a}
 .grid button.pick {background:#ffe488}
-.lock,.torch {align-content:center;gap:20px;text-align:center;background:repeating-linear-gradient(135deg,#102026 0 12px,#14252a 12px 24px)}
+.lock {align-content:center;gap:20px;text-align:center;background:repeating-linear-gradient(135deg,#102026 0 12px,#14252a 12px 24px)}
 .lock input {display:block;width:180px;font-size:42px;text-align:center;margin:14px auto;letter-spacing:8px}
-.torch {touch-action:none;overflow:hidden}
-.torch b {font-size:clamp(44px,9vw,100px);color:#00f58a}
-.torch:after {content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--x,22%) var(--y,50%),#fff3 0 34px,#040809 95px)}
-.torch.bright:after {display:none}
 @media(max-width:720px){
   #home span,.teams span {display:none}
   .teams {gap:5px}
@@ -122,6 +118,7 @@ canvas {display:block;width:min(100cqw,171.42cqh);aspect-ratio:12/7;touch-action
 }
 .viewport {container-type:size;display:grid;place-items:center;flex:1;min-height:0;width:100%;overflow:hidden}
 .viewport #field.grid {width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+.viewport #field.lock {width:100%;height:100%}
 .viewport.zoom {overflow:auto;place-items:start;overscroll-behavior:contain}
 .viewport.zoom #field.grid {width:max(100cqw,100cqh,540px);height:max(100cqw,100cqh,540px);max-width:none;touch-action:pan-x pan-y}
 .viewport.zoom button {touch-action:pan-x pan-y}

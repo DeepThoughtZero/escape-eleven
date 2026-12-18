@@ -24,7 +24,7 @@ export function component(edges,w,start) {
   return set;
 }
 export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,finish,input,signal}) {
-  const cue=(name,param)=>playSfx?playSfx(name,param):beep(name==='bad'?120:name==='lock'?800:name==='torch'?1200:name==='power'?740:380);
+  const cue=(name,param)=>playSfx?playSfx(name,param):beep(name==='bad'?120:name==='lock'?800:name==='power'?740:380);
   const {rows,solution,id}=mission;
   const viewport=document.createElement('div');
   viewport.className='viewport';
@@ -175,15 +175,16 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
     paint();
     say('Zwei Zahlen antippen oder ziehen. Nochmal verbinden für Doppel oder Entfernen.');
   }
+  const done=()=>finish('win',{summary:hash+' · '+total+' Gummis',hints},hints?['tip']:[]);
   function lock() {
     phase='lock';zoom.hidden=true;viewport.classList.remove('zoom');save();cue('lock');
     field.className='lock'; controls.replaceChildren();
     hud.textContent='Stromkreis geschlossen';
-    if(!original) return torch();
+    if(!original) return done();
     field.innerHTML=`<h2>Schloss · ${mission.name.split(" ").at(-1)}</h2><label>Gummis + Doppelstrecken<input maxlength="3" inputmode="numeric" autocomplete="off" placeholder="– – –"></label>`;
     const box=field.querySelector('input');
     const check=()=>{
-      if(box.value.trim()===code) return torch();
+      if(box.value.trim()===code) return done();
       failures++;save();cue('bad');
       say(failures>=2?`${total} Gummis und ${doubles} Doppelstrecken. Tippe ${code}.`:'Zähle beide Gummis einer Doppelstrecke einzeln. Hänge die Zahl der Doppelstrecken an.');
     };
@@ -192,25 +193,6 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
       say(`${total-2*doubles} einzelne Gummis plus ${doubles} doppelte Strecken. Erst Gesamtzahl, dann Doppelstrecken.`);
     }]]);
     say('Zuerst alle Gummis zählen, dann die Anzahl der Doppelstrecken anhängen.');
-  }
-  function torch() {
-    phase='torch';zoom.hidden=true;viewport.classList.remove('zoom');save();cue('lock');
-    hud.textContent='Blackout-Fenster';
-    field.className='torch'; field.innerHTML=`<b>${hash}</b>`;
-    const move=e=>{
-      const r=field.getBoundingClientRect();
-      field.style.setProperty('--x',e.clientX-r.left+'px');
-      field.style.setProperty('--y',e.clientY-r.top+'px');
-    };
-    field.onpointermove=field.onpointerdown=move;
-    controls.replaceChildren();
-    buttons(controls,[['Alles ausleuchten',()=>{
-      field.classList.add('bright'); cue('torch');
-      controls.replaceChildren();
-      buttons(controls,[['Bergen',()=>finish('win',{summary:hash+' · '+total+' Gummis',hints},hints?['tip']:[])]]);
-      say('Zentrale // Signal gefunden. Jetzt bergen!');
-    }]]);
-    say('Bewege deinen Lichtkegel über das Fenster und leuchte es ganz aus.');
   }
   return {
     snapshot, input:connect,
@@ -232,7 +214,8 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
           if(k>=0){field.querySelector('[data-node="'+k+'"]').focus();break;}
         }
       },{signal});
-      if(complete()) return s?.phase==='torch'?torch():lock();
+      // A saved flashlight screen means the lock was already opened.
+      if(complete()) return s?.phase==='torch'?done():lock();
       board();
     },
     pause(){drag=null;},resume(){},destroy(){}

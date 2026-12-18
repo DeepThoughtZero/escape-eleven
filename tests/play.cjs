@@ -64,11 +64,12 @@ module.exports = async function(browser, url, dir) {
   if(!await page.locator('input').count())console.log(errors,await page.textContent('main'));
   await page.fill('input','141');
   await tap('#controls button');
-  await tap('#controls button');
-  assert.equal(await page.textContent('.torch b'),'GRID-84');
-  await tap('#controls button');
-  await tap('dialog button');
+  await page.waitForSelector('dialog[open]');
+  assert.match(await page.textContent('dialog'),/GRID-84/);
+  await shot('win-mobile');
   await page.setViewportSize({width:1280,height:720});
+  await shot('win-desktop');
+  await tap('dialog button');
   await shot('desktop');
   await page.evaluate(async()=>{
     const {tasks,fresh}=await import("./app/campaign.js");
@@ -133,8 +134,6 @@ module.exports = async function(browser, url, dir) {
         document.querySelector('input').value=['141','151','173'][+p.id.at(-1)];
         click('#controls button');
       }
-      click('#controls button');
-      click('#controls button');
       if(!document.querySelector('dialog').open)throw Error('missing victory '+p.id);
       click('dialog button');
     }

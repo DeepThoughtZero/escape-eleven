@@ -10,6 +10,7 @@ const mission=id=>tasks.some(t=>t.id===id);
 function checkpoint(id,c){
   const board=boards.find(b=>b.id===id);
   if(!board||!fields(c,['attemptId','elapsed','snapshot'])||!attempt(c.attemptId)||!number(c.elapsed))return false;
+  // Older saves can still be waiting at the former flashlight screen.
   const s=c.snapshot;
   const valid=w=>Array.isArray(w)&&w.length===board.solution.length&&w.every(n=>[0,1,2].includes(n));
   return fields(s,['w','past','future','hints','failures','phase'])&&valid(s.w)&&
