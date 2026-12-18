@@ -14,6 +14,7 @@ module.exports = async function(browser, url, dir) {
   await page.focus('#silent');
   await enter();
   await focus('.teams button');
+  await key('Tab');
   await enter();
   await focus('.orders button:first-child');
   await shot('orders');
@@ -80,8 +81,10 @@ module.exports = async function(browser, url, dir) {
   }));
   await page.evaluate(async()=>{
     const {boards}=await import('./app/register.js');
+    const {tasks}=await import('./app/campaign.js');
     const p=JSON.parse(localStorage.getItem('escape-eleven:slot-0'));
     p.level=4;
+    for(const t of tasks.filter(t=>t.level<4 && t.art<7))p.wins[t.id]='regular';
     for(const id of ['pong','data','echo','quick','balance','catch'])p.wins[id+'-4']='regular';
     p.boards['net-4-0']={attemptId:'123-456',elapsed:500,snapshot:{
       w:boards.find(b=>b.id==='net-4-0').solution,past:[],future:[],phase:'lock',failures:0,hints:0
@@ -113,7 +116,7 @@ module.exports = async function(browser, url, dir) {
   assert.ok(await page.locator('.victory details p').isVisible());
   const result=await page.textContent('dialog');
   assert.match(result,/Mit Hilfe/);
-  assert.deepEqual(await page.locator('.level-route [role=progressbar]').evaluateAll(bars=>bars.map(b=>b.getAttribute('aria-valuenow'))),['3','0','0','7']);
+  assert.match(result,/Level 5 → Level 6/);
   assert.doesNotMatch(result,/Bestwert|Drahtgitter|Link/);
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('escape-eleven:slot-0')).wins['net-4-0']==='help');
   assert.deepEqual(errors,[]);

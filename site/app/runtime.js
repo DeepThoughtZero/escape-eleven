@@ -33,7 +33,7 @@ export function storeFor(storage = () => window.localStorage, key = KEY) {
 export function session({ create, missionId, seed, mode = 'regular', attemptId,
   now = () => performance.now(), elapsed = 0, audio = {}, onEvent, snapshot }) {
   if (!missionId || !attemptId || !Number.isInteger(seed) || seed < 0 ||
-      seed > 0xffffffff || !['regular', 'training', 'guest'].includes(mode)) {
+      seed > 0xffffffff || !['regular', 'guest'].includes(mode)) {
     throw new TypeError('Ungültiger Versuch');
   }
   const identity = Object.freeze({ missionId, attemptId, seed, mode, rules: RULES });

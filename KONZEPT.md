@@ -41,16 +41,16 @@ Die Zwölf bleibt gerettet. Aber in der Nacht hat Eleven heimlich eine zweite Ve
 
 1. **0–5 s.** Sofort sichtbares Poster. Ein einzelner Krümel sitzt auf der leuchtenden 11. Große Tasten „Funk einschalten“ und „Leise spielen“. Kein Downloadbalken für den Film. Beide Tasten starten das Erlebnis.
 2. **5–18 s.** Elevens Auge sucht den Krümel, der beim Wort „Tastatur“ herunterfällt. Begrüßung oben als Sprache und synchroner Text. „Überspringen“ bleibt erreichbar. Der Chef funkt dazwischen „Zentrale an alle Einheiten. Ich habe nachgesehen. Es war ihr eigener Kuchen.“
-3. **18–30 s.** Drei Abzeichen fahren aus einer Metallkassette. Ein Tipp wählt das Team. „Weißt du noch, wie es ging?“ bietet direkt **Kellerduell**, **Schraubenbrett** oder **Wie auf der Feier** an. Kein Passwort.
-4. **30–60 s.** Schon die erste Aktion verändert die Stadt. Ein Treffer lässt Fenster angehen. Die erste gespannte Leitung schaltet eine Straßenlaterne ein. Ein kurzes Training erklärt nur die gerade nötige Geste. Wer die Regeln kennt, startet sofort.
-5. **Nach dem ersten Sieg.** Ein Lichtpunkt fliegt vom Spiel in den Stadtplan. „Noch 6 Siege bis Level 2“ und zwei große Optionen „Weiter“ und „Zur Karte“. Bei der Rückkehr liegt „Weiterspielen“ direkt auf dem zuletzt besuchten Ort. Der lange Einstieg läuft nur einmal pro Profil und bleibt im Funkarchiv abrufbar.
+3. **18–30 s.** Team wählen und „Ersten Auftrag spielen“ oder „Alle Missionen“ antippen. Beide Wege beginnen auf Level 1.
+4. **30–60 s.** Im Mini-Netz des gewählten Teams die ersten beiden Kontakte verbinden. Sie leuchten sofort.
+5. **Nach dem ersten Sieg.** Ein Balken zeigt den Fortschritt. Die kurze Revanche führt über Code-Echo zum Schnellzieher.
 
 ## 2 · Zwölf Platinen, eine Stadt
 
 Die Karte zeigt eine nächtliche Miniaturstadt aus Leiterbahnen. Jede Platine versorgt ein Viertel. Elf dunkle Fenster sind die auswählbaren Aufgaben, gut sichtbar nummeriert und mit Symbolen versehen. Auf dem Handy füllt das gewählte Viertel den Bildschirm. Eine einfache Listenansicht bietet dieselben Ziele. Beim Herauszoomen formen alle zwölf Viertel gemeinsam die Ziffern **1** und **2**.
 
-- **Kampagne.** Level 1 ist offen. Sieben verschiedene Siege auf einer Platine öffnen die nächste. Alle elf Aufgaben sind dort sofort frei wählbar. Jede Aufgabe zählt genau einmal. Ein schwieriges Spiel darf liegen bleiben. Auch wer alle drei Bretter auslässt, kann weiterkommen. Sieben Siege auf Level 12 öffnen das Finale. Elf Siege vergolden eine Platine.
-- **Freies Spiel ab dem ersten Besuch.** Alle acht Duelle auf Geburtstagsniveau und alle drei Originalbretter direkt anwählbar. Siege werden der entsprechenden Mission in Level 4 gutgeschrieben, auch vor dessen Freischaltung. Der Weg durch die Karte bleibt der Reihe nach. Ein eigener Trainingsraum lässt alle bereits erreichten Stufen beliebig wiederholen.
+- **Kampagne.** Level 1 ist offen. Sieben verschiedene Siege auf einer Platine öffnen die nächste. Acht Duellkacheln und ein Schraubenbrett mit drei Plänen ergeben elf Aufgaben. Jede Aufgabe zählt genau einmal. Ein schwieriges Spiel darf liegen bleiben. Auch wer alle drei Bretter auslässt, kann weiterkommen. Sieben Siege auf Level 12 öffnen das Finale. Elf Siege vergolden eine Platine.
+- **Schraubenbrett.** Das Team bestimmt den ersten Netzplan. Die Kachel führt angefangene Pläne fort und öffnet anschließend den nächsten ungelösten Plan. Die Originalbretter warten auf Level 4.
 - **Netzwerkstatt.** Wer nur knobeln möchte, öffnet nach zwei gelösten Plänen eines Levels die nächsten drei Pläne unabhängig vom Kampagnenstand. Diese Siege zählen später mit. Die Werkstatt hat einen eigenen Abschlussfunkspruch nach 36 gelösten Plänen.
 - **Nach dem Finale.** Jederzeit zurück zu offenen Fenstern. Im Meistermodus folgen nummerierte Dreikämpfe aus zwei Duellen und einem geprüften Netz. Mit jeder gewonnenen Serie steigt die Klasse bis 12. Danach wechseln Kombinationen und Zusatzaufträge bei festen fairen Grenzwerten. Bestwert ist die längste Siegesserie. Eine Niederlage beendet nur die Serie. Schließen pausiert zwischen Aufgaben.
 - **Vergleichen.** Auf der Karte stehen z. B. „Level 8 · 63/132 Siege · 4 goldene Platinen“. Die Ergebnis-Tafel eines einzelnen Spiels zeigt zusätzlich die persönliche Bestleistung und den genauen Auftrag. Keine undurchsichtige Gesamtpunktzahl aus Reaktionszeit und Logik.
@@ -81,7 +81,7 @@ Ausgangspunkt sind die Regeln in [QUELLEN.md](QUELLEN.md). Simulation, Darstellu
 
 **Beispiel für einen vollständigen Anstieg bei Code-Echo.** In Level 1 genügen zwei Folgen mit 2/3 Signalen, dann 3/3/4, dann 3/4/4/5. Ab Level 4 fünf Folgen. Level 5–8 steigern jeweils eine Folge bis 4/5/5/6/6. Level 9 führt Rückwärtslesen mit einer kurzen separaten Probe ein, dann 4/5/5/6/6 mit letzter Folge rückwärts. Level 10–12 erhöhen auf 4/5/6/7/7, 5/6/6/7/8 und 5/6/7/8/9. Dieselbe Detailtiefe ist für alle acht Tabellen vor der Produktion Pflicht.
 
-**Fairness.** Die Partyversion senkt nach Niederlagen automatisch die Schwierigkeit. Zu Hause bietet Eleven nach zwei Niederlagen sichtbar „Trainieren mit Hilfe“ an. Ein unterstützter Sieg zählt für die Karte und lässt sich später durch einen regulären Sieg aufwerten. Nur unveränderte Durchgänge zählen für Rekorde, Meisterserien und Präzisionsabzeichen. Keine heimliche Anpassung, kein Verlust früherer Siege. Die Zeit läuft erst nach der Erklärung. Gerätedrehung, Fokusverlust und Pause stoppen die Simulation. Vor dem Weiterspielen gibt es einen Countdown. Reaktionstests starten nach Unterbrechung mit neuem unveröffentlichtem Signal.
+**Fairness.** Die Partyversion senkt nach Niederlagen automatisch die Schwierigkeit. Zu Hause bleibt der Schwierigkeitsgrad gleich. Die Tipps am Schraubenbrett zählen als Hilfe. Ein unterstützter Sieg zählt für die Karte und lässt sich später durch einen regulären Sieg aufwerten. Nur unveränderte Durchgänge zählen für Rekorde, Meisterserien und Präzisionsabzeichen. Keine heimliche Anpassung, kein Verlust früherer Siege. Die Zeit läuft erst nach der Erklärung. Gerätedrehung, Fokusverlust und Pause stoppen die Simulation. Vor dem Weiterspielen gibt es einen Countdown. Reaktionstests starten nach Unterbrechung mit neuem unveröffentlichtem Signal.
 
 **Grenze des Umfangs.** Die Datenjagd erhält eigene Geometrie, Figuren, Klänge und Schaltmechanik. Das offene KI-Verhör aus dem Keller bleibt außerhalb der ersten Version. Als spätere Zugabe ist ein lokal geskriptetes Verhör mit auswählbaren Fragen und drei Beweiskarten möglich.
 
@@ -109,13 +109,13 @@ Vorhandene acht Extrapläne als Kandidaten prüfen. Generator und beide Prüfer 
 
 ## 5 · Teams, Erfolge und die Revanche unter Freunden
 
-Das gewählte Team stellt das eigene Funkzeichen, die Akzentfarbe, die Klangfarbe und die erste Kamerafahrt. Alle drei bleiben in jeder Kampagne präsent. Ein Wechsel ist jederzeit ohne Fortschrittsverlust möglich. Jede Einheit hat auf jeder Platine ein eigenes Brett. Alle drei Trainingshilfen sind für jedes Kind zugänglich.
+Das gewählte Team stellt das eigene Funkzeichen, die Akzentfarbe, die Klangfarbe und die erste Kamerafahrt. Alle drei bleiben in jeder Kampagne präsent. Ein Wechsel ist jederzeit ohne Fortschrittsverlust möglich. Jede Einheit hat auf jeder Platine ein eigenes Brett.
 
-| Einheit | Helfer im Training | Verdienter Auftritt |
+| Einheit | Erster Netzplan | Verdienter Auftritt |
 |---|---|---|
-| CODE RED · CR-01 · #ff393f | Thermal-Visor zeigt kurz die Flugbahn oder einen übersehenen Anschluss. | Beim ersten Sieg ohne Gegentor brennt ein roter Kometenschweif ins Abzeichen. |
-| SUBZERO · SZ-02 · #00baff | Cryo-Spiegel verlangsamt eine Übungssequenz und zeigt die Eingabe gespiegelt daneben. | Für ein fehlerfreies Code-Echo ab Level 4 wächst ein Eiskristall um den Spielerkern. |
-| MATRIX RUNNERS · MR-03 · #00f58a | Matrix-Schieber markiert die noch möglichen Nachbarn einer Schraube. | Für einen Originalplan ohne Tipp zeichnet sich die Stadt als grünes Drahtgitter. |
+| CODE RED · CR-01 · #ff393f | Plan 1. | Beim ersten Sieg ohne Gegentor brennt ein roter Kometenschweif ins Abzeichen. |
+| SUBZERO · SZ-02 · #00baff | Plan 2. | Für ein fehlerfreies Code-Echo ab Level 4 wächst ein Eiskristall um den Spielerkern. |
+| MATRIX RUNNERS · MR-03 · #00f58a | Plan 3. | Für einen Originalplan ohne Tipp zeichnet sich die Stadt als grünes Drahtgitter. |
 
 **Das Trophäenfach** zeigt immer den nächsten erreichbaren Erfolg mit Bedingung und Fortschritt. Bereits verdiente Effekte lassen sich auswählen und abschalten. Kein Abzeichen erfordert tägliches Erscheinen. Beispiele für weitere dauerhafte Belohnungen:
 
@@ -151,7 +151,7 @@ Das gewählte Team stellt das eigene Funkzeichen, die Akzentfarbe, die Klangfarb
 | Level 11 | **Eleven** „Elf. Ende. Mehr Zahlen habe ich nicht installiert.“ |
 | Verstecktes Viertel | **Chef** „Matrix hat eine Leitung gefunden. Rot, gebt Strom. Blau, haltet das Bild fest. Siehst du die Zwölf?“ |
 
-**Finale „Licht an!“** Drei kurze, einzeln gespeicherte Etappen. Rot lädt mit Energie-Stopp den Generator. Blau überträgt mit Code-Echo die Startfolge. Grün schließt auf einem zusätzlichen, eigens geprüften kleinen Brett den Stromkreis. Jede Etappe hat Training und Hilfe. Dieses 37. Brett gehört nur zum Finale und zählt nicht zu den 132 Kartenmissionen. Nach dem letzten Gummi wird es für einen Herzschlag still. Die Kamera steigt auf, alle freigeschalteten Viertel leuchten, die fehlenden Fenster bleiben als feine Konturen erkennbar. Die ganze Stadt bildet die **12**.
+**Finale „Licht an!“** Drei kurze, einzeln gespeicherte Etappen. Rot lädt mit Energie-Stopp den Generator. Blau überträgt mit Code-Echo die Startfolge. Grün schließt auf einem zusätzlichen, eigens geprüften kleinen Brett den Stromkreis. Jede Etappe ist wiederholbar. Dieses 37. Brett gehört nur zum Finale und zählt nicht zu den 132 Kartenmissionen. Nach dem letzten Gummi wird es für einen Herzschlag still. Die Kamera steigt auf, alle freigeschalteten Viertel leuchten, die fehlenden Fenster bleiben als feine Konturen erkennbar. Die ganze Stadt bildet die **12**.
 
 > **Eleven** „Moment. Ich habe das dreimal nachgezählt. Das ist schon wieder eine Zwölf!“<br>
 > **Chef** „Code Red, Subzero, Matrix Runners, hört ihr mich? Schaut aus dem Fenster. Die ganze Stadt leuchtet. Damals wart ihr ein Team. Heute hast du den letzten Draht selbst gespannt. Gut gemacht. Hier ist die Zentrale des Widerstands. Einsatz beendet.“<br>
@@ -199,7 +199,7 @@ eleven-revanche/
 | **5 · Spieltest** | **Qualität** testet Geräte, Bedienung, Zeitverhalten, Offlinebetrieb, defekte Speicherstände und Unterpfade. **Balancing** beobachtet freiwillige Testpartien auf 1/4/8/12 und passt die Kurven an. **Dokumentation** schreibt die eigenständige Anleitung mit Lösungsteil. | Level 1 ohne Erklärung von außen verständlich, Level 4 wiedererkennbar, 8 und 12 merklich anspruchsvoller, jede Prüfung nachweislich gewinnbar. Testbericht trennt Automatik und echte Spielversuche. |
 | **6 · Veröffentlichung und Zettel** | **Release** prüft die öffentliche Dateiliste, erstellt das eigenständige Pages-Paket und dokumentiert Aktualisierung und Rückweg. Nach Freigabe von Ziel und Veröffentlichung die Live-Adresse testen. **Druck** erzeugt dann Karte und A4-PDF. | Keine privaten Dateien im Repository oder im Webpaket. Gedruckter QR öffnet das richtige Spiel. Speichern, erneuter Scan und Aktualisierung mit erhaltenem Spielstand auf echten Geräten geprüft. |
 
-**Gemeinsame Schnittstelle für Welle 0.** Jede Spielinstanz erhält Mission, Regelversion, Startwert, Trainingsmodus, Eingaben, Uhr und Audiozugang. Sie bietet Start, Pause, Fortsetzen und vollständiges Aufräumen. Das Netz bietet zusätzlich einen überprüfbaren Zwischenstand. Pro Versuch meldet sie höchstens ein Ergebnis mit Versuchs-ID, Missions-ID, Modus, Ausgang, Messwerten und verwendeten Hilfen. Nur die zentrale Fortschrittslogik schreibt Siege, Rekorde und Freischaltungen. Das Spiel meldet Ereignisse wie „erste Doppelleitung“, die Regie entscheidet über den passenden Clip.
+**Gemeinsame Schnittstelle für Welle 0.** Jede Spielinstanz erhält Mission, Regelversion, Startwert, Eingaben, Uhr und Audiozugang. Sie bietet Start, Pause, Fortsetzen und vollständiges Aufräumen. Das Netz bietet zusätzlich einen überprüfbaren Zwischenstand. Pro Versuch meldet sie höchstens ein Ergebnis mit Versuchs-ID, Missions-ID, Modus, Ausgang, Messwerten und verwendeten Hilfen. Nur die zentrale Fortschrittslogik schreibt Siege, Rekorde und Freischaltungen. Das Spiel meldet Ereignisse wie „erste Doppelleitung“, die Regie entscheidet über den passenden Clip.
 
 **Medienproduktion in Welle 4.** Nur freigegebene Endfassungen ohne private Aufnahmen oder Metadaten übernehmen. Stimmen, Bildinhalt, Ton und Untertitel einzeln prüfen.
 

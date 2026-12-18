@@ -31,7 +31,7 @@ function route(g,avoid){
   return [-1,1,-11,11].indexOf(exits[0]-g.pos);
 }
 function play(type,l,win,avoid=true){
-  const g=type(l,random(l*101+11),false);
+  const g=type(l,random(l*101+11));
   let old=-1;
   for(let i=0;!g.outcome&&i<120*220;i++){
     if(type===reflex && win && i%30===0)g.act(g.target,true);
@@ -105,13 +105,13 @@ const {axes}=await import('../site/games/stick.js');
 assert.deepEqual(axes(1,1,25),{x:0,y:0});
 assert.deepEqual(axes(300,100,20,true),{x:0,y:1});
 assert.ok(Math.abs(Math.hypot(...Object.values(axes(500,-500,20)))-1)<1e-6);
-const paddle=pong(4,random(9),false);
+const paddle=pong(4,random(9));
 paddle.stick(0,.5);paddle.step(.1);
 assert.ok(paddle.y>230&&paddle.y<240);
 paddle.stick(0,0);
 const center=paddle.y;
 paddle.step(.1);assert.equal(paddle.y,center);
-const runner=maze(4,random(9),false);
+const runner=maze(4,random(9));
 const initialFoes=[...runner.foes];
 runner.stick(1,0);runner.step(.19);
 assert.equal(runner.pos,1);
@@ -120,7 +120,7 @@ assert.equal(runner.pos,1);
 assert.notDeepEqual(runner.foes,initialFoes,'ghosts move even while player stands still');
 
 // Quickdraw feedback: late press ms, early false start ms, decoy, and win margin.
-const qSlow=quick(1,random(42),false);
+const qSlow=quick(1,random(42));
 while(!qSlow.ai)qSlow.step(1/120);
 assert.match(qSlow.message,/Zu langsam! Eleven zog nach \d+ ms\./);
 qSlow.step(.05);
@@ -131,12 +131,12 @@ qSlow.render({circle(){},label(text){lateLabels.push(text);}});
 assert.ok(lateLabels.some(t=>/^\+\d+ ms$/.test(t)),'canvas shows late ms');
 assert.equal(qSlow.ai,1,'late press does not award extra point');
 
-const qEarly=quick(1,random(42),false);
+const qEarly=quick(1,random(42));
 qEarly.step(.1);
 qEarly.act(0,true);
 assert.match(qEarly.message,/Fehlstart! \d+ ms zu früh/);
 
-const qWin=quick(1,random(42),false);
+const qWin=quick(1,random(42));
 while(!qWin.go)qWin.step(1/120);
 qWin.step(.12);
 qWin.act(0,true);

@@ -12,7 +12,7 @@ test('Sieben pro Level, drei Schlussaktionen und alle Fenster',()=>{
   assert.equal(new Set(tasks.map(t=>t.id)).size,132);
   for(const t of tasks.filter(t=>t.art<7)){
     assert.equal(progress(p).level,t.level);
-    settle(p,t,result('training'));
+    settle(p,t,result());
   }
   assert.equal(progress(p).level,13);
   assert.equal(progress(p).workshop,1);
@@ -21,7 +21,12 @@ test('Sieben pro Level, drei Schlussaktionen und alle Fenster',()=>{
   tasks.forEach((t,i)=>{
     p.team=i%3;
     settle(p,t,result());
-    settle(p,t,result('training'));
+    if(t.rows){
+      const assisted=result();
+      assisted.payload.aids.push('tip');
+      settle(p,t,assisted);
+      assert.equal(p.wins[t.id],'regular');
+    }
   });
   assert.equal(progress(p).gold,12);
   assert.equal(progress(p).nets,36);

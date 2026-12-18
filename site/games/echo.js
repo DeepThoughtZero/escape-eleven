@@ -2,7 +2,7 @@ export const lengths = [
   [3,4,4,5,6],[3,4,5,5,6],[4,4,5,5,6],[4,5,5,5,6],[4,5,5,6,6],[4,5,6,6,6],
   [4,5,6,6,7],[4,5,6,7,7],[4,5,5,6,6],[4,5,6,7,7],[5,6,6,7,8],[5,6,7,8,9]
 ];
-export function echo({level,seed,training,field,hud,input,beep,say,signal,clock,finish}) {
+export function echo({level,seed,field,hud,input,beep,say,signal,clock,finish}) {
   const rounds = lengths[level-1];
   let step = 0, at = 0, errors = 0, seq, frame, mark, start, reverse, ready;
   const colors = ['#ff5159','#ff9640','#ffe061','#00f58a','#00baff','#c884ff'];
@@ -20,7 +20,7 @@ export function echo({level,seed,training,field,hud,input,beep,say,signal,clock,
     if(index>=0) beep(290*2**(index/6),.25);
   }
   function show() {
-    hud.textContent = `Runde ${step+1}/${rounds.length} · ${reverse?'Rückwärts':'Vorwärts'} · Fehler ${errors}/${training?5:3}`;
+    hud.textContent = `Runde ${step+1}/${rounds.length} · ${reverse?'Rückwärts':'Vorwärts'} · Fehler ${errors}/3`;
   }
   function prepare(retry=false) {
     if (!retry) seq = Array.from({length:rounds[step]},()=>{
@@ -33,7 +33,7 @@ export function echo({level,seed,training,field,hud,input,beep,say,signal,clock,
     say((retry?'Fehler. Gleiche Folge! ':'')+(reverse?'Merken und rückwärts tippen!':'Merke dir die Lichter.'));
   }
   function tick() {
-    const gap = ([1050,1000,960,920,880][step] - (level-1)*18)*(training?1.45:1);
+    const gap = ([1050,1000,960,920,880][step] - (level-1)*18);
     const t = clock()-start;
     if (!ready && t>=0) {
       const n = Math.floor(t/gap);
@@ -55,7 +55,7 @@ export function echo({level,seed,training,field,hud,input,beep,say,signal,clock,
       if(!ready) return;
       if(i!==seq[reverse?seq.length-1-at:at]){
         beep(110);
-        if(++errors >= (training?5:3)) return finish('loss',{errors});
+        if(++errors >= 3) return finish('loss',{errors});
         prepare(true); return;
       }
       mark=i; light(i); start=clock();

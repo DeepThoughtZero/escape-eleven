@@ -241,7 +241,7 @@ function cover() {
     else {
       if (pending()) return guest(pending());
       const openBoardId = Object.keys(profile.boards)[0];
-      const openTask = openBoardId && tasks.find(t => t.id === openBoardId);
+      const openTask = openBoardId && tasks.find(t => t.id === openBoardId && t.level <= progress(profile).level);
       hub({ returning: true });
       const id = pick(openTask ? 'resume' : 'back');
       const prefix = openTask ? openTask.name + ' · L' + openTask.level + ' · ' : '';
@@ -290,11 +290,24 @@ function welcome() {
   $('.teams button').focus();
 }
 
-const shortRun = ['net-1-1', 'echo-1', 'quick-1'].map(id => tasks.find(t => t.id === id));
+function teamBoards(level) {
+  const boards = tasks.filter(t => t.level === level && t.rows);
+  return [...boards.slice(profile.team), ...boards.slice(0, profile.team)];
+}
+
+function nextBoard(plans) {
+  return plans.find(t => profile.boards[t.id]) || plans.find(t => !profile.wins[t.id]) || plans[0];
+}
+
+const shortRun = [
+  () => teamBoards(1)[0],
+  () => tasks.find(t => t.id === 'echo-1'),
+  () => tasks.find(t => t.id === 'quick-1')
+];
 function shortStep(i) {
   workshop = false;
   setting('level', 1);
-  current = { ...shortRun[i], short: i + 1 };
+  current = { ...shortRun[i](), short: i + 1 };
   if (i === 0) launch();
   else explain();
 }
@@ -302,11 +315,11 @@ function shortStep(i) {
 function orders() {
   workshop = false;
   hub({ returning: true });
-  const missing = shortRun.findIndex(t => !profile.wins[t.id]);
+  const run = shortRun.map(task => task());
+  const missing = run.findIndex(t => !profile.wins[t.id]);
   modal('Kurze Revanche', 'Bring das Mini-Netz zum Leuchten. Dann knacke das Code-Echo und besiege Eleven beim Schnellziehen.', [
-    [missing > 0 ? 'Weiter mit ' + shortRun[missing].name : 'Ersten Auftrag spielen', () => shortStep(Math.max(0, missing))],
-    ['Wie auf der Feier', () => go(4)],
-    ['Alle Missionen', () => $('.missions button').focus()]
+    [missing > 0 ? 'Weiter mit ' + run[missing].name : 'Ersten Auftrag spielen', () => shortStep(Math.max(0, missing))],
+    ['Alle Missionen', campaign]
   ]);
   dialog.className = 'orders';
 }
@@ -326,19 +339,22 @@ function hub({ returning = false } = {}) {
   const fx = activeFx();
   const stats = progress(profile);
   const ceiling = workshop ? stats.workshop : stats.level;
-  const open = levels.filter(l => l <= ceiling || l === 4);
-  const level = open.includes(profile.level) ? profile.level : Math.min(12, ceiling);
-  const n = stats.counts[level - 1];
-  const heading = workshop ? 'Netzwerkstatt' : level === 4 ? 'Geburtstagsakte' : level < 4 ? 'Krümelspur' :
-    level < 8 ? 'Eleven trainiert' : level < 11 ? 'Gegenoffensive' : level === 11 ? 'Heimvorteil' : 'Stockwerk 12';
+  const level = Math.min(profile.level, ceiling);
+  const plans = teamBoards(level);
+  const board = nextBoard(plans);
+  const solved = plans.filter(t => profile.wins[t.id]).length;
+  const n = workshop ? solved : stats.counts[level - 1];
+  const title = workshop ? 'Werkstatt' : 'Level';
+  const goal = workshop ? 2 : 7;
+  const rank = n < goal ? n + '/' + goal + (workshop ? ' Netze' : ' Siege') :
+    n + (workshop ? '/3 Netze' : '/11 Gold');
   stage.className = 'hub panel';
   stage.innerHTML = `<div class="sky${fx.torch ? ' torch-sky' : ''}">${city(stats.total, fx.wire)}
     ${fx.stamp ? '<span class="stamp" aria-label="Auszeichnung Schwerer als die Feier">SCHWERER ALS DIE FEIER</span>' : ''}
     <div class="meter">${workshop ? stats.nets + '/36 Netze' : stats.total + '/132 Siege · ' + stats.gold + ' Gold'}</div></div>
     <div class="row"><button id="team">${teams[profile.team][0]} ⇄</button>
     <button id="map">▦ Karte</button><button id="menu">☰ Menü</button></div>
-    <div class="row"><h2>${heading}</h2><span class="rank">${n}/11</span>
-    <select aria-label="Level">${open.map(l => `<option ${l === level ? 'selected' : ''} value="${l}">Level ${l}</option>`).join('')}</select></div>
+    <div class="row"><h2>${title} ${level}</h2><span class="rank">${rank}</span></div>
     <nav class="missions"></nav>`;
   const skyEl = $('.sky');
   project(skyEl, { day: fx.day, lowData: !!profile.lowData });
@@ -353,20 +369,30 @@ function hub({ returning = false } = {}) {
   $('#team').onclick = welcome;
   $('#map').onclick = () => map();
   $('#menu').onclick = menu;
-  $('select').onchange = e => go(+e.target.value);
-  for (const t of tasks.filter(t => t.level === level && (!workshop || t.rows))) {
+  const missions = workshop ? plans : [board, ...tasks.filter(t => t.level === level && !t.rows)];
+  for (const t of missions) {
     const b = document.createElement('button');
     b.dataset.id = t.id;
     b.style.setProperty('--pos', (t.art % 3) * 50 + '% ' + Math.floor(t.art / 3) * 50 + '%');
     const won = profile.wins[t.id];
-    if (won) b.className = 'won';
-    b.innerHTML = `<em aria-hidden="true"></em>${t.name}<span>${profile.boards[t.id] ? '↻' : won === 'help' ? '＋' : won ? '✓' : '›'}</span>`;
+    const grouped = t.rows && !workshop;
+    const label = grouped ? 'Schraubenbrett' : t.name;
+    const status = grouped ? solved + '/3' : won === 'help' ? '＋' : won ? '✓' : '›';
+    if (grouped ? solved === plans.length : won) b.className = 'won';
+    b.innerHTML = `<em aria-hidden="true"></em>${label}<span>${profile.boards[t.id] ? '↻ ' : ''}${status}</span>`;
+    if (grouped) {
+      b.classList.add('team-board');
+      const badge = document.createElement('small');
+      badge.textContent = teams[profile.team][0];
+      b.querySelector('span').before(badge);
+    }
     b.onclick = () => choose(t);
     $('.missions').append(b);
   }
   const next = level < 12 && level + 1 <= ceiling;
-  buttons($('.missions'), [[next ? 'Weiter → ' + (level + 1) : stats.level > 12 ? 'ϟ Finale' : workshop ? 'Zur Kampagne' : '◇ Woche',
-    next ? () => go(level + 1) : stats.level > 12 ? endgame : workshop ? () => toggle(false) : () => weekly()]]);
+  if (next) buttons($('.missions'), [['Weiter → ' + (level + 1), () => go(level + 1)]]);
+  else if (workshop) buttons($('.missions'), [['Zur Kampagne', campaign]]);
+  else if (stats.level > 12) buttons($('.missions'), [['ϟ Finale', endgame]]);
 
   $('.missions button').focus({ preventScroll: true });
 
@@ -378,7 +404,11 @@ function hub({ returning = false } = {}) {
 }
 
 function go(l) { setting('level', l); hub(); }
-function toggle(on) { workshop = on; hub(); }
+function campaign() {
+  workshop = false;
+  go(Math.min(progress(profile).level, 12));
+}
+function openWorkshop() { workshop = true; hub(); }
 function choose(t) {
   current = { ...t };
   if (t.kind === 'final') theme(t.i);
@@ -429,9 +459,9 @@ function transmit(tracks) {
 function explain() {
   const t = current;
   const prefix = t.short ? 'Kurze Revanche ' + t.short + '/3' : { guest: 'Gastprobe · ohne Wertung', master: 'Meisterserie', week: 'Wochenmission', final: 'Finale' }[t.kind] || 'Auftrag';
-  modal(t.name, prefix + ' · Level ' + t.level + '\n' + t.help(t.level), [
+  const label = t.short ? prefix : prefix + ' · Level ' + t.level;
+  modal(t.name, label + '\n' + t.help(t.level), [
     ['Start', () => launch()],
-    ...(t.rows || t.kind && t.kind !== 'final' ? [] : [['Training', () => launch(true)]]),
     ['Zurück', hub]
   ]);
   dialog.className = 'briefing';
@@ -478,13 +508,6 @@ function victoryPanel(t, stats, clean, detail) {
     const won = tasks.filter(x => x.level === level && x.rows && profile.wins[x.id]).length;
     bar(panel, 'Werkstatt · L' + level, Math.min(2, won), 2);
     if (stats.workshop > 12) add(panel, 'span', 'Alle Netzstufen offen!');
-  } else if (t.level === 4 && stats.level < 4) {
-    add(panel, 'strong', 'Ziel · Level 5');
-    const route = add(panel, 'div', '');
-    route.className = 'level-route';
-    for (let i = 1; i <= 4; i++) {
-      bar(route, 'Level ' + i, Math.min(7, stats.counts[i-1]), 7);
-    }
   } else if (stats.level > 12) {
     bar(panel, 'Finale bereit!', 12, 12);
   } else {
@@ -510,20 +533,18 @@ function pause() {
 }
 
 function restart() {
-  const training = current.training;
   cleanup();
   const { id, kind, rows } = current;
   if (rows && (!kind || kind === 'final')) update(p => { delete p.boards[id]; });
-  launch(training);
+  launch();
 }
 
-function launch(training = false) {
+function launch() {
   cleanup();
-  current.training = training;
   roundSpoke = false;
   const { id, level, rows, name } = current;
   stage.className = 'play panel';
-  stage.innerHTML = `<div class="row"><h2>${name}</h2><small>${current.short ? current.short + '/3' : training ? 'TRAINING' : 'LV ' + level}</small></div>
+  stage.innerHTML = `<div class="row"><h2>${name}</h2><small>${current.short ? current.short + '/3' : 'LV ' + level}</small></div>
     <output id="hud"></output><div id="field"></div><nav id="controls"></nav><p id="radio" aria-live="polite"></p>`;
   $('#pause').hidden = false;
   const t = current, persist = rows && (!t.kind || t.kind === 'final');
@@ -536,8 +557,8 @@ function launch(training = false) {
   };
   const seed = t.seed ?? (rows ? 0 : level * 101 + 11);
   game = session({
-    create: ctx => (rows ? grid : current.create)({ ...ctx, ...ui, level, training, mission: current }),
-    missionId: id, mode: t.kind === 'guest' ? 'guest' : training ? 'training' : 'regular', seed,
+    create: ctx => (rows ? grid : current.create)({ ...ctx, ...ui, level, mission: current }),
+    missionId: id, mode: t.kind === 'guest' ? 'guest' : 'regular', seed,
     attemptId: checkpoint?.attemptId || Array.from(crypto.getRandomValues(new Uint32Array(2))).join('-'),
     snapshot: checkpoint?.snapshot, elapsed: checkpoint?.elapsed,
     onEvent(e) {
@@ -565,13 +586,12 @@ function launch(training = false) {
       playSfx(win ? 'win' : 'loss');
       $('#pause').hidden = true;
       const stats = progress(profile);
-      const offerHelp = !win && !training && (!t.kind || t.kind === 'final') && !rows && sessionLosses[id] >= 2;
-      const tracks = exchange(t, { win, losses, offerHelp, before, stats, hits: e.payload.metrics.hits });
+      const tracks = exchange(t, { win, losses, before, stats, hits: e.payload.metrics.hits });
       mix();
       const earned = awards(profile).filter((a, i) => a.done && !previous[i].done);
       const detail = [t.name + ' · L' + level + ' · ' + device, e.payload.metrics.summary];
       if (earned.length) detail.push('★ ' + earned.map(a => a.name).join(' · '));
-      const clean = win && !training && !e.payload.aids.length;
+      const clean = win && !e.payload.aids.length;
       const share = clean && (!t.kind || t.kind === 'guest');
       const key = code(t, seed);
       if (share) {
@@ -584,18 +604,17 @@ function launch(training = false) {
       const next = t.kind === 'master' ? master : t.kind === 'week' ? () => weekly(t.round) : t.kind === 'final' ? endgame : null;
       const goal = workshop ? stats.workshop : stats.level;
       const target = goal > 12 ? level : goal;
-      const nextMission = !t.kind && win && !moreShort ? tasks.find(x => x.level === target && !profile.wins[x.id] && (!workshop || x.rows)) : null;
+      const nextMission = !t.kind && win && !moreShort ?
+        (workshop ? [] : tasks.filter(x => x.level === target && !x.rows))
+          .concat(teamBoards(target)).find(x => !profile.wins[x.id]) : null;
       modal(finishShort ? 'Revanche gewonnen!' : win ? 'Sieg!' : 'Abgefangen', detail.filter(Boolean).join('\n'), [
-        ...(moreShort ? [['Weiter → ' + shortRun[t.short].name, () => shortStep(t.short)]] : []),
+        ...(moreShort ? [['Weiter → ' + shortRun[t.short]().name, () => shortStep(t.short)]] : []),
         ...(next ? [[t.kind === 'master' ? 'Serie' : 'Weiter', next]] : []),
         ...(!next || !win && t.kind !== 'master'
           ? [[win ? 'Zentrale' : 'Nochmal', win ? hub : restart],
              ...(nextMission ? [[target === level ? 'Nächster Auftrag' : 'Zu Level ' + target, () => { setting('level', target); choose(nextMission); }]] : []),
              [win ? 'Nochmal' : 'Zentrale', win ? restart : hub]]
           : [['Zentrale', hub]]),
-        ...(!win && !training && (!t.kind || t.kind === 'final') && !rows
-          ? [[offerHelp ? 'Trainieren mit Hilfe' : 'Training', () => launch(true)]]
-          : []),
         ...(share ? [['Link', () => link(key)]] : [])
       ]);
       dialog.className = win ? 'victory' : 'loss';
@@ -631,9 +650,8 @@ sound(); status(); cover();
 function menu() {
   const stats = progress(profile);
   modal('Einsatzzentrale', stats.total + '/132 Siege · ' + stats.gold + ' Gold · ' + stats.nets + '/36 Netze', [
-    ['Kampagne', () => toggle(false)],
-    ['Werkstatt', () => toggle(true)],
-    ['Geburtstagsakte', () => { workshop = false; go(4); }],
+    ['Kampagne', campaign],
+    ['Werkstatt', openWorkshop],
     ['Woche', () => weekly()],
     ['Code eingeben', enterCode],
     ['Trophäen', trophies],
@@ -652,7 +670,7 @@ function map(reveal = false) {
   const limit = workshop ? stats.workshop : stats.level;
   modal(reveal ? 'Licht an!' : workshop ? 'Netzwerkstatt' : 'Stadtplan',
     reveal ? caption('reveal') :
-    workshop ? 'Zwei Netze pro Level öffnen die nächste Werkbank.' : 'Sieben Siege öffnen das nächste Level. Elf bringen Gold. Level 4 ist immer frei.',
+    workshop ? '2 Netze → nächste Werkbank' : '7 Siege → nächstes Level · 11 → Gold',
     [[reveal ? 'Funk empfangen' : 'Zurück', reveal ? ending : hub]]);
   dialog.className = 'atlas';
   const gridEl = document.createElement('div');
@@ -661,10 +679,11 @@ function map(reveal = false) {
   levels.forEach((l, i) => {
     const b = document.createElement('button');
     const n = stats.counts[i];
-    b.disabled = reveal || l > limit && l !== 4;
+    b.disabled = reveal || l > limit;
     b.ariaLabel = 'Level ' + l + ' · ' + n + ' Siege';
     b.innerHTML = '<b>' + String(l).padStart(2, '0') + '</b><span>' + tasks.filter(t => t.level === l)
       .map(t => '<i class="' + (profile.wins[t.id] ? 'on' : '') + '"></i>').join('') + '</span>';
+    if (!reveal && l === Math.min(limit, 12)) b.setAttribute('aria-current','step');
     b.className = n === 11 ? 'gold' : n >= 7 ? 'online' : '';
     b.style.setProperty('--i', String(i));
     b.onclick = () => { dialog.close(); go(l); };

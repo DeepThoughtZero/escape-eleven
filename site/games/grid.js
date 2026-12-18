@@ -86,7 +86,8 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
     paint(); save();
     if(complete()) return lock();
     if(counts().every((n,i)=>n===nodes[i].n)) return test();
-    say(mission.short ? 'Grün heißt fertig. Verbinde die übrigen Zahlen gerade, bis jede so viele Gummis hat, wie sie zeigt.' :
+    say(mission.short ? team===2 && w[1]<2 ? 'Von der 3 nach unten brauchst du zwei Gummis. Verbinde die Zahlen dafür zweimal.' :
+      'Grün heißt fertig. Jede Zahl braucht genau so viele Gummis, wie sie zeigt.' :
       'E.L.E.V.E.N. // Keine Leitung quer durch eine andere!');
   }
   function connect(n) {
@@ -183,7 +184,8 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
     paint();
     field.querySelector('[data-node]').focus({preventScroll:true});
     say(mission.short ? (w.some(Boolean) ? 'Die Zahl zeigt, wie viele Gummis hier enden sollen. Grün heißt fertig.' :
-      'Tippe oben links auf die 1 und dann auf die 2 daneben. So fließt Strom!') :
+      team===2 ? 'Verbinde oben die 3 mit der 2 daneben. So fließt Strom!' :
+      'Verbinde oben die 1 mit der 2 daneben. So fließt Strom!') :
       'Zwei Zahlen antippen oder ziehen. Nochmal verbinden für Doppel oder Entfernen.');
   }
   const done=()=>finish('win',{summary:hash+' · '+total+' Gummis',hints},hints||failures>=2?['tip']:[]);

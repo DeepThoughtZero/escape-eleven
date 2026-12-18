@@ -18,8 +18,8 @@ assert.equal(exchange(mission,{...result,stats:{...before,level:2}})[0],'lightup
 assert.equal(exchange(mission,{...result,stats:{...before,gold:1}})[0],'perfect');
 assert.equal(exchange(mission,{...result,stats:{...before,level:12}})[0],'secret12');
 for (const losses of [0,1,2,3]) {
-  const tracks = exchange(mission,{win:false,losses,offerHelp:losses>0});
+  const tracks = exchange(mission,{win:false,losses});
   assert.equal(tracks.length,losses<2?2:1);
   assert.ok(chiefLines.has(tracks.at(-1)));
-  if (losses===1) assert.equal(tracks[0],'retry');
+  if (losses===1) assert.equal(tracks[0],'dance');
 }

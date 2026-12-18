@@ -13,7 +13,7 @@ export const groups = {
   returnwin: series('returnwin',4)
 };
 for (const id of ['pong','data','reflex','echo','energy','quick','catch','balance',
-  'island','wire','veggie','retry','perfect','lightup']) groups[id] = series(id,3);
+  'island','wire','veggie','perfect','lightup']) groups[id] = series(id,3);
 for (const id of ['spin','crumb','blink','notes','socket','fast','soup','wind']) groups[id] = series(id,2);
 
 // Keep cosmetic history separate from progress and its recovery copy.

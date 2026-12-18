@@ -12,7 +12,7 @@ async function main() {
   const browser = await chromium.launch(options);
 
   try {
-    // 1. Fresh mobile visit -> first victory (141 / GRID-84) -> simulated QR re-scan -> offline reload
+    // 1. Fresh mobile visit -> first victory (first team board) -> simulated QR re-scan -> offline reload
     const context = await browser.newContext({
       viewport: { width: 360, height: 640 },
       hasTouch: true,
@@ -43,25 +43,23 @@ async function main() {
     await page.click('.orders button:nth-child(2)');
     await page.waitForSelector('.missions button');
 
-    assert.equal(await page.inputValue('select'), '4');
-    await page.locator('[data-id="net-4-0"]').tap();
+    assert.equal(await page.textContent('.hub h2'), 'Level 1');
+    await page.locator('[data-id="net-1-0"]').tap();
     await page.locator('dialog button').first().tap();
     await page.waitForSelector('[data-node="0"]');
 
     const pairs = await page.evaluate(async () => {
       const { boards } = await import('./app/register.js');
       const { topology } = await import('./games/grid.js');
-      const p = boards.find(b => b.id === 'net-4-0');
+      const p = boards.find(b => b.id === 'net-1-0');
       return topology(p.rows).edges.flatMap(({ i, j }, k) => Array(p.solution[k]).fill([i, j]));
     });
     for (const pair of pairs) {
       for (const n of pair) await page.locator(`[data-node="${n}"]`).tap();
     }
-    await page.fill('input', '141');
-    await page.locator('#controls button').first().tap();
     await page.waitForSelector('dialog[open]');
     const dialogText = await page.textContent('dialog');
-    assert.match(dialogText, /GRID-84/);
+    assert.match(dialogText, /NETZ ONLINE/);
     const codeMatch = dialogText.match(/E\d+-\d{2}-[A-Z0-9-]+/);
     assert.ok(codeMatch, `Challenge code missing in dialog: ${dialogText}`);
     const challengeCode = codeMatch[0];

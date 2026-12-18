@@ -90,7 +90,6 @@ dialog button:first-child,#controls button:only-child {color:#050a0c;background:
   #controls button {padding:2px 4px}
   .hub,.play {padding:8px;gap:6px}
   .hub h2 {font-size:19px}
-  .hub select {padding:4px}
   #radio {min-height:3.7em}
 }
 @media(orientation:landscape) and (max-height:560px){
@@ -207,8 +206,6 @@ body:before {content:'';position:fixed;inset:0;z-index:-1;background:linear-grad
 .missions button:hover,.missions button:focus-visible {border-color:var(--accent);background:var(--a)}
 .missions em,.briefing h2:before {display:block;flex:none;width:clamp(54px,8dvh,78px);aspect-ratio:1;background:url('../assets/show/arcade.webp') var(--pos)/300% 300%}
 .missions em {mask-image:linear-gradient(90deg,black 80%,transparent)}
-.missions [data-id^="net-"][data-id$="-1"] em {filter:hue-rotate(170deg)}
-.missions [data-id^="net-"][data-id$="-2"] em {filter:hue-rotate(90deg)}
 .missions [data-id="final"] em {filter:hue-rotate(270deg)}
 .missions span {padding-right:3px}
 .briefing h2 {display:flex;align-items:center;gap:14px}
@@ -290,9 +287,26 @@ header #home span {font-size:clamp(18px,2.4vw,27px)}
   .hub {gap:4px;padding:5px}
 }
 .hub .meter {position:absolute;bottom:0;right:0;padding:6px 12px;background:#020918e8;color:#e3fbff}
+button.team-board {border-color:var(--accent);background:linear-gradient(115deg,var(--a),#101928)}
+.team-board small {font-size:15px}
+@media(min-width:721px) and (min-height:561px){
+  .team-board small {display:none}
+  .missions button:not([data-id]) {grid-column:1/-1}
+  .missions .team-board {overflow-wrap:anywhere}
+  .missions em {width:clamp(46px,6.4vw,78px)}
+}
+@media(max-width:720px) and (orientation:portrait){
+  .missions .team-board,.missions button:not([data-id]) {grid-column:1/-1}
+  .team-board small {font-size:14px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .missions .team-board {grid-column:span 2}
+  .missions button:not([data-id]) {grid-column:span 2}
+}
+.districts [aria-current] {background:var(--a);border-color:var(--accent)}
 .hub #team {border-left:4px solid var(--accent)}
 .hub .won {border-color:#00f58a88;background:linear-gradient(110deg,#133c39,#0a1923)}
-.missions button:last-child {justify-content:center;padding:4px;color:var(--accent);border-color:var(--accent)}
+.missions button:not([data-id]) {justify-content:center;padding:4px;color:var(--accent);border-color:var(--accent)}
 dialog {max-height:94dvh;overflow:auto}
 dialog input,dialog select {width:100%;margin-bottom:12px}
 dialog.atlas {width:min(94vw,620px);background:linear-gradient(#05091799,#04121ffa),url('../assets/show/sky.webp') center/cover}

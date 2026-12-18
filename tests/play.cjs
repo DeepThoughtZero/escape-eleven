@@ -37,12 +37,25 @@ module.exports = async function(browser, url, dir) {
   await page.emulateMedia({reducedMotion:'reduce'});
   await tap('.teams button');
   await page.click('.orders button:nth-child(2)');
-  assert.equal(await page.inputValue('select'), '4');
+  assert.equal(await page.textContent('.hub h2'),'Level 1');
+  assert.equal(await page.locator('.missions [data-id^="net-"]').count(),1);
   await shot('hub');
-  await tap('#map');await shot('atlas');await tap('dialog nav button');
-  await tap('#menu');await tap('dialog button:nth-child(4)');await shot('week');
+  await tap('#map');await shot('atlas');
+  assert.equal(await page.locator('.districts button:enabled').count(),1);
+  assert.equal(await page.locator('.districts button:nth-child(4)').isDisabled(),true);
+  await tap('dialog nav button');
+  await tap('#menu');await tap('dialog button:nth-child(3)');await shot('week');
   await tap('dialog nav button:last-child');await tap('dialog button:last-child');
   assert.ok(await page.evaluate(()=>document.querySelector('video').paused));
+  // Preload three cleared districts for the original lock and drag tests.
+  await page.evaluate(async()=>{
+    const {tasks}=await import('./app/campaign.js');
+    const p=JSON.parse(localStorage.getItem('escape-eleven:slot-0'));
+    for(const t of tasks.filter(t=>t.level<4 && t.art<7))p.wins[t.id]='regular';
+    p.level=4;
+    localStorage.setItem('escape-eleven:slot-0',JSON.stringify(p));
+  });
+  await page.reload();await tap('#enter');
   await tap('[data-id="net-4-0"]');
   await tap('dialog button');
   await shot('board');
@@ -92,7 +105,8 @@ module.exports = async function(browser, url, dir) {
   });
   await page.reload();await tap("#enter");
   for(const l of [4,12]){
-    await page.selectOption('select',String(l));
+    await tap('#map');
+    await tap('.districts button:nth-child('+l+')');
     await tap('[data-id="echo-'+l+'"]');
     await tap('dialog button');
     await shot('echo'+l);
@@ -112,9 +126,7 @@ module.exports = async function(browser, url, dir) {
     await tap('#pause');
     await tap('dialog button:last-child');
     await tap('[data-id="'+id+'-12"]');
-    await tap('dialog button:nth-child(2)');
-    assert.equal(await page.textContent('main small'),'TRAINING');
-    await tap('#pause');
+    assert.deepEqual(await page.locator('dialog nav button').allTextContents(),['Start','Zurück']);
     await tap('dialog button:last-child');
   }
   await tap('[data-id="net-12-0"]');
@@ -130,11 +142,11 @@ module.exports = async function(browser, url, dir) {
     const {boards}=await import('./app/register.js');
     const {topology}=await import('./games/grid.js');
     const click=sel=>document.querySelector(sel).click();
+    click('#menu');click('dialog button:nth-child(2)');
     for(const p of boards){
-      const select=document.querySelector('select');
-      select.value=p.level;
-      select.dispatchEvent(new Event('change'));
-      if(p.id==="final"){click("#menu");click("dialog button:nth-child(7)");click("dialog button");}
+      click('#map');
+      click('.districts button:nth-child('+p.level+')');
+      if(p.id==="final"){click("#menu");click("dialog button:first-child");click("#menu");click("dialog button:nth-child(6)");click("dialog button");}
       else
       click('[data-id="'+p.id+'"]');
       if(document.querySelector('dialog').open)click('dialog button');
@@ -200,7 +212,7 @@ module.exports = async function(browser, url, dir) {
   await guest.click('#enter');await guest.click('.teams button');
   assert.match(await guest.textContent('dialog'),/Gastprobe · ohne Wertung · Level 12/);
   await guest.click('dialog button:last-child');
-  assert.equal(await guest.locator('select option').count(),2);
+  assert.equal(await guest.textContent('.hub h2'),'Level 1');
   await guest.click('#menu');
   await guest.getByText('Profile',{exact:true}).click();
   const file=guest.waitForEvent('download');

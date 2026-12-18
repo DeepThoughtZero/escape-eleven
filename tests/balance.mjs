@@ -41,7 +41,7 @@ assert.equal(boards.filter(b => b.level === 4).length, 3, '3 original Level 4 bo
 
 // 3. Refresh-rate independence (30 Hz vs 60 Hz vs 120 Hz fixed-step accumulator)
 function runFixedStep(factory, level, seed, hz) {
-  const g = factory(level, random(seed), false);
+  const g = factory(level, random(seed));
   const frameDt = 1 / hz, dt = 1 / 120;
   let credit = 0, steps = 0;
   for (let f = 0; f < hz * 12 && !g.outcome; f++) {
@@ -81,9 +81,9 @@ function route(g) {
   return [-1, 1, -11, 11].indexOf(exits[0] - g.pos);
 }
 
-function simulate(type, level, seed, skill, training = false) {
+function simulate(type, level, seed, skill) {
   // skill: { react: seconds, err: 0..1 }
-  const g = type(level, random(seed), training);
+  const g = type(level, random(seed));
   const dt = 1 / 120;
   let elapsed = 0, nextAct = 0, seenGo = -1, seenTarget = -1, oldPos = -1;
   for (let i = 0; i < 120 * 180 && !g.outcome; i++) {
@@ -133,19 +133,19 @@ for (const [name, fn] of suites) {
   for (const l of checkLevels) {
     let wins = 0, sumSec = 0;
     for (let s = 1; s <= 5; s++) {
-      const r = simulate(fn, l, l * 101 + s * 17, skilled, false);
+      const r = simulate(fn, l, l * 101 + s * 17, skilled);
       if (r.win) wins++;
       sumSec += r.sec;
     }
     assert.ok(wins >= minWins, `${name} L${l} should be reliably winnable by skilled player (${wins}/5)`);
     row.push(`L${l}:${wins}/5(${(sumSec / 5).toFixed(0)}s)`);
   }
-  // Verify Level 1 & Level 4 Training are welcoming to novices
-  const n1 = simulate(fn, 1, 112, novice, false);
-  const nt4 = simulate(fn, 4, name === 'data' ? 419 : 415, novice, true);
+  // Verify Level 1 & Level 4 are welcoming to novices
+  const n1 = simulate(fn, 1, 112, novice);
+  const nt4 = simulate(fn, 4, name === 'data' ? 419 : 415, novice);
   assert.ok(n1.win, `${name} L1 must be winnable for novice`);
-  assert.ok(nt4.win, `${name} L4 Training must be winnable for novice`);
-  console.log(`  ${name.padEnd(8)} ${row.join('  ')}  | novice L1:${n1.win ? 'OK' : 'FAIL'} T4:${nt4.win ? 'OK' : 'FAIL'}`);
+  assert.ok(nt4.win, `${name} L4 must be winnable for novice`);
+  console.log(`  ${name.padEnd(8)} ${row.join('  ')}  | novice L1:${n1.win ? 'OK' : 'FAIL'} L4:${nt4.win ? 'OK' : 'FAIL'}`);
 }
 console.log(`  echo     L1:${lengths[0].join('/')}  L4:${lengths[3].join('/')}  L8:${lengths[7].join('/')}  L12:${lengths[11].join('/')}+rev`);
 console.log('Balancing verification passed.');

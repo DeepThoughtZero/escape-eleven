@@ -69,10 +69,6 @@ dialog:has(.dispatch) p {margin:12px 0;overflow-wrap:anywhere}
 .victory-meter [role=progressbar] {display:flex;gap:4px;grid-column:1/-1;transform:skewX(-12deg)}
 .victory-meter i {flex:1;height:12px;background:#28434f;border-radius:1px}
 .victory-meter .on {background:linear-gradient(#98ffdd,#00e98a);box-shadow:0 0 7px #00f58a65}
-.level-route {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
-.level-route .victory-meter {margin:0;padding:6px 8px}
-.level-route [role=progressbar] {gap:2px}
-.level-route i {height:9px}
 .victory-panel summary {cursor:pointer;color:#a8c8dd;padding:8px 0}
 .victory-panel summary:focus-visible {outline:2px solid #ffdc55}
 @media(prefers-reduced-motion:no-preference){

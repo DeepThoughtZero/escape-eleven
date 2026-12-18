@@ -6,7 +6,7 @@ Eigenständige Betriebsanleitung für **Escape Eleven · Die Revanche** (Stand W
 
 - **Einstieg.** Auf dem Startbild startet **„Funk starten“** die Begrüßung mit Sprache, Musik und Untertiteln; **„Leise spielen“** startet sofort stumm. Beim Weiterspielen gibt es 20 Begrüßungen. Bei einem offenen Netz greifen acht eigene Sprüche, der Untertitel nennt Netz und Level. Zur Teamwahl gibt es fünf Dialoge, beim ersten Mal immer den Kuchenwitz.
 - **Abwechslung.** Pro Anlass spielt das Spiel alle Varianten in zufälliger Reihenfolge durch. Auch über die Grenze zweier Durchläufe wiederholt sich kein Spruch direkt. Der Browser merkt sich die Auswahl je Profil separat vom Spielstand. Ein Reset oder Import startet die Auswahl neu. Ohne Browserspeicher gilt sie bis zum Neuladen. Das Funkarchiv behält die Originalfassungen.
-- **Kurze Revanche.** Nach der Teamwahl öffnet „Ersten Auftrag spielen“ das blaue Mini-Netz. Oben von links nach rechts verbinden, rechts nach unten und dann nach links. Mit den Pfeiltasten springt der Fokus von Zahl zu Zahl, Enter wählt aus. Es folgen Code-Echo und Schnellzieher mit eigenem Schlussfunk. Alle drei Siege zählen für Level 1. Unter Menü → Kurze Revanche geht es mit der ersten noch offenen Aufgabe weiter. „Wie auf der Feier“ führt direkt zu Level 4.
+- **Kurze Revanche.** Nach der Teamwahl öffnet „Ersten Auftrag spielen“ das Mini-Netz des gewählten Teams. Oben die beiden linken Zahlen verbinden. Bei MATRIX RUNNERS braucht die 3 zusätzlich zwei Gummis nach unten. Mit den Pfeiltasten springt der Fokus von Zahl zu Zahl, Enter wählt aus. Es folgen Code-Echo und Schnellzieher mit eigenem Schlussfunk. Alle drei Siege zählen für Level 1. Unter Menü → Kurze Revanche geht es mit der ersten noch offenen Aufgabe weiter. „Alle Missionen“ führt zur Übersicht des aktuellen Levels.
 - **Geräteprobe vor dem Verteilen.** Karte in Originalgröße drucken, mit der Kamera scannen und in Safari oder Chrome öffnen. Nach „Funk starten“ Ton prüfen. Ohne Erklärung die Zeit bis zur ersten eigenen Verbindung messen (Ziel unter einer Minute). Ziehen und Antippen ausprobieren, einen Sieg holen, erneut im selben Browser scannen und offline neu laden. Den Test auf iPhone und Android getrennt durchführen.
 - **Duellfunk.** Im Briefing spricht E.L.E.V.E.N. Nach dem Sieg gratuliert der Crew-Chef, dann folgt ihre Ausrede. Bei einer Niederlage feuert der Chef dich an. Ab der dritten Niederlage in Folge spricht er allein. Beide Texte stehen sofort da. Jede Auswahl beendet den Funk direkt.
 - **Audio & Anzeige (Menü → Audio & Anzeige).** Gesamtton, Funk-Stimmen, adaptive Synth-Musik und Soundeffekte lassen sich getrennt ein- und ausschalten. Der **datenarme Modus** ersetzt den Hintergrundfilm durch das Standbild. Bei `prefers-reduced-motion: reduce` bleiben Film, Partikel und Kamerafahrten automatisch aus. Bei fehlenden oder blockierten Medien bleiben Standbild und sämtliche Funktexte vollständig nutzbar.
@@ -15,8 +15,8 @@ Eigenständige Betriebsanleitung für **Escape Eleven · Die Revanche** (Stand W
 
 ## 2 · Kampagne, Werkstatt, Wochenarchiv und Vergleich
 
-- **Stadtplan & Fortschritt.** 12 Bezirke mit je 11 Aufgaben (8 Duelle + 3 Schraubenbretter = 132 Missionen). Sieben verschiedene Siege pro Bezirk öffnen den nächsten, alle elf vergolden ihn. Die **Geburtstagsakte (Level 4)** ist von Anfang an frei und zählt später mit. Symbole: `✓` regulärer Sieg, `＋` Sieg mit Training/Tipp, `↻` gespeicherter Brett-Zwischenstand. Ein regulärer Sieg wertet einen unterstützten Sieg auf.
-- **Fairness & Hilfe.** Nach zwei Niederlagen in Folge in derselben regulären Duellmission bietet E.L.E.V.E.N. sichtbar **„Trainieren mit Hilfe“** an. Unterstützte Siege schalten die Karte frei; Rekorde, Vergleichscodes, Wochenmedaillen und Meisterserien zählen nur ohne Hilfe.
+- **Stadtplan & Fortschritt.** 12 Bezirke mit je 11 Aufgaben (8 Duelle + 3 Schraubenbretter = 132 Missionen). Sieben verschiedene Siege pro Bezirk öffnen den nächsten, alle elf vergolden ihn. Die Kampagne beginnt auf Level 1. Die Originalbretter folgen nach je sieben Siegen in Level 1 bis 3. Frühere Siege bleiben erhalten. Symbole: `✓` regulärer Sieg, `＋` Sieg mit Hilfe, `↻` gespeicherter Brett-Zwischenstand. Ein regulärer Sieg wertet einen unterstützten Sieg auf.
+- **Fairness & Hilfe.** Nach einer Niederlage stehen „Nochmal“ und „Zentrale“ zur Wahl. Unterstützte Siege schalten die Karte frei; Rekorde, Vergleichscodes, Wochenmedaillen und Meisterserien zählen nur ohne Hilfe.
 - **Netzwerkstatt (Menü → Werkstatt).** Zwei gelöste Netze einer Stufe öffnen die nächsten drei Netze unabhängig vom Kampagnenstand. Nach allen 36 gelösten Netzen folgt ein eigener Werkstatt-Abspann der Zentrale.
 - **Gastprobe & Vergleichscodes.** Nach einem regulären Sieg zeigt die Ergebnistafel einen kurzen Code (z. B. `E4-08-ECHO-...`) sowie **„Link“** mit URL-Fragment (`#...`). Im Link stehen weder Namen noch Spielstände. Über **Menü → Code eingeben** spielen Freunde exakt dieselbe Aufgabe und Startfolge als Gastprobe ohne Kartenänderung. Nur Ergebnisse gleicher Regelversion, Aufgabe, Eingabeart und gleichen Startwerts direkt vergleichen.
 - **Wochenarchiv (Menü → Woche).** Jede Kalenderwoche ab KW 1/2026 bietet eine für alle gleiche Dreieraufgabe. Frühere Wochen bleiben im Archiv spielbar. Drei reguläre Siege in derselben Woche bringen eine Wochenmedaille.
@@ -46,8 +46,8 @@ Eigenständige Betriebsanleitung für **Escape Eleven · Die Revanche** (Stand W
 
 Nach sieben Siegen auf allen 12 Bezirken startet über **Menü → Licht an!** das dreiteilige Finale (einzeln gespeichert):
 
-1. **CODE RED** — Generator laden mit **Energie-Stopp** (Stufe 4, Training verfügbar).
-2. **SUBZERO** — Startfolge senden mit **Code-Echo** (Stufe 4, Training verfügbar).
+1. **CODE RED** — Generator laden mit **Energie-Stopp** (Stufe 4).
+2. **SUBZERO** — Startfolge senden mit **Code-Echo** (Stufe 4).
 3. **MATRIX RUNNERS** — Stromkreis auf dem 37. separaten **Schlussnetz** schließen (Tipps verfügbar).
 
 Anschließend folgt die Stadtenthüllung, bei der alle 12 Bezirke gemeinsam die **12** bilden, gefolgt vom Schlussfunk im Sonnenaufgang (mit Toaster-Pling und geheimem Geständnis bei 132 regulären Siegen). Danach ist die **Meisterserie** offen: fortlaufende Dreikämpfe aus zwei Duellen und einem geprüften Netz ohne Hilfe bis Klasse 12; eine Niederlage beendet nur die aktuelle Serie, der Bestwert bleibt erhalten.
@@ -57,7 +57,7 @@ Anschließend folgt die Stadtenthüllung, bei der alle 12 Bezirke gemeinsam die 
 | Duell | Bedienung und Ziel |
 |---|---|
 | Neon-Pong | Links abwehren. Daumenstick hoch/runter (Ausschlag = Tempo), `↑ ↓`, `W/S` oder Ziehen. Je nach Level 5 oder 7 Punkte. |
-| Datenjagd | Daumenstick in vier Richtungen (Loslassen stoppt), Pfeiltasten oder `WASD`. Alle Datenpunkte sammeln; die Geister bewegen sich auch im Stand. Große Power-Punkte machen sie kurz blau und harmlos; ab Level 4 schaltet `S` Abkürzungen um. Drei Leben. |
+| Datenjagd | Daumenstick in vier Richtungen (Loslassen stoppt), Pfeiltasten oder `WASD`. Alle Datenpunkte sammeln; die Geister bewegen sich auch im Stand. Große Power-Punkte machen sie kurz blau und harmlos. Ab Level 4 schaltet das S-Feld die Abkürzungen um. Die Taste S lenkt nach unten. Drei Leben. |
 | Reaktion | Helle Felder antippen oder Feldtaste drücken. Ab Level 4 muss das Symbol zur Anzeige passen. 10 bis 16 Punkte vor Eleven. |
 | Code-Echo | Folge mit `1–6` oder Antippen wiedergeben. Ab Level 9 letzte Folge rückwärts. Drei Fehler beenden die Runde. |
 | Energie-Stopp | Leertaste oder Knopf halten und im gestreiften Ziel loslassen. 5 bis 7 Treffer vor dem dritten Fehler. |
@@ -71,6 +71,7 @@ Alle **37 Netzlösungen mit Prüfdaten** stehen im [Lösungsheft Netze](NETZE.md
 
 - **Bedienung.** Zwei benachbarte Zahlen in derselben Reihe oder Spalte antippen, verbinden oder mit Pfeiltasten + `Enter` schalten (1 Gummi → 2 Gummis → 0). `Lupe +` vergrößert große Bretter (verschieben durch Wischen zwischen den Schrauben). `↶` / `↷` korrigieren Züge. `Zahl` wechselt zwischen Sollzahl und Restbedarf.
 - **Stromtest & Tipp.** `Strom` schickt einen Impuls durch die verbundene Komponente; isolierte Inseln werden gestrichelt markiert. `Tipp` erklärt stufenweise (1. Prinzip + bei Widerspruch direkter Rücksprung auf den **letzten lösbaren Stand**, 2. betroffene Schrauben, 3. konkrete Leitungszahl).
+- **Schraubenbrett.** Eine Kachel pro Level zeigt das Team und die Anzahl gelöster Pläne. Ein angefangener Plan hat Vorrang, danach kommt der erste offene Plan in Teamreihenfolge. Plan 1 gehört zu CODE RED, Plan 2 zu SUBZERO und Plan 3 zu MATRIX RUNNERS. Jedes Team startet bei seinem Plan. Über Menü → Werkstatt sind einzelne Pläne wiederholbar.
 - **Originalschlösser (Level 4).** Erst alle Gummis zählen, dann die Anzahl der Doppelstrecken anhängen:
   - **CODE RED:** 14 Gummis, 1 Doppelstrecke → **`141`** → `GRID-84`
   - **SUBZERO:** 15 Gummis, 1 Doppelstrecke → **`151`** → `GRID-62`

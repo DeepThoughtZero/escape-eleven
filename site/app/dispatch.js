@@ -3,12 +3,12 @@ const protests = {
   quick:'fast', catch:'soup', balance:'wind', net:'wire'
 };
 
-export function exchange(t, { win, losses, offerHelp, before, stats, hits }) {
+export function exchange(t, { win, losses, before, stats, hits }) {
   if (!win) {
     const support = 'cheer';
     // After two losses, let the crew take over.
     if (losses >= 2) return [support];
-    return [offerHelp ? 'retry' : 'dance', support];
+    return ['dance', support];
   }
 
   const chapter = stats.nets === 36 && before.nets < 36 ? 'workshop'

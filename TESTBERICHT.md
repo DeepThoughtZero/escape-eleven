@@ -16,7 +16,7 @@ Alle automatisierten Prüfungen liefen gegen den aktuellen Stand im Projekt-Unte
 | Originalnetze & 7×7-Meisterprobe (beide Prüfer) | `python3 -B tools/verify.py` | Bestanden (Rot 24, Blau 20, Grün 20, Meister 60) |
 | End-to-End-Browsertests & QA (6 Fenstergrößen, Offline, SW-Update, Medien, Speicher) | `bash tests/browser.sh` | Bestanden (keine JS-Fehler, kein Überlauf) |
 | Release- & Pages-Paketprüfung (71 Dateien, SHA-256, CSP, SW-CORE, Verlauf) | `python3 -B tools/release.py` | Bestanden |
-| Live-Adresse (`https://deepthoughtzero.github.io/escape-eleven/`) | `node tests/live.cjs` | Bestanden (Erstspiel `141`, Re-Scan, Offline, Gastprobe) |
+| Live-Adresse (`https://deepthoughtzero.github.io/escape-eleven/`) | `node tests/live.cjs` | Nach Veröffentlichung erneut prüfen (Level 1, Re-Scan, Offline, Gastprobe) |
 | Datenschutz-Hook & Indexprüfung (inkl. Prüfsummen aller Medien) | `python3 -B tests/privacy.py` & `python3 -I -B tools/privacy.py scan` | Bestanden |
 
 ### Startpaket, Offline-Betrieb & Live-Prüfung
@@ -24,7 +24,7 @@ Alle automatisierten Prüfungen liefen gegen den aktuellen Stand im Projekt-Unte
 - **Kernpaket bis zur ersten spielbaren Eingabe:** **953,8 KB** unkomprimiert / **838,8 KB** gzip-komprimiert (Zielwert laut Konzept: maximal 1.500 KB). Gesamtes Pages-Paket `site/`: 71 Dateien, 3,06 MB.
 - **Offline-Test unter Projekt-Unterpfad (`/revanche/`):** Nach erstem Laden und Aktivierung des Service Workers (`site/sw.js`) wurde der Browser vollständig offline geschaltet (`setOffline(true)`), neu geladen und das rote Originalnetz ohne Netzwerkfehler angespielt.
 - **Service-Worker-Update mit Spielstanderhalt:** Nach Auslieferung einer erhöhten `VERSION` in `site/sw.js` erschien zwischen Partien die Taste **„↻ Update“**; nach dem Antippen wurde der neue Cache aktiviert und der bestehende Spielstand (`1/132 Siege`) vollständig bewahrt.
-- **Live-Adresse (`https://deepthoughtzero.github.io/escape-eleven/`):** Im frischen Mobil-Profil (`360×640`, Touch) lief das Erstspiel bis `141` → `GRID-84` ohne JS-Fehler und ohne fehlgeschlagene Abrufe; ein simulierter erneuter QR-Scan in einem neuen Tab sowie ein anschließender Offline-Neustart auf der Live-Origin erhielten den Spielstand vollständig; die Gastprobe über den erzeugten Vergleichslink (`#E4-04-N0-0-D`) öffnete auf Desktop (`1280×720`) fehlerfrei.
+- **Live-Adresse.** Der neue Test startet mit dem Teamnetz auf Level 1. Die Originalschlösser prüft der lokale Browserlauf auf Level 4.
 - **Medienausfall & Stumm-Durchlauf:** Bei blockierten `.mp3`- und `.mp4`-Dateien bleiben Standbilder, Untertitel, Begrüßung, Kampagne und Finale vollständig lesbar und ohne Laufzeitfehler bedienbar.
 - **Sprachregie & Keine Überlagerung:** Im Ton-Durchlauf (inkl. Funkarchiv, Trophäen-Clips und Finale) überschritten gleichzeitig spielende Sprachclips niemals den Wert 1 (`maxOverlap <= 1`). Alle 16 neuen Sprachclips wurden vor Aufnahme per Whisper-Rücktranskription geprüft und ohne Metadaten exportiert.
 
@@ -38,14 +38,14 @@ Alle automatisierten Prüfungen liefen gegen den aktuellen Stand im Projekt-Unte
 
 - **Bildwiederholraten-Unabhängigkeit:** Identische Simulationsergebnisse bei `30 Hz`, `60 Hz` und `120 Hz` (fester 1/120-s-Simulationsschritt).
 - **Referenztreue:** Level 1 startet auf dem dokumentierten Geburtstagsniveau aus `QUELLEN.md` und steigert sich monoton bis Level 12; alle drei Originalbretter auf Level 4 bleiben unverändert (`141`, `151`, `173`).
-- **Bot-Matrix (je 5 Startwerte, erfahrener Bot ~220 ms Reaktion; zusätzlich Anfänger-Bot ~340 ms auf Level 1 und Level 4 Training):**
-  - `Neon-Pong`: L1 `5/5` (34 s) · L4 `5/5` (39 s) · L8 `5/5` (43 s) · L12 `5/5` (108 s) · Anfänger L1/T4: OK
-  - `Datenjagd`: L1 `4/5` (20 s) · L4 `3/5` (19 s) · L8 `4/5` (17 s) · L12 `4/5` (15 s) · Anfänger L1/T4: OK
-  - `Reaktion`: L1 `5/5` (4 s) · L4 `5/5` (3 s) · L8 `5/5` (3 s) · L12 `5/5` (5 s) · Anfänger L1/T4: OK
-  - `Energie-Stopp`: L1 `5/5` (10 s) · L4 `5/5` (10 s) · L8 `5/5` (12 s) · L12 `5/5` (12 s) · Anfänger L1/T4: OK
-  - `Schnellzieher`: L1 `5/5` (11 s) · L4 `5/5` (13 s) · L8 `5/5` (19 s) · L12 `5/5` (21 s) · Anfänger L1/T4: OK
-  - `Brokkoli-Alarm`: L1 `5/5` (24 s) · L4 `5/5` (29 s) · L8 `5/5` (31 s) · L12 `5/5` (31 s) · Anfänger L1/T4: OK
-  - `Balance-Akt`: L1 `5/5` (20 s) · L4 `5/5` (22 s) · L8 `5/5` (26 s) · L12 `5/5` (34 s) · Anfänger L1/T4: OK
+- **Bot-Matrix (je 5 Startwerte, erfahrener Bot ~220 ms Reaktion; zusätzlich Anfänger-Bot ~340 ms auf Level 1 und Level 4):**
+  - `Neon-Pong`: L1 `5/5` (34 s) · L4 `5/5` (39 s) · L8 `5/5` (43 s) · L12 `5/5` (108 s) · Anfänger L1/L4: OK
+  - `Datenjagd`: L1 `4/5` (20 s) · L4 `3/5` (19 s) · L8 `4/5` (17 s) · L12 `4/5` (15 s) · Anfänger L1/L4: OK
+  - `Reaktion`: L1 `5/5` (4 s) · L4 `5/5` (3 s) · L8 `5/5` (3 s) · L12 `5/5` (5 s) · Anfänger L1/L4: OK
+  - `Energie-Stopp`: L1 `5/5` (10 s) · L4 `5/5` (10 s) · L8 `5/5` (12 s) · L12 `5/5` (12 s) · Anfänger L1/L4: OK
+  - `Schnellzieher`: L1 `5/5` (12 s) · L4 `5/5` (14 s) · L8 `5/5` (20 s) · L12 `5/5` (23 s) · Anfänger L1/L4: OK
+  - `Brokkoli-Alarm`: L1 `5/5` (24 s) · L4 `5/5` (29 s) · L8 `5/5` (31 s) · L12 `5/5` (31 s) · Anfänger L1/L4: OK
+  - `Balance-Akt`: L1 `5/5` (20 s) · L4 `5/5` (22 s) · L8 `5/5` (26 s) · L12 `5/5` (34 s) · Anfänger L1/L4: OK
   - `Code-Echo`: L1 `3/4/4/5/6` · L4 `4/5/5/5/6` · L8 `4/5/6/7/7` · L12 `5/6/7/8/9` (letzte Folge rückwärts)
 
 ## 2 · Ausstehende echte Spielversuche (manuell)

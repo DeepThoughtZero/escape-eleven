@@ -6,7 +6,7 @@ export function random(seed){
 }
 export function duel(factory) {
   return ctx=>{
-    const {field,controls,clock,hud,level,seed,training,signal,finish,say,beep,playSfx,input,fx}=ctx;
+    const {field,controls,clock,hud,level,seed,signal,finish,say,beep,playSfx,input,fx}=ctx;
     const canvas=document.createElement('canvas');
     canvas.width=720;canvas.height=420;
     const c=canvas.getContext('2d');
@@ -27,7 +27,7 @@ export function duel(factory) {
         c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y);
       }
     };
-    const game=factory(level,random(seed),training);
+    const game=factory(level,random(seed));
     let resetStick,countdown=0,lastTick=0;
     let frame,last=0,credit=0,active=false,held=new Set(),cells=[];
     const dt=1/120;

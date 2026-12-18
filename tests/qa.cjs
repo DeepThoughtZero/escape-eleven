@@ -56,6 +56,7 @@ module.exports = async function(browser, url, dir, hooks = {}) {
       const p = fresh();
       p.team = 0;
       p.level = 4;
+      for(const t of tasks.filter(t=>t.level<4 && t.art<7))p.wins[t.id]='regular';
       p.sound = false;
       const board = tasks.find(t => t.id === 'net-4-0');
       p.boards[board.id] = {
@@ -69,7 +70,8 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     await page.click('[data-id="net-4-0"]');
     assert.match(await page.textContent('dialog.victory', { timeout: 3000 }), /GRID-84/);
     await page.click('dialog button');
-    await page.waitForSelector('[data-id="net-4-0"].won');
+    await page.waitForSelector('[data-id="net-4-1"]');
+    assert.match(await page.textContent('.team-board'),/1\/3/);
     await page.close();
   }
 
@@ -90,6 +92,7 @@ module.exports = async function(browser, url, dir, hooks = {}) {
       await page.keyboard.press('Space');
     }
     await page.waitForSelector('.loss .transmission.live:not(.crew)');
+    assert.deepEqual(await page.locator('.loss nav button').allTextContents(),['Nochmal','Zentrale']);
     await page.waitForFunction(() => {
       const film = document.querySelector('.flight video');
       return film?.currentSrc.endsWith('flight.mp4') && film.currentTime > 0 && !film.paused;
@@ -123,6 +126,15 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     await page.click('.orders button:last-child');
     await page.waitForSelector('.missions button');
     await checkTouchTargets(page, 'hub-mobile');
+    for (const i of [0,1,2]) {
+      if (i) {
+        await page.click('#team');
+        await page.locator('.teams button').nth(i).tap();
+        await page.click('.orders button:last-child');
+      }
+      assert.equal(await page.locator('.team-board').getAttribute('data-id'),'net-1-'+i);
+      assert.equal(await page.locator('.missions [data-id^="net-"]').count(),1);
+    }
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -280,8 +292,8 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     await page.click('#enter');
     await page.click('.teams button');
     await page.click('.orders button:last-child');
-    await page.selectOption('select', '4');
-    await page.click('[data-id="net-4-0"]');
+    assert.equal(await page.locator('.hub select').count(),0);
+    await page.click('[data-id="net-1-0"]');
     await page.click('dialog button');
     await page.waitForSelector('[data-node="0"]');
     await page.click('[data-node="0"]');
@@ -307,6 +319,7 @@ module.exports = async function(browser, url, dir, hooks = {}) {
         const { fresh } = await import('./app/campaign.js');
         const p = fresh();
         p.team = 2;
+        p.level = 4; // Older profile with a win from the former shortcut.
         p.wins['net-4-0'] = 'regular';
         localStorage.setItem('escape-eleven:slot-0', JSON.stringify(p));
       });
@@ -315,6 +328,8 @@ module.exports = async function(browser, url, dir, hooks = {}) {
       await page.click('#enter');
       assert.match(await page.textContent('.meter'), /1\/132 Siege/);
 
+      assert.equal(await page.textContent('.hub h2'),'Level 1');
+      assert.equal(await page.getAttribute('.team-board','data-id'),'net-1-2');
       // Serve bumped SW version and verify "↻ Update" reloads with savegame intact
       hooks.setSwNext(true);
       await page.evaluate(async () => {

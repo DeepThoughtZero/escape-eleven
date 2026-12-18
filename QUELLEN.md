@@ -4,7 +4,7 @@ Die folgende Tabelle dokumentiert die Referenzwerte der acht Duelle. Produktions
 
 ## Geburtstagsniveau als Referenz für Level 1
 
-Erster Versuch auf normaler Stufe — alle acht Duelle starten direkt auf diesem Niveau und steigern sich bis Level 12. Die Erleichterung nach zwei und drei Niederlagen ist für den Trainingsmodus reserviert. Die Testseite enthält noch keine Kellerduelle.
+Erster Versuch auf normaler Stufe — alle acht Duelle starten direkt auf diesem Niveau und steigern sich bis Level 12. Die Schwierigkeit bleibt nach Niederlagen gleich. Die Testseite enthält noch keine Kellerduelle.
 
 | Spiel und Funktion | Regelwerte für den Vergleich |
 |---|---|

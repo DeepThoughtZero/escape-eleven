@@ -12,15 +12,15 @@ function movement(g,vertical=false){
     pointer(x,y){g.aim=vertical?y:x;}
   };
 }
-export function pong(l,rng,training){
+export function pong(l,rng){
   const goal=l<7?5:7;
   const g={you:0,ai:0,direction:0,y:210,bot:210,metrics:{rally:0},
-    height:(92-(l-1)*2.5)*(training?1.38:1),message:'E.L.E.V.E.N. // Mein Toaster hat meinen Schläger trainiert.'};
+    height:(92-(l-1)*2.5),message:'E.L.E.V.E.N. // Mein Toaster hat meinen Schläger trainiert.'};
   let wait,elapsed,firstHit;
   const tail=[];
   function serve(dir){
     firstHit=false;
-    g.x=360;g.by=210;g.dx=dir*(311+6.5*(l-1))*(training?.8:1);
+    g.x=360;g.by=210;g.dx=dir*(311+6.5*(l-1));
     g.dy=(rng()<.5?-1:1)*(70+rng()*70);
     elapsed=0;wait=.85;tail.length=0;
   }
@@ -40,7 +40,7 @@ export function pong(l,rng,training){
     score:()=>`Du ${g.you} : ${g.ai} KI · Ziel ${goal}`,
     step(dt){
       g.y=clamp(g.y+(g.aim!=null?clamp(g.aim-g.y,-600*dt,600*dt):g.direction*485*dt),g.height/2,420-g.height/2);
-      const botSpeed=Math.min(152,115+(l-1)*3.4)*(training?.72:1);
+      const botSpeed=Math.min(152,115+(l-1)*3.4);
       if(wait>0){
         g.bot=clamp(g.bot+clamp(210-g.bot,-dt*botSpeed,dt*botSpeed),46,374);
         wait-=dt;return;
@@ -76,7 +76,7 @@ export function pong(l,rng,training){
   });
 }
 
-export function catcher(l,rng,training){
+export function catcher(l,rng){
   const goal=[25,26,27,29,30,31,33,34,36,37,39,40][l-1];
   const g={x:360,direction:0,chips:0,hits:0,items:[],metrics:{gold:0},
     message:'Gold zählt doppelt. Lass den Brokkoli vorbeifliegen!'};
@@ -90,7 +90,7 @@ export function catcher(l,rng,training){
         const bad=!lastBad&&rng()<Math.min(.52,.3+t*.009);
         const wind=l>=7?(rng()<.5?-1:1)*(l-5)*10:0;
         const x=55+rng()*610;
-        const speed=Math.min(365,130+t*6+rng()*80)*(1+(l-1)*.028)*(training?.68:1);
+        const speed=Math.min(365,130+t*6+rng()*80)*(1+(l-1)*.028);
         // Keep dangerous arrivals apart and leave space around collectible paths.
         const eta=398/speed;
         const landing=clamp(x+wind*eta,24,696);
@@ -132,8 +132,8 @@ export function catcher(l,rng,training){
   });
 }
 
-export function balance(l,rng,training){
-  const zone=(72-(l-1)*2.9)*(training?1.38:1), duration=20+(l-1)*.55;
+export function balance(l,rng){
+  const zone=(72-(l-1)*2.9), duration=20+(l-1)*.55;
   let t=0,next=5,dir=1,until=0,cool=0;
   const g={x:(rng()-.5)*30,v:0,angle:0,direction:0,stable:0,falls:0,metrics:{},
     message:'E.L.E.V.E.N. // Ich puste nur ein kleines bisschen.'};
@@ -152,7 +152,7 @@ export function balance(l,rng,training){
       const target=g.aim!=null?clamp((g.aim-360)/205,-1,1):g.direction;
       g.angle+=(target*.34-g.angle)*dt*7;
       const gravity=1150+(l>=8?220*Math.sin(t*1.3):0);
-      g.v+=((g.angle*gravity+gust)*(training?.64:1)-g.v*1.15)*dt;
+      g.v+=((g.angle*gravity+gust)-g.v*1.15)*dt;
       g.x+=g.v*dt;
       g.stable=Math.max(0,g.stable+(Math.abs(g.x)<zone?1:-.35)*dt/duration);
       if(g.stable>=1){g.stable=1;g.outcome='win';}

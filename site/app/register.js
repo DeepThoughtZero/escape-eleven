@@ -24,5 +24,5 @@ export const games=[
   {id:'balance',name:'Balance-Akt',icon:'⚖',create:duel(balance),
     help:()=> 'Kippe den Balken mit ← →, A/D oder Ziehen. Halte die Kugel in der grünen Mitte. Wind drückt sie zur Seite. Drei Abstürze beenden die Runde.'}
 ];
-export const boards=plans.map(p=>({...p,icon:'▦',name:p.id==='final'?'Schlussnetz':'Netz · '+['Rot','Blau','Grün'][+p.id.at(-1)],
+export const boards=plans.map(p=>({...p,icon:'▦',name:p.id==='final'?'Schlussnetz':'Netzplan '+(1 + Number(p.id.at(-1))),
   help:()=> 'Verbinde zwei Zahlen waagerecht oder senkrecht. Tippe beide an oder ziehe. Noch einmal ergibt zwei Gummis, danach null. Kein Kreuzen. Alle Zahlen müssen stimmen und zusammenhängen.'}));

@@ -81,7 +81,7 @@ git revert --no-commit <COMMIT_SHA>
 `node tests/live.cjs` prüft die veröffentlichte Adresse automatisiert in einem frischen Browserprofil:
 
 - HTTP 200 ohne JS-Fehler und ohne fehlgeschlagene Abrufe (`360×640` Touch und `1280×720` Desktop).
-- Erstspiel vom Startbild bis zum ersten Sieg (`141` → `GRID-84`) und Vergleichscode.
+- Erstspiel vom Startbild bis zum ersten Sieg am Schraubenbrett in Level 1 und zum Vergleichscode.
 - Simulierter erneuter QR-Scan in einem neuen Tab mit erhaltenem Spielstand (`1/132 Siege`).
 - Offline-Neuladen direkt auf der Live-Origin über den aktiven Service Worker.
 - Gastprobe über einen Vergleichslink mit URL-Fragment (`#...`) in einem separaten Profil.
