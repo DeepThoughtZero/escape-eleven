@@ -115,6 +115,50 @@ def main():
 
 # Approved project assets and original font attribution.
 REVIEWED = {
+    'site/assets/show/again.mp3': (
+        '8a1cf2c22f076c02aae9ad4cce620493' 'b138326b64066f189b5c3c710dc95418'),
+    'site/assets/show/blink.mp3': (
+        'ce858bce63684c8a207a43ac1ae65c0d' 'e297be041959f427ee602bc15bf03fe6'),
+    'site/assets/show/bravo.mp3': (
+        'af7291e1d7242a840b5b313c975679b8' '427ad71f3def50cf0873b63b60ce0082'),
+    'site/assets/show/cheer.mp3': (
+        'edf7add53f02bd2e129e5633958f0146' '6e606730cdc6901979bcc00935857391'),
+    'site/assets/show/crumb.mp3': (
+        'a09e38746de411b71e627d3d734dae93' '73a97ab91001aeaa2c0cb57d96a757f5'),
+    'site/assets/show/dance.mp3': (
+        '03b003579c7a610f8e71302e185e9e88' '3e6306b6ae7494f38b6b8d4e4fa9e2be'),
+    'site/assets/show/fast.mp3': (
+        '264937d3879f0d4799cdd2569dfafedb' '7a9b6b02cd1f55701ffc26182ce4cde1'),
+    'site/assets/show/flight.mp4': (
+        'f1e180c47051fb1be75c933e6e4f89f1' '70ed01215f0529cebea8e4bf0fbfd3b4'),
+    'site/assets/show/lightup.mp3': (
+        'f7c4307dc940216ae9175771395c40b3' '2fde1a778507832c10e210eafb4e2767'),
+    'site/assets/show/mouse.mp3': (
+        '0bf4bb056645ccdd3d4c4f6427a736e6' '06ec4939d26200f55b1034d40c23dd8c'),
+    'site/assets/show/notes.mp3': (
+        'f4748829fbde3304ad9798f4d346d8e7' '4d3b549f1c2f5d41dfe634165869f002'),
+    'site/assets/show/perfect.mp3': (
+        'ceb6949e50af38ce06154b9c984a1983' '66030af6b3e158e730b1e45251583422'),
+    'site/assets/show/powerup.mp3': (
+        'c8c0f1a95a41ba9a5f2bbe28427b3cac' '00e165421edd49ff078aab2dbbc93ae1'),
+    'site/assets/show/returnwin.mp3': (
+        'a42876da7fa015448926abdc369f18da' '1bc41f56bff0fe0ad80b664276f110e3'),
+    'site/assets/show/salute.mp3': (
+        'bfbac21cdfb6f46d95b2325b022c7b46' '2473b491e4bfca7c2ae5f9d221f258f0'),
+    'site/assets/show/socket.mp3': (
+        'ff69b63385df4f5a1124e12d10dec359' '1e436da4cedc3fd9900fdeb44708e41d'),
+    'site/assets/show/soup.mp3': (
+        'ec3c418fd4b51b58e4dd3c85f6f634b6' '13c33615137b4fc7b8e21a007d2d9d00'),
+    'site/assets/show/spin.mp3': (
+        'cc563b9b37f373a23c6a3d4fc2da6a27' 'b7c0c4383dacc497dc660b7eff9e892a'),
+    'site/assets/show/steady.mp3': (
+        '3e5f5631668cb0671a18bbb33ce4e8c0' '063583eb20eaa7d6d0bb0645ec37a984'),
+    'site/assets/show/toast.mp3': (
+        'e53c19acacd286d535e3fbe0a31eb3c9' 'a85bbde2f3fb94fc952b2e4e5e7179bb'),
+    'site/assets/show/wind.mp3': (
+        '401743396307466066b2221d133876b9' '4d82e7034536b3c74d2d38d0dafb39ec'),
+    'site/assets/show/wire.mp3': (
+        'eccb5bba902e79cfa96e0d567bbdc6c5' '4038ddc5eb6e328dfa3c542fdb72660c'),
     'site/assets/show/arcade.webp': (
         '4df7484b7fc87de4469ed0e1b8c61eb1' 'fa33160cbdb03c9bb8a4e6be948d899a'),
     'site/assets/show/back.mp3': (

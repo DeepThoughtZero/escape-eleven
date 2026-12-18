@@ -54,5 +54,5 @@ Automatisierte Tests ersetzen keine echten Geräte- und Menschenversuche. Folgen
 
 1. **Echte Endgeräte (Android & iPhone / Safari & Chrome):** Haptik des Daumensticks, Gummispannen per Fingerzug auf dem Schraubenbrett, Audio-Freigabe nach dem ersten Tipp, Gerätedrehung und Offline-Wiedereinstieg über Homescreen/Tab.
 2. **Subjektiver Spieltest mit Jugendlichen (Level 1, 4, 8, 12 & schwere Netze):** Prüfen, ob Level 1 ohne Erklärung von außen verständlich bleibt, ob die Anstiegskurve bis Level 12 motiviert und wie sich die 6×6- und 7×7-Netze zeitlich anfühlen.
-3. **Hörprobe über Lautsprecher und Kopfhörer:** Lautstärkeverhältnis zwischen Musik-Absenkung, den 33 Sprachclips (E.L.E.V.E.N. und Zentrale) und den Web-Audio-Effekten im Wohnzimmer/Kinderzimmer prüfen.
+3. **Hörprobe über Lautsprecher und Kopfhörer:** Lautstärkeverhältnis zwischen Musik-Absenkung, den 54 Sprachclips (E.L.E.V.E.N. und Zentrale) und den Web-Audio-Effekten im Wohnzimmer/Kinderzimmer prüfen.
 4. **Physischer Druck-QR auf echten Geräten (Welle 6):** Gedruckte A4/A6-Karte mit Android und iPhone scannen, im regulären Browser bis zum ersten Sieg spielen, erneut scannen und nach einem Update den Erhalt des Spielstands gegenprüfen.

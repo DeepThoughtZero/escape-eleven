@@ -15,15 +15,16 @@ reel.poster=path+'sky.webp';
 reel.setAttribute('aria-hidden','true');
 
 function syncVideo(){
-  reel.poster=path+(videoOpts.day?'day.webp':'sky.webp');
+  reel.poster=path+(videoOpts.day||videoOpts.flight?'day.webp':'sky.webp');
   if(videoOpts.day || videoOpts.lowData || motion.matches || navigator.connection?.saveData || document.hidden || !reel.isConnected){
     reel.pause();
-    reel.hidden=videoOpts.day;
+    reel.hidden=true;
     return;
   }
   reel.hidden=false;
-  if(!reel.hasAttribute('src'))reel.src=path+'sky.mp4';
-  reel.play().catch(()=>{});
+  const src=path+(videoOpts.flight?'flight':'sky')+'.mp4';
+  if(reel.getAttribute('src')!==src)reel.src=src;
+  reel.play().catch(()=>{if(reel.error)reel.hidden=true;});
 }
 motion.addEventListener('change',syncVideo);
 document.addEventListener('visibilitychange',()=>{
@@ -32,14 +33,15 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 export function project(node,opts={}){
-  videoOpts={day:!!opts.day,lowData:!!opts.lowData};
+  videoOpts={day:!!opts.day,lowData:!!opts.lowData,flight:!!opts.flight};
   node.classList.toggle('daylight',videoOpts.day);
-  node.prepend(reel);
+  if(reel.parentNode!==node)node.prepend(reel);
   syncVideo();
 }
 
 export function silence(){
   epoch++;
+  document.querySelector('.dispatch.receiving')?.classList.remove('receiving');
   clearTimeout(timer);timer=null;
   if(clip){clip.onended=clip.onerror=null;clip.pause();clip.removeAttribute('src');clip.load();clip=null;}
 }
@@ -174,10 +176,19 @@ export function sfx(context,enabled,name,param){
     case 'bad':
       tone(context,out,165,t,.2,.09,'sawtooth',92);
       break;
+    case 'uplink':
+      burstNoise(context,out,t,.32,.11,950,1);
+      tone(context,out,98,t,.37,.09,'sine',392);
+      tone(context,out,784,t+.09,.23,.05,'triangle',1175);
+      break;
     case 'win':
+      tone(context,out,146.8,t,.62,.16,'sine',49);
+      burstNoise(context,out,t,.55,.09,4300,1);
+      [1174.7,1760,2349.4].forEach((hz,i)=>tone(context,out,hz,t+.34+i*.09,.5,.035));
       [587.3,698.5,880,1174.7].forEach((hz,i)=>tone(context,out,hz,t+i*.095,.28,.075,'triangle'));
       break;
     case 'loss':
+      [0,.12,.19].forEach(dt=>burstNoise(context,out,t+dt,.1,.11,840,1));
       [330,261.6,196].forEach((hz,i)=>tone(context,out,hz,t+i*.11,.24,.07,'sawtooth',hz*.88));
       break;
     case 'radio':

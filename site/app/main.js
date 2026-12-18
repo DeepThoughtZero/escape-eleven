@@ -5,7 +5,8 @@ import { openSlot, parse } from './profiles.js';
 import { fresh, progress, tasks, settle, awards, week, weekDate, series, score, code, decode, describe, finale } from './campaign.js';
 import { levels } from './register.js';
 import { grid } from '../games/grid.js';
-import { lines } from '../content/lines.js';
+import { exchange } from './dispatch.js';
+import { lines, chiefLines } from '../content/lines.js';
 
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), dialog = $('#modal');
@@ -190,6 +191,12 @@ function modal(title, text, items) {
   p.textContent = text;
   p.hidden = !text;
   buttons(dialog.querySelector('nav'), items.map(([name, fn]) => [name, () => {
+    const dispatch = dialog.querySelector('.dispatch');
+    if (dispatch) {
+      silence();
+      dispatch.querySelector('video')?.pause();
+      dispatch.remove();
+    }
     dialog.close(); fn();
   }]));
   dialog.showModal();
@@ -348,16 +355,56 @@ function choose(t) {
   explain();
 }
 
+function transmit(tracks) {
+  const box = document.createElement('section');
+  box.className = 'dispatch';
+  box.innerHTML = `<div class="feed" aria-hidden="true">
+    <svg viewBox="0 0 220 100" fill="currentColor">
+      <path d="M5 26h60l6 10H16zm17 16h52l6 10H33zm17 16h44l6 10H50z
+               M215 26h-60l-6 10h55zm-17 16h-52l-6 10h47zm-17 16h-44l-6 10h39z"/>
+      <path d="M110 5l43 16-10 46-33 27-33-27-10-46Z" fill="#041a27" stroke="currentColor" stroke-width="4"/>
+      <path d="M110 19l9 19 21 2-16 14 5 21-19-11-19 11 5-21-16-14 21-2z"/>
+    </svg>
+    <div class="signal">${'<i></i>'.repeat(13)}</div></div>`;
+  const feed = box.firstElementChild;
+  const rows = tracks.map(id => {
+    const row = document.createElement('div');
+    row.className = 'transmission' + (chiefLines.has(id) ? ' crew' : '');
+    const name = document.createElement('strong');
+    name.textContent = chiefLines.has(id) ? 'Crew-Chef' : speaker(id);
+    row.append(name, ' ', lines[id]);
+    box.append(row);
+    return row;
+  });
+  dialog.querySelector('nav').before(box);
+  function tune(id) {
+    const flight = chiefLines.has(id);
+    feed.classList.toggle('flight', flight);
+    project(feed, { flight, lowData: profile.lowData });
+    rows.forEach((row, i) => row.classList.toggle('live', tracks[i] === id));
+  }
+  tune(tracks[0]);
+  if (!voiceOn()) return;
+  voice(true, tracks, {
+    onLine(id) {
+      if (id !== tracks[0]) tune(id);
+      playSfx(chiefLines.has(id) ? 'uplink' : 'radio');
+      box.classList.add('receiving');
+    },
+    onDone() { box.classList.remove('receiving'); }
+  });
+}
+
 function explain() {
-  voice(voiceOn(), current.clip);
   const t = current;
   const prefix = { guest: 'Gastprobe · ohne Wertung', master: 'Meisterserie', week: 'Wochenmission', final: 'Finale' }[t.kind] || 'Auftrag';
-  modal(t.name, prefix + ' · Level ' + t.level + '\n' + t.help(t.level) + '\n\n' + caption(t.clip), [
+  modal(t.name, prefix + ' · Level ' + t.level + '\n' + t.help(t.level), [
     ['Start', () => launch()],
     ...(t.rows || t.kind && t.kind !== 'final' ? [] : [['Training', () => launch(true)]]),
     ['Zurück', hub]
   ]);
   dialog.className = 'briefing';
+  transmit([t.clip]);
   dialog.style.setProperty('--pos', (t.art % 3) * 50 + '% ' + Math.floor(t.art / 3) * 50 + '%');
 }
 
@@ -420,23 +467,17 @@ function launch(training = false) {
         if (persist) delete p.boards[id];
         settle(p, t, e);
       });
+      const losses = sessionLosses[id] || 0;
       if (win) sessionLosses[id] = 0;
       else sessionLosses[id] = (sessionLosses[id] || 0) + 1;
       playSfx(win ? 'win' : 'loss');
       $('#pause').hidden = true;
       const stats = progress(profile);
       const offerHelp = !win && !training && (!t.kind || t.kind === 'final') && !rows && sessionLosses[id] >= 2;
-      const track = !win ? (offerHelp ? 'retry' : 'lose')
-        : stats.nets === 36 && before.nets < 36 ? 'workshop'
-        : stats.level === 12 && before.level < 12 ? 'secret12'
-        : !before.total && !t.kind ? 'first'
-        : t.clip === 'catch' && !e.payload.metrics.hits ? 'veggie'
-        : rows ? 'clear'
-        : level === 4 && before.counts[3] === 0 ? 'legend'
-        : 'win';
-      mix(); voice(voiceOn(), track);
+      const tracks = exchange(t, { win, losses, offerHelp, before, stats, hits: e.payload.metrics.hits });
+      mix();
       const earned = awards(profile).filter((a, i) => a.done && !previous[i].done);
-      const detail = [t.name + ' · L' + level + ' · ' + device, e.payload.metrics.summary, caption(track)];
+      const detail = [t.name + ' · L' + level + ' · ' + device, e.payload.metrics.summary];
       if (earned.length) detail.push('★ ' + earned.map(a => a.name).join(' · '));
       const clean = win && !training && !e.payload.aids.length;
       const share = clean && (!t.kind || t.kind === 'guest');
@@ -465,6 +506,7 @@ function launch(training = false) {
         ...(share ? [['Link', () => link(key)]] : [])
       ]);
       dialog.className = win ? 'victory' : 'loss';
+      transmit(tracks);
       if (win && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (let i = 0; i < 32; i++) {
           const spark = document.createElement('i');

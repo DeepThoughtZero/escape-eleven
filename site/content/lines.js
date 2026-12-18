@@ -1,4 +1,26 @@
 export const lines = {
+  "spin": "Der Ball war im Aus! Also, aus meiner Sicht.",
+  "crumb": "Wer hat denn hier alle Daten aufgegessen? Nicht mal ein Krümel!",
+  "blink": "Ich hab nur kurz geblinzelt. Mit meinem einzigen Auge!",
+  "notes": "Die Folge kenn ich! Die geht doch, äh, ach Mist!",
+  "socket": "Hey! Du hast gerade meinen Staubsauger eingeschaltet!",
+  "fast": "Moment mal! Ich war noch beim Schnellsein.",
+  "soup": "Na toll. Jetzt sitze ich hier mit drei Kilo Brokkoli.",
+  "wind": "Ich hab gepustet, bis mein Lüfter Schluckauf hatte!",
+  "wire": "Das Kabel da war doch eben noch woanders!",
+  "dance": "Ein Punkt für mich! Zum Glück siehst du meinen Siegestanz nicht.",
+  "mouse": "Gewonnen! Und jetzt klemmt meine Jubeltaste.",
+  "bravo": "Glückwunsch! Das war richtig stark. Die ganze Crew klatscht!",
+  "cheer": "Komm, wir packen das! Einmal tief Luft holen und noch mal.",
+  "again": "Lass sie ruhig jubeln. Du hast jetzt den Dreh raus!",
+  "steady": "Ganz ruhig. Ich bleib am Funk. Du schaffst das!",
+  "returnwin": "Was für ein Comeback! Genau deshalb gibt man nicht auf.",
+  "lightup": "Sieben Siege! Schau mal, der nächste Bezirk ist offen!",
+  "perfect": "Elf von elf! Gold für dich, und ich spendier die Pizza!",
+  "salute": "Sauber gelöst! Hier stehen gerade alle auf und salutieren.",
+  "powerup": "Jawoll! Der sitzt! Gib mir fünf!",
+  "toast": "Glückwunsch! Ich glaub, ihr Toaster ist jetzt dein Fan.",
+
   "hello": "Ihr habt die Zwölf gerettet. Aber nur, weil jemand Kuchen auf meine Tastatur gekrümelt hat. Nochmal?",
   "pong": "Mein Schläger wurde von meinem Toaster trainiert.",
   "data": "Meine Wächter haben Hunger. Und du siehst aus wie ein Datenpaket.",
@@ -35,6 +57,7 @@ export const lines = {
 };
 
 export const chiefLines = new Set([
+  'bravo', 'cheer', 'again', 'steady', 'returnwin', 'lightup', 'perfect', 'salute', 'powerup', 'toast',
   'chief', 'first', 'clear', 'legend', 'secret12', 'workshop',
   'final1', 'final2', 'final3', 'outro', 'keep'
 ]);

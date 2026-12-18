@@ -9,6 +9,35 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     assert.deepEqual(small, [], `${label} touch targets < 48px: ${JSON.stringify(small)}`);
   };
 
+  // Trigger three false starts and wait for the hand-off to the crew.
+  {
+    const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
+    page.setDefaultTimeout(9000);
+    await page.goto(url);
+    await page.click('#enter');
+    await page.click('.teams button');
+    await page.click('[data-id="quick-1"]');
+    await page.waitForFunction(() => document.querySelector('.feed video')?.currentTime > 0);
+    await page.screenshot({animations:'disabled',path:dir+'/dispatch.png'});
+    await page.click('dialog button');
+    for (let i = 0; i < 3; i++) {
+      if (i) await page.waitForTimeout(1650);
+      await page.keyboard.press('Space');
+    }
+    await page.waitForSelector('.loss .transmission.live:not(.crew)');
+    await page.waitForFunction(() => {
+      const film = document.querySelector('.flight video');
+      return film?.currentSrc.endsWith('flight.mp4') && film.currentTime > 0 && !film.paused;
+    });
+    assert.match(await page.textContent('.transmission.live'), /Crew-Chef/);
+    await page.screenshot({animations:'disabled',path:dir+'/crew.png'});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForFunction(() => document.querySelector('.feed video').paused);
+    await page.click('dialog button');
+    assert.equal(await page.locator('.dispatch').count(), 0);
+    await page.close();
+  }
+
   // 1. Muted playthrough ("Leise spielen") + blocked media resilience (404/aborted .mp3 & .mp4)
   {
     const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true });

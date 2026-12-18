@@ -14,7 +14,7 @@ Das Repository enthält ausschließlich öffentliche, datenschutzgeprüfte Inhal
 - `site/content/` — 37 geprüfte Netzpläne (`plans.js`), Sprecherbuch (`lines.js`) und 7×7-Referenz (`master.json`).
 - `site/games/` — Alle acht Duelle, das Schraubenbrett und der Signaltest.
 - `site/assets/fonts/` — Lokale Schriftarten (`Rajdhani`, `Share Tech Mono`) samt vollständigen SIL-OFL-Lizenztexten.
-- `site/assets/show/` — 6 geprüfte Grafiken, 1 stummer Stadtschleifen-Clip (`sky.mp4`) und 33 vorproduzierte Sprachclips (`*.mp3`), alle einzeln mit SHA-256 in `tools/privacy.py` (`REVIEWED`) freigegeben.
+- `site/assets/show/` — 6 geprüfte Grafiken, 2 stumme Stadtfilme (`sky.mp4`, `flight.mp4`) und 54 vorproduzierte Sprachclips (`*.mp3`), alle einzeln mit SHA-256 in `tools/privacy.py` (`REVIEWED`) freigegeben.
 
 Nicht Bestandteil des Webpakets sind Dokumentation (`*.md`), Werkzeuge (`tools/`), Tests (`tests/`) und Git-Konfiguration. Private Druckdaten, Rohmedien und Sperrlisten liegen vollständig außerhalb dieses Repositorys.
 
@@ -27,6 +27,7 @@ python3 -I -B tools/privacy.py scan
 python3 -B tests/privacy.py
 python3 -B tools/release.py
 node tests/runtime.mjs
+node tests/dispatch.mjs
 node tests/campaign.mjs
 node tests/games.mjs
 node tests/balance.mjs
@@ -40,7 +41,7 @@ bash tests/browser.sh
 1. **Paketgrenzen & Integrität:** Keine Symlinks, keine versteckten Dateien, keine ungetrackten Dateien in `site/`, nur erlaubte Dateiendungen, exakte SHA-256-Übereinstimmung aller `REVIEWED`-Medien und Schriften.
 2. **Eigenständigkeit & Sicherheit:** `no-referrer`, Content-Security-Policy (`default-src 'self'`, `connect-src 'none'`), keine externen `http://`/`https://`-URLs und keine wurzelabsoluten Pfade in `site/`.
 3. **Offline-Cache & Budget:** Vollständige `CORE`-Liste in `site/sw.js` gegen alle Laufzeitdateien und Einhaltung des Startpaket-Budgets (≤ 1.500 KB gzip).
-4. **Sprachclips & Verlauf:** Alle 33 Clips aus `site/content/lines.js` vorhanden und freigegeben; Git-Verlauf ausschließlich mit neutraler Repository-Identität.
+4. **Sprachclips & Verlauf:** Alle 54 Clips aus `site/content/lines.js` vorhanden und freigegeben; Git-Verlauf ausschließlich mit neutraler Repository-Identität.
 
 Zusätzlich führt `.github/workflows/pages.yml` vor jedem `upload-pages-artifact` automatisch `python3 -B tools/release.py --ci` aus.
 
