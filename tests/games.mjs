@@ -141,3 +141,13 @@ while(!qWin.go)qWin.step(1/120);
 qWin.step(.12);
 qWin.act(0,true);
 assert.match(qWin.message,/Treffer! \d+ ms \(\d+ ms schneller als Eleven\)\./);
+
+// Pong audio cues: serve, player hit, AI hit, wall bounce, and score/miss.
+const pongWin=play(pong,4,true);
+const pongLoss=play(pong,4,false);
+const winNames=new Set((pongWin.sfx||[]).map(c=>c.name));
+const lossNames=new Set((pongLoss.sfx||[]).map(c=>c.name));
+for(const cue of ['pongServe','pongHit','pongAi','pongWall','pongScore'])assert.ok(winNames.has(cue),'missing '+cue);
+assert.ok(lossNames.has('pongMiss'),'missing pongMiss');
+const hitCues=pongWin.sfx.filter(c=>c.name==='pongHit');
+assert.ok(hitCues.some(c=>typeof c.param?.rally==='number'&&c.param?.edge>=0&&c.param?.edge<=1));

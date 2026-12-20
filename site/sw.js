@@ -1,4 +1,4 @@
-const VERSION = 'eleven-revanche-v17';
+const VERSION = 'eleven-revanche-v18';
 const PREFIX = 'eleven-revanche-';
 const CORE = [
   './',

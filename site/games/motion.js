@@ -16,22 +16,26 @@ export function pong(l,rng){
   const goal=l<7?5:7;
   const g={you:0,ai:0,direction:0,y:210,bot:210,metrics:{rally:0},
     height:(92-(l-1)*2.5),message:'E.L.E.V.E.N. // Mein Toaster hat meinen Schläger trainiert.'};
-  let wait,elapsed,firstHit;
+  let wait,elapsed,firstHit,rally=0;
   const tail=[];
+  const cue=(name,param,freq)=>{(g.sfx??=[]).push({name,param,freq});};
   function serve(dir){
-    firstHit=false;
+    firstHit=false;rally=0;
     g.x=360;g.by=210;g.dx=dir*(311+6.5*(l-1));
     g.dy=(rng()<.5?-1:1)*(70+rng()*70);
     elapsed=0;wait=.85;tail.length=0;
   }
   function bounce(left){
+    const half=(left?g.height:92)/2;
     const dist=g.by-(left?g.y:g.bot);
-    if(Math.abs(dist)>(left?g.height:92)/2+8)return;
+    if(Math.abs(dist)>half+8)return;
     firstHit=true;
     g.x=left?44:676;
     g.dx=-g.dx;
     g.dy=clamp(dist*6.4+g.dy*.17,-340,340);
-    g.note=left?620:320;g.metrics.rally++;
+    g.note=left?620:320;
+    cue(left?'pongHit':'pongAi',{rally,edge:clamp(Math.abs(dist)/half,0,1)},g.note);
+    rally++;g.metrics.rally++;
   }
   serve(-1);
   return Object.assign(g,movement(g,true),{
@@ -43,7 +47,9 @@ export function pong(l,rng){
       const botSpeed=Math.min(152,115+(l-1)*3.4);
       if(wait>0){
         g.bot=clamp(g.bot+clamp(210-g.bot,-dt*botSpeed,dt*botSpeed),46,374);
-        wait-=dt;return;
+        wait-=dt;
+        if(wait<=0)cue('pongServe',null,440);
+        return;
       }
       elapsed+=dt;
       const speed=Math.min(2.1,1+elapsed*.018);
@@ -53,13 +59,14 @@ export function pong(l,rng){
       tail.unshift([g.x,g.by]);
       if(tail.length>15)tail.pop();
       g.x+=g.dx*speed*ramp*dt;g.by+=g.dy*speed*ramp*dt;
-      if(g.by<8||g.by>412){g.dy=-g.dy;g.by=clamp(g.by,8,412);}
+      if(g.by<8||g.by>412){g.dy=-g.dy;g.by=clamp(g.by,8,412);cue('pongWall',{rally},880);}
       if(g.x<=44&&g.x>=35&&g.dx<0)bounce(true);
       if(g.x>=676&&g.x<=685&&g.dx>0)bounce(false);
       if(g.x<-8||g.x>728){
         const point=g.x>0;
         if(point)g.you++;else g.ai++;
         g.note=point?930:135;
+        cue(point?'pongScore':'pongMiss',null,g.note);
         if(g.you>=goal||g.ai>=goal)g.outcome=point?'win':'loss';
         serve(point?-1:1);
       }

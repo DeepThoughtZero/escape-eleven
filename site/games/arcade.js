@@ -156,10 +156,20 @@ export function duel(factory) {
       const line=game.score();
       if(hud.textContent!==line)hud.textContent=line;
       if(game.message!==undefined){say(game.message);delete game.message;}
+      const hadSfx=!!game.sfx;
+      if(game.sfx){
+        for(const cue of Array.isArray(game.sfx)?game.sfx:[game.sfx]){
+          if(playSfx)playSfx(cue.name,cue.param);
+          else beep(cue.freq||460,.15);
+        }
+        game.sfx=null;
+      }
       if(game.note){
         burst(game.note);
-        if(playSfx)playSfx(game.note<180?'bad':game.note>=940?'gold':'good',game.note);
-        else beep(game.note,.15);
+        if(!hadSfx){
+          if(playSfx)playSfx(game.note<180?'bad':game.note>=940?'gold':'good',game.note);
+          else beep(game.note,.15);
+        }
         game.note=0;
       }
       if(game.cells) return game.render(cells);

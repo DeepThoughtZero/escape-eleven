@@ -99,14 +99,14 @@ function getNoise(context){
   return noiseBuf;
 }
 
-function tone(context,dest,freq,when,dur,level,wave='sine',end=freq){
+function tone(context,dest,freq,when,dur,level,wave='sine',end=freq,attack=.015){
   const osc=context.createOscillator(),gain=context.createGain();
   osc.type=wave;
   osc.frequency.setValueAtTime(Math.max(20,freq),when);
   if(end!==freq)osc.frequency.exponentialRampToValueAtTime(Math.max(20,end),when+dur);
   osc.connect(gain).connect(dest);
   gain.gain.setValueAtTime(.0001,when);
-  gain.gain.exponentialRampToValueAtTime(Math.max(.0002,level),when+Math.min(.015,dur*.25));
+  gain.gain.exponentialRampToValueAtTime(Math.max(.0002,level),when+Math.min(attack,dur*.25));
   gain.gain.exponentialRampToValueAtTime(.0001,when+dur);
   osc.start(when);osc.stop(when+dur+.02);
 }
@@ -190,6 +190,44 @@ export function sfx(context,enabled,name,param){
       break;
     case 'countdown':
       tone(context,out,param===0?987.8:523.3,t,param===0?.18:.09,.07,'triangle');
+      break;
+    case 'pongHit':{
+      const lift=1+Math.min(14,param?.rally||0)*.035;
+      const edge=param?.edge||0;
+      burstNoise(context,out,t,.042,.22,2800,1.6);
+      tone(context,out,293.7*lift,t,.11,.3,'triangle',587.3*lift,.003);
+      tone(context,out,587.3*lift,t,.2,.26,'sine',659.3*lift,.004);
+      if(edge>.62)tone(context,out,1174.7*lift,t+.005,.19,.18,'sawtooth',1760*lift,.004);
+      else tone(context,out,1174.7*lift,t+.006,.14,.11,'triangle',1174.7*lift,.004);
+      break;
+    }
+    case 'pongAi':{
+      const lift=1+Math.min(14,param?.rally||0)*.03;
+      burstNoise(context,out,t,.038,.18,1450,2);
+      tone(context,out,349.2*lift,t,.16,.27,'triangle',220*lift,.004);
+      tone(context,out,440*lift,t,.13,.13,'sawtooth',293.7*lift,.004);
+      break;
+    }
+    case 'pongWall':{
+      const lift=1+Math.min(10,param?.rally||0)*.02;
+      burstNoise(context,out,t,.024,.14,3600,2.8);
+      tone(context,out,880*lift,t,.075,.21,'triangle',622*lift,.003);
+      break;
+    }
+    case 'pongServe':
+      tone(context,out,220,t,.13,.17,'triangle',587.3,.005);
+      tone(context,out,440,t+.035,.12,.12,'sine',880,.005);
+      break;
+    case 'pongScore':
+      burstNoise(context,out,t,.05,.12,3200,1.8);
+      tone(context,out,587.3,t,.15,.24,'triangle',587.3,.004);
+      tone(context,out,880,t+.06,.17,.25,'triangle',880,.004);
+      tone(context,out,1174.7,t+.12,.28,.26,'sine',1174.7,.005);
+      break;
+    case 'pongMiss':
+      burstNoise(context,out,t,.065,.16,860,1.4);
+      tone(context,out,260,t,.15,.22,'sawtooth',165,.005);
+      tone(context,out,175,t+.1,.24,.24,'sawtooth',88,.005);
       break;
     default:
       tone(context,out,typeof param==='number'?param:460,t,.1,.065,'sine');
