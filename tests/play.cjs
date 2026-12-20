@@ -6,6 +6,10 @@ module.exports = async function(browser, url, dir) {
   const errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.message);});
   const tap=selector=>page.locator(selector).first().tap();
+  async function resize(size){
+    await page.evaluate(()=>document.fullscreenElement && document.exitFullscreen());
+    await page.setViewportSize(size);
+  }
   async function shot(name){
     await page.screenshot({animations:'disabled',path:dir+'/'+name+'.png'});
     const overflow=await page.evaluate(()=>[...document.querySelectorAll('body,main,button,nav')].filter(e=>
@@ -25,9 +29,9 @@ module.exports = async function(browser, url, dir) {
   await page.evaluate(()=>document.fonts.ready);
   await page.waitForFunction(()=>window.movie&&document.querySelector('video').currentTime>0);
   await shot('cover');
-  await page.setViewportSize({width:1280,height:720});
+  await resize({width:1280,height:720});
   await shot('intro-wide');
-  await page.setViewportSize({width:360,height:640});
+  await resize({width:360,height:640});
   await tap('#enter');
   await page.waitForFunction(()=>window.clips.some(a=>a.src.endsWith('/hello.mp3')));
   await shot('welcome');
@@ -41,12 +45,12 @@ module.exports = async function(browser, url, dir) {
   assert.equal(await page.locator('.missions [data-id^="net-"]').count(),1);
   await shot('hub');
   for(const width of [768,1920]){
-    await page.setViewportSize({width,height:1080});
+    await resize({width,height:1080});
     await shot('board-count-'+width);
     const count=page.locator('.team-board span');
     assert.ok(await count.evaluate(el=>el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1));
   }
-  await page.setViewportSize({width:360,height:640});
+  await resize({width:360,height:640});
   await tap('#map');await shot('atlas');
   assert.equal(await page.locator('.districts button:enabled').count(),1);
   assert.equal(await page.locator('.districts button:nth-child(4)').isDisabled(),true);
@@ -100,7 +104,7 @@ module.exports = async function(browser, url, dir) {
   await page.waitForSelector('dialog[open]');
   assert.match(await page.textContent('dialog'),/GRID-84/);
   await shot('win-mobile');
-  await page.setViewportSize({width:1280,height:720});
+  await resize({width:1280,height:720});
   await shot('win-desktop');
   await tap('dialog button');
   await shot('desktop');
@@ -120,7 +124,7 @@ module.exports = async function(browser, url, dir) {
     await tap('#pause');
     await tap('dialog button:last-child');
   }
-  await page.setViewportSize({width:360,height:640});
+  await resize({width:360,height:640});
   await shot('master');
   for(const id of ['pong','data','reflex','echo','energy','quick','catch','balance']){
     await tap('[data-id="'+id+'-12"]');
@@ -174,7 +178,7 @@ module.exports = async function(browser, url, dir) {
   await tap('dialog nav button');await tap('dialog nav button:first-child');
   await shot('series');await tap('dialog button:last-child');await tap('dialog button:last-child');
   for(const [width,height] of [[844,390],[768,1024],[1280,720],[1920,1080]]){
-    await page.setViewportSize({width,height});
+    await resize({width,height});
     await shot('hub-'+width);
     await tap('[data-id="pong-12"]');
     await tap('dialog button');
@@ -182,7 +186,7 @@ module.exports = async function(browser, url, dir) {
     await tap('#pause');
     await tap('dialog button:last-child');
   }
-  await page.setViewportSize({width:360,height:640});
+  await resize({width:360,height:640});
   for(const id of ['pong','data']){
     await page.click('[data-id="'+id+'-12"]');
     await page.click('dialog button');
@@ -208,7 +212,7 @@ module.exports = async function(browser, url, dir) {
   }
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('escape-eleven:slot-0')).stage===3);
   assert.equal(await page.textContent('#storage'),'');
-  await page.setViewportSize({width:1280,height:720});
+  await resize({width:1280,height:720});
   await tap('#map');await shot('map-wide');await tap('dialog nav button');
   const hash=await page.evaluate(async()=>{
     const {code,tasks}=await import('./app/campaign.js');

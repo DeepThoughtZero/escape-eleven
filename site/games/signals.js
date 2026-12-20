@@ -54,7 +54,7 @@ export function reflex(l,rng){
 export function quick(l,rng){
   let t,delay,deadline,wait=0,signal,decoy,last=null;
   const goal=l<=4?3:l<=8?4:5;
-  const g={labels:['FEUER'],keys:action,you:0,ai:0,metrics:{falseStarts:0,times:[]}};
+  const g={firePad:true,keys:action,you:0,ai:0,metrics:{falseStarts:0,times:[]}};
   const isTrick=()=>!wait&&!g.go&&((decoy&&t/delay>.24&&t/delay<.38)||(decoy===2&&t/delay>.62&&t/delay<.76));
   const wrongSymbol=()=>shapes[(shapes.indexOf(signal)+1)%4];
   function arm(){
@@ -63,7 +63,7 @@ export function quick(l,rng){
     signal=shapes[Math.floor(rng()*4)];
     decoy=l<5?Math.floor(rng()*3):2;
     g.go=false;last=null;
-    g.message=l>=7?'Nur bei Grün mit '+signal+' und Freigabeton!':'Nur bei Grün mit FEUER drücken!';
+    g.message='Bei Grün'+(l>=7?' mit '+signal:'')+' auf den Kreis tippen oder Leertaste drücken.';
   }
   function point(win){
     const limit=Math.round(1000*deadline);
@@ -124,10 +124,11 @@ export function quick(l,rng){
       if(!g.go&&t>=delay){g.go=true;g.note=1040;}
       if(t>=delay+deadline)point(false);
     },
-    render({circle,label}){
+    render({circle,label,reactor}){
       if(wait&&last){
         const color=last.kind==='win'?green:last.kind==='slow'?'#f29f38':red;
-        circle(360,190,154,color+'27');circle(360,190,127,color);
+        reactor?.(color);
+        circle(360,190,132,color);
         if(last.kind==='win'){
           label(last.ms+' ms',360,172,58,'#071219');
           label('TREFFER!',360,224,28,'#071219');
@@ -149,10 +150,11 @@ export function quick(l,rng){
       }
       const trick=isTrick();
       const wrong=l>=7&&trick;
-      const color=wait?'#637272':g.go||wrong?green:trick?'#ffcd49':red;
-      circle(360,190,154,color+'27');circle(360,190,127,color);
-      label(wait?'…':g.go?(l>=7?signal:'FEUER'):wrong?wrongSymbol():trick?'BUH!':'STOP',360,190,70,'#071219');
-      label(l>=7?'ZIEL  '+signal:'NUR BEI GRÜN',360,375,38);
+      const color=g.go||wrong?green:trick?'#ffcd49':red;
+      reactor?.(color);
+      circle(360,190,132,color);
+      label(g.go?(l>=7?signal:'FEUER'):wrong?wrongSymbol():trick?'BUH!':'STOP',360,190,72,'#071219');
+      label(l>=7?'NUR BEI GRÜN MIT  '+signal:'BEI GRÜN HIER TIPPEN',360,382,40);
     }
   });
 }

@@ -54,7 +54,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
   const counts=()=>nodes.map((_,n)=>edges.reduce((s,e,k)=>s+((e.i===n||e.j===n)?w[k]:0),0));
   const snapshot=()=>({w,past,future,hints,phase,failures});
   const save=()=>event('board');
-  function paint() {
+  function paint(changed) {
     const degree=counts();
     hud.textContent=`${degree.filter((v,i)=>nodes[i].n===v).length}/${nodes.length} versorgt · ${remaining?'Restbedarf':'Sollzahlen'}`;
     nodes.forEach((node,i)=>{
@@ -70,7 +70,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
       for(let n=0;n<w[k];n++){
         const d=w[k]===1?0:n?6:-6;
         const pos=p=>`${p.x*100+50+(horizontal?0:d)},${p.y*100+50+(horizontal?d:0)}`;
-        lines+=`<path d="M${pos(a)} L${pos(b)}" class="${lit?.has(i)?'live':''}"/>`;
+        lines+=`<path d="M${pos(a)} L${pos(b)}" class="${lit?.has(i)?'live':changed===k?'surge':''}"${changed===k?' pathLength="100"':''}/>`;
       }
     });
     field.querySelector('svg').innerHTML=lines;
@@ -83,7 +83,7 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
     selected=-1; hint=0; lit=null;
     const edge=edges[k];
     cue('band',{len:Math.abs(edge.b.x-edge.a.x)+Math.abs(edge.b.y-edge.a.y),wires:value});
-    paint(); save();
+    paint(k); save();
     if(complete()) return lock();
     if(counts().every((n,i)=>n===nodes[i].n)) return test();
     say(mission.short ? team===2 && w[1]<2 ? 'Von der 3 nach unten brauchst du zwei Gummis. Verbinde die Zahlen dafür zweimal.' :

@@ -18,7 +18,7 @@ export const games=[
   {id:'energy',name:'Energie-Stopp',icon:'ϟ',create:duel(energy),
     help:()=> 'Halte die Leertaste oder den Knopf und lasse direkt im gestreiften Ziel los. Es bewegt sich! Drei Fehler beenden die Runde.'},
   {id:'quick',name:'Schnellzieher',icon:'✧',create:duel(quick),
-    help:l=>'Drücke FEUER oder die Leertaste erst bei Grün'+(l>=7?' mit dem passenden Symbol':'')+'. Bei Fehlstart erhält Eleven einen Punkt.'},
+    help:l=>'Tippe direkt auf den großen Kreis oder drücke die Leertaste. Erst bei Grün'+(l>=7?' mit dem passenden Symbol':'')+'. Bei Fehlstart erhält Eleven einen Punkt.'},
   {id:'catch',name:'Brokkoli-Alarm',icon:'❀',create:duel(catcher),
     help:l=>'Bewege den Fänger mit ← →, A/D oder Ziehen. Gold zählt doppelt. Drei Brokkoli beenden die Runde.'+(l>=7?' Pfeile zeigen den Seitenwind.':'')},
   {id:'balance',name:'Balance-Akt',icon:'⚖',create:duel(balance),

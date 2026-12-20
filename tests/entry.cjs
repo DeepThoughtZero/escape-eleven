@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 
 module.exports = async function(browser, url, dir) {
-  const page = await browser.newPage({viewport:{width:320,height:568}, reducedMotion:'reduce'});
+  const page = await browser.newPage({viewport:{width:320,height:568}, hasTouch:true, reducedMotion:'reduce'});
   page.setDefaultTimeout(4000);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -70,9 +70,11 @@ module.exports = async function(browser, url, dir) {
     };
   });
   await enter();
+  await shot('fire-pad');
   for(let i=0;i<3;i++){
     await page.waitForFunction(()=>window.fire,null,{timeout:8500});
-    await key('Space');
+    if(i===0)await page.locator('.fire-pad').tap({timeout:1500});
+    else await key(i===1?'Enter':'Space');
     await page.waitForFunction(()=>!window.fire || document.querySelector('.victory'));
   }
   await page.waitForSelector('.victory');

@@ -61,7 +61,7 @@ Anschließend folgt die Stadtenthüllung, bei der alle 12 Bezirke gemeinsam die 
 | Reaktion | Helle Felder antippen oder Feldtaste drücken. Ab Level 4 muss das Symbol zur Anzeige passen. 10 bis 16 Punkte vor Eleven. |
 | Code-Echo | Folge mit `1–6` oder Antippen wiedergeben. Ab Level 9 letzte Folge rückwärts. Grün zeigt die geschaffte Runde und die nächste Folge an. Bei Rot kommt dieselbe Folge erneut. Der dritte Fehler beendet den Versuch. |
 | Energie-Stopp | Leertaste oder Knopf halten und im gestreiften Ziel loslassen. 5 bis 7 Treffer vor dem dritten Fehler. |
-| Schnellzieher | Leertaste oder `FEUER` erst bei Grün, ab Stufe 7 zusätzlich Symbol vergleichen. Wer zuerst 3 bis 5 Punkte hat, gewinnt. |
+| Schnellzieher | Der große Kreis ist die Feuertaste. Bei Grün direkt darauf tippen oder die Leertaste drücken. Ab Stufe 7 muss auch das Symbol zum Ziel passen. Wer zuerst 3 bis 5 Punkte hat, gewinnt. |
 | Brokkoli-Alarm | `A/D`, `← →` oder Ziehen. 25 bis 40 Chips fangen; Gold zählt doppelt; drei Brokkoli beenden die Runde. |
 | Balance-Akt | `A/D`, `← →` oder Ziehen. Den Balken durch Stabilität in der grünen Mitte füllen; Windfahnen warnen vor Böen. Drei Abstürze beenden die Runde. |
 

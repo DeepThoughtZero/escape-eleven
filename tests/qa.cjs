@@ -220,6 +220,7 @@ module.exports = async function(browser, url, dir, hooks = {}) {
     assert.match(await page.textContent('.transcript'), /zwölfte Platine selbst eingebaut/);
     assert.match(await page.textContent('.transcript'), /lassen wir das Licht für dich an/);
     await page.screenshot({ animations: 'disabled', path: dir + '/ending-mobile.png' });
+    await page.evaluate(()=>document.fullscreenElement && document.exitFullscreen());
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.screenshot({ animations: 'disabled', path: dir + '/ending-desktop.png' });
     await page.getByText('Zentrale', { exact: true }).tap();

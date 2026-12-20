@@ -442,3 +442,35 @@ dialog.trophies,dialog.archive,dialog.ending {width:min(94vw,640px)}
 @keyframes echoWave {from{transform:scale(.3);opacity:.8}to{transform:scale(2);opacity:0}}
 @keyframes echoLock {from{transform:scale(.55);opacity:0}70%{transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.echo button.lit{transform:none}}
+
+.fire-pad {
+  display:grid;place-items:center;width:min(100cqw,171cqh);aspect-ratio:12/7;
+  padding:0;border:0;touch-action:none;user-select:none;background:#07141c;
+  box-shadow:0 12px 32px #000b,0 0 36px var(--a)
+}
+.fire-pad canvas {width:100%;border:0;box-shadow:none;pointer-events:none}
+.fire-pad:focus-visible {outline:3px solid white;outline-offset:3px}
+
+@media (prefers-reduced-motion:no-preference) {
+  .grid path.surge {animation:wireCharge .38s ease-out}
+  .grid button.full {animation:nodeCharge .5s ease-out}
+  .cells .packet,.cells .virus {animation:packetArrival .32s ease-out}
+  .echo button.lit::before {animation:echoScan .38s ease-out}
+  .echo button.lit::after {animation:echoScan .38s ease-out reverse}
+}
+@keyframes wireCharge {
+  from {stroke-dasharray:100;stroke-dashoffset:100;stroke:#fff;stroke-width:11}
+  to {stroke-dasharray:100;stroke-dashoffset:0}
+}
+@keyframes nodeCharge {
+  from {box-shadow:0 0 0 1px #89ffdc,0 0 24px #00f58a}
+  to {box-shadow:0 0 0 16px transparent,0 0 0 transparent}
+}
+@keyframes packetArrival {
+  from {box-shadow:inset 0 0 0 4px white,0 0 22px #95e9ff}
+  to {box-shadow:inset 0 0 0 0 transparent,0 0 0 transparent}
+}
+@keyframes echoScan {
+  from {top:8%;bottom:auto}
+  to {top:90%;bottom:auto}
+}
