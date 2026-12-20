@@ -229,6 +229,26 @@ export function sfx(context,enabled,name,param){
       tone(context,out,260,t,.15,.22,'sawtooth',165,.005);
       tone(context,out,175,t+.1,.24,.24,'sawtooth',88,.005);
       break;
+    case 'reflexHit':{
+      const lift=1+Math.min(10,param?.streak||0)*.045;
+      burstNoise(context,out,t,.028,.15,3400,2);
+      tone(context,out,587.3*lift,t,.09,.22,'triangle',880*lift,.003);
+      tone(context,out,1174.7*lift,t+.025,.14,.18,'sine',1318.5*lift,.004);
+      break;
+    }
+    case 'reflexMiss':
+      tone(context,out,420,t,.14,.16,'triangle',210,.005);
+      tone(context,out,280,t+.05,.14,.11,'sine',155,.005);
+      break;
+    case 'reflexEmpty':
+      burstNoise(context,out,t,.02,.08,1200,3);
+      tone(context,out,220,t,.055,.1,'triangle',165,.003);
+      break;
+    case 'reflexError':
+      burstNoise(context,out,t,.09,.22,1100,1.3);
+      tone(context,out,220,t,.15,.24,'sawtooth',98,.003);
+      tone(context,out,155,t+.05,.2,.2,'square',73,.004);
+      break;
     default:
       tone(context,out,typeof param==='number'?param:460,t,.1,.065,'sine');
   }

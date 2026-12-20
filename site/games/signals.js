@@ -5,10 +5,44 @@ const shapes=['▲','◆','●','✚'];
 
 export function reflex(l,rng){
   const goal=[10,10,11,11,12,12,13,13,14,15,15,16][l-1];
-  let charge=0,life,round=0;
+  let charge=0,life,maxLife=1,round=0,streak=0,fxLayer=null,boardTimer=null;
+  const events=[];
   const g={cells:true,keys:{},you:0,ai:0,metrics:{errors:0}};
   const keys='1234qwerasdfyxcv';
   [...keys].forEach((key,i)=>g.keys[key]=i);
+  const cue=(name,param,freq)=>{(g.sfx??=[]).push({name,param,freq});};
+  function pushFx(kind,cell,symbol,label){
+    events.push({kind,cell,symbol,label,streak});
+    if(events.length>10)events.shift();
+  }
+  function pulseBoard(board,cls){
+    board.classList.remove('fx-hit','fx-miss','fx-error','fx-empty','fx-ai');
+    void board.offsetWidth;
+    board.classList.add(cls);
+    clearTimeout(boardTimer);
+    boardTimer=setTimeout(()=>board.classList.remove(cls),380);
+  }
+  function spawnFx(layer,cell,ev){
+    if(!cell)return;
+    const col=ev.cell%4;
+    const node=document.createElement('div');
+    node.className='rfx rfx-'+ev.kind+(ev.streak>=3?' rfx-hot':'')+(ev.cell<4?' rfx-top':'')+(col===0?' rfx-left':col===3?' rfx-right':'');
+    node.style.left=(cell.offsetLeft+cell.offsetWidth/2)+'px';
+    node.style.top=(cell.offsetTop+cell.offsetHeight/2)+'px';
+    const count=ev.kind==='error'?12:ev.kind==='hit'?10:ev.kind==='miss'?6:0;
+    const parts=['<i class="rfx-ring"></i>'];
+    if(ev.kind==='error')parts.push('<i class="rfx-ring rfx-ring2"></i><b class="rfx-slash"></b>');
+    if(ev.symbol&&ev.kind!=='empty')parts.push(`<em class="rfx-ghost">${ev.symbol}</em>`);
+    for(let k=0;k<count;k++){
+      const a=Math.round(k*(360/count)+(ev.kind==='error'?15:0));
+      const d=ev.kind==='miss'?34+(k%2)*14:46+(k%3)*18;
+      parts.push(`<s class="rfx-spark" style="--a:${a}deg;--d:${d}px"></s>`);
+    }
+    if(ev.label)parts.push(`<span class="rfx-pop">${ev.label}</span>`);
+    node.innerHTML=parts.join('');
+    layer.append(node);
+    setTimeout(()=>node.remove(),650);
+  }
   function spawn(){
     const available=Array.from({length:16},(_,i)=>i);
     const pick=()=>available.splice(Math.floor(rng()*available.length),1)[0];
@@ -16,36 +50,84 @@ export function reflex(l,rng){
     g.virus=rng()<Math.min(.55,.3+g.you*.03)?pick():-1;
     g.decoy=l>=4?pick():-1;
     g.symbol=shapes[round++%4];
-    life=Math.max(.8,1.7-g.you*.09)*(1-(l-1)*.03);
+    maxLife=life=Math.max(.8,1.7-g.you*.09)*(1-(l-1)*.03);
     g.message=l>=4?'Nur '+g.symbol+' antippen! × kostet einen Punkt.':'Tippe das helle Paket an. Meide das violette ×.';
   }
   spawn();
   return Object.assign(g,{
     score:()=>`Du ${g.you} : ${g.ai} KI · Ziel ${goal} · ${g.symbol}`,
+    release(){clearTimeout(boardTimer);},
     act(i,down){
       if(!down)return;
-      if(i===g.target){g.you++;g.note=740;if(g.you===goal)g.outcome='win';spawn();}
-      else if(i===g.virus||i===g.decoy){g.metrics.errors++;g.you=Math.max(0,g.you-1);g.note=140;spawn();}
+      if(i===g.target){
+        streak++;g.you++;g.note=740;
+        pushFx('hit',i,g.symbol,streak>=3?`+1 · ×${streak}`:'+1');
+        cue('reflexHit',{streak},740);
+        if(g.you===goal)g.outcome='win';
+        spawn();
+      }else if(i===g.virus||i===g.decoy){
+        const isVirus=i===g.virus;
+        const wrongSym=isVirus?'×':shapes[round%4];
+        streak=0;g.metrics.errors++;g.you=Math.max(0,g.you-1);g.note=140;
+        pushFx('error',i,wrongSym,isVirus?'VIRUS -1':'FALSCH -1');
+        cue('reflexError',{virus:isVirus},140);
+        spawn();
+      }else{
+        streak=0;
+        pushFx('empty',i,'','DANEBEN');
+        cue('reflexEmpty',null,220);
+      }
     },
     step(dt){
       life-=dt;
       charge+=dt/Math.max(1.6,2.6-(g.you+g.ai)*.05);
-      if(charge>=1){charge=0;g.ai++;if(g.ai===goal)g.outcome='loss';}
-      if(life<=0)spawn();
+      if(charge>=1){charge=0;g.ai++;pushFx('ai',-1,'','');if(g.ai===goal)g.outcome='loss';}
+      if(life<=0){
+        streak=0;
+        pushFx('miss',g.target,g.symbol,'VERPASST');
+        cue('reflexMiss',null,310);
+        spawn();
+      }
     },
     render(cells){
+      const board=cells[0]?.parentElement;
+      if(board&&(!fxLayer||fxLayer.parentElement!==board)){
+        fxLayer=document.createElement('div');
+        fxLayer.className='cells-fx';
+        fxLayer.setAttribute('aria-hidden','true');
+        board.append(fxLayer);
+      }
+      while(events.length){
+        const ev=events.shift();
+        if(!board||!fxLayer)continue;
+        if(ev.kind==='ai'){pulseBoard(board,'fx-ai');continue;}
+        pulseBoard(board,'fx-'+ev.kind);
+        spawnFx(fxLayer,cells[ev.cell],ev);
+      }
+      const ratio=clamp(life/maxLife,0,1);
       cells.forEach((b,i)=>{
-        const text=i===g.target?g.symbol:i===g.virus?'×':i===g.decoy?shapes[round%4]:keys[i].toUpperCase();
-        if(b.dataset.value===text)return;
-        b.dataset.value=text;
-        b.textContent=text;
-        b.className=i===g.target||i===g.decoy?'packet':i===g.virus?'virus':'';
-        if(b.className){
-          const key=document.createElement('small');
-          key.textContent=keys[i].toUpperCase();
-          b.append(key);
+        const isPacket=i===g.target||i===g.decoy;
+        const isVirus=i===g.virus;
+        const text=i===g.target?g.symbol:isVirus?'×':i===g.decoy?shapes[round%4]:keys[i].toUpperCase();
+        const sig=text+':'+(isPacket?1:isVirus?2:0)+':'+round;
+        if(b.dataset.value!==sig){
+          b.dataset.value=sig;
+          b.textContent=text;
+          b.className=isPacket?'packet':isVirus?'virus':'';
+          if(b.className){
+            const key=document.createElement('small');
+            key.textContent=keys[i].toUpperCase();
+            b.append(key);
+          }
+          b.ariaLabel=keys[i]+' '+text;
         }
-        b.ariaLabel=keys[i]+' '+text;
+        if(isPacket){
+          b.style.setProperty('--life',ratio.toFixed(3));
+          b.classList.toggle('urgent',ratio<.32);
+        }else if(b.style.getPropertyValue('--life')){
+          b.style.removeProperty('--life');
+          b.classList.remove('urgent');
+        }
       });
     }
   });

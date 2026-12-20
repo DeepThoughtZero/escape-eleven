@@ -107,8 +107,8 @@ dialog button:first-child,#controls button:only-child {color:#050a0c;background:
 @media(prefers-reduced-motion:reduce){* {animation:none!important;transition:none!important}}
 canvas {display:block;width:min(100cqw,171.42cqh);aspect-ratio:12/7;touch-action:none;border:1px solid #446067}
 #controls button {user-select:none;touch-action:none}
-#field.cells {grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px;max-width:660px}
-.cells button {width:100%;height:100%;color:#95aeb9}
+#field.cells {position:relative;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px;max-width:660px}
+.cells button {width:100%;height:100%;color:#95aeb9;overflow:hidden}
 .cells .packet,.cells .virus {background:#20eab3;color:#081d19;font-size:clamp(22px,6vmin,44px)}
 .cells .virus {background:#c577f6}
 .hub .sky {min-height:0;flex-shrink:1}
@@ -454,10 +454,93 @@ dialog.trophies,dialog.archive,dialog.ending {width:min(94vw,640px)}
 @media (prefers-reduced-motion:no-preference) {
   .grid path.surge {animation:wireCharge .38s ease-out}
   .grid button.full {animation:nodeCharge .5s ease-out}
-  .cells .packet,.cells .virus {animation:packetArrival .32s ease-out}
+  .cells .packet,.cells .virus {animation:packetArrival .26s cubic-bezier(.2,1.25,.4,1)}
+  .cells .packet.urgent {animation:packetUrgent .28s ease-in-out infinite alternate}
+  .cells .virus::after {animation:virusPulse .65s ease-in-out infinite alternate}
+  #field.cells.fx-hit {animation:boardHit .3s ease-out}
+  #field.cells.fx-miss {animation:boardMiss .36s ease-out}
+  #field.cells.fx-error {animation:boardError .36s cubic-bezier(.36,.07,.19,.97)}
+  #field.cells.fx-ai {animation:boardAi .36s ease-out}
+  .rfx-hit .rfx-ring {animation:rfxWave .48s cubic-bezier(.15,.85,.3,1) forwards}
+  .rfx-hit .rfx-ghost {animation:rfxGhostHit .42s ease-out forwards}
+  .rfx-hit .rfx-spark {animation:rfxSpark .5s cubic-bezier(.1,.8,.25,1) forwards}
+  .rfx-hit .rfx-pop {animation:rfxPopUp .6s cubic-bezier(.2,1.25,.35,1) forwards}
+  .rfx-miss .rfx-ring {animation:rfxImplode .5s ease-in forwards}
+  .rfx-miss .rfx-ghost {animation:rfxGhostMiss .48s ease-in forwards}
+  .rfx-miss .rfx-spark {animation:rfxDrift .56s ease-out forwards}
+  .rfx-miss .rfx-pop {animation:rfxPopMiss .62s ease-out forwards}
+  .rfx-empty .rfx-ring {animation:rfxEmptyWave .4s ease-out forwards}
+  .rfx-empty .rfx-pop {animation:rfxPopMiss .48s ease-out forwards}
+  .rfx-error .rfx-ring {animation:rfxErrWave .52s cubic-bezier(.15,.85,.3,1) forwards}
+  .rfx-error .rfx-ring2 {animation:rfxErrWave .52s .07s cubic-bezier(.15,.85,.3,1) forwards}
+  .rfx-error .rfx-slash {animation:rfxSlash .44s ease-out forwards}
+  .rfx-error .rfx-ghost {animation:rfxGhostErr .44s ease-out forwards}
+  .rfx-error .rfx-spark {animation:rfxSparkErr .54s cubic-bezier(.1,.85,.25,1) forwards}
+  .rfx-error .rfx-pop {animation:rfxPopErr .62s ease-out forwards}
   .echo button.lit::before {animation:echoScan .38s ease-out}
   .echo button.lit::after {animation:echoScan .38s ease-out reverse}
 }
+.cells .packet::after {
+  content:"";position:absolute;left:0;right:0;bottom:0;height:5px;pointer-events:none;
+  background:linear-gradient(90deg,#ffffff,#8affec);box-shadow:0 0 10px #69f9ff;
+  transform-origin:left center;transform:scaleX(var(--life,1))
+}
+.cells .packet.urgent::after {background:linear-gradient(90deg,#ff6b4a,#ffd957);box-shadow:0 0 12px #ffb020}
+.cells .virus::after {
+  content:"";position:absolute;inset:3px;border:2px dashed #ffd0ff88;pointer-events:none
+}
+.cells-fx {position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.rfx {position:absolute;width:0;height:0;pointer-events:none}
+.rfx-ring {
+  position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;
+  transform:translate(-50%,-50%) scale(.4);opacity:0
+}
+.rfx-hit .rfx-ring {border:4px solid #00f58a;box-shadow:0 0 22px #00f58a,inset 0 0 14px #b8ffea}
+.rfx-hit.rfx-hot .rfx-ring {border-color:#ffcd42;box-shadow:0 0 26px #ffcd42,inset 0 0 16px #fff3b0}
+.rfx-miss .rfx-ring {border:3px dashed #ffb020;box-shadow:0 0 18px #ff8a1f;transform:translate(-50%,-50%) scale(1.6)}
+.rfx-empty .rfx-ring {border:2px solid #8eb5c8;box-shadow:0 0 10px #8eb5c888}
+.rfx-error .rfx-ring {border:4px solid #ff3b5c;box-shadow:0 0 24px #ff3b5c,inset 0 0 16px #ff9fb0}
+.rfx-error .rfx-ring2 {border-color:#d46bff;box-shadow:0 0 22px #c85cff}
+.rfx-slash {
+  position:absolute;left:0;top:0;width:64px;height:64px;transform:translate(-50%,-50%);opacity:0
+}
+.rfx-slash::before,.rfx-slash::after {
+  content:"";position:absolute;left:50%;top:50%;width:100%;height:6px;border-radius:3px;
+  background:#ff4866;box-shadow:0 0 14px #ff3b5c,0 0 6px #fff
+}
+.rfx-slash::before {transform:translate(-50%,-50%) rotate(45deg)}
+.rfx-slash::after {transform:translate(-50%,-50%) rotate(-45deg)}
+.rfx-ghost {
+  position:absolute;left:0;top:0;font:700 clamp(24px,6vmin,44px)/1 Rajdhani,sans-serif;
+  font-style:normal;transform:translate(-50%,-50%);opacity:0
+}
+.rfx-hit .rfx-ghost {color:#c8fff0;text-shadow:0 0 18px #00f58a}
+.rfx-miss .rfx-ghost {color:#ffcd49;text-shadow:0 0 16px #ff8a1f}
+.rfx-error .rfx-ghost {color:#ff84a0;text-shadow:0 0 18px #ff3b5c}
+.rfx-spark {
+  position:absolute;left:0;top:0;width:14px;height:4px;border-radius:2px;
+  transform:translate(-50%,-50%) rotate(var(--a));opacity:0
+}
+.rfx-hit .rfx-spark {background:#00f58a;box-shadow:0 0 10px #00f58a}
+.rfx-hit .rfx-spark:nth-of-type(even) {background:#69f9ff;box-shadow:0 0 10px #69f9ff}
+.rfx-hit .rfx-spark:nth-of-type(3n) {background:#ffffff}
+.rfx-hit.rfx-hot .rfx-spark:nth-of-type(odd) {background:#ffcd42;box-shadow:0 0 12px #ffcd42}
+.rfx-miss .rfx-spark {width:8px;height:8px;border-radius:50%;background:#ffb020;box-shadow:0 0 10px #ff8a1f}
+.rfx-error .rfx-spark {width:16px;height:5px;background:#ff3b5c;box-shadow:0 0 12px #ff3b5c}
+.rfx-error .rfx-spark:nth-of-type(even) {background:#d46bff;box-shadow:0 0 12px #c85cff}
+.rfx-pop {
+  position:absolute;left:0;top:0;white-space:nowrap;
+  font:700 clamp(17px,4.2vmin,28px)/1 Rajdhani,sans-serif;letter-spacing:.05em;text-transform:uppercase;
+  transform:translate(-50%,-50%);
+  text-shadow:0 2px 10px #000,0 0 14px currentColor
+}
+.rfx-left .rfx-pop {left:18px}
+.rfx-right .rfx-pop {left:-18px}
+.rfx-hit .rfx-pop {color:#7dffcb}
+.rfx-hit.rfx-hot .rfx-pop {color:#ffe066}
+.rfx-miss .rfx-pop {color:#ffcd49}
+.rfx-empty .rfx-pop {color:#9fc5d8;font-size:clamp(13px,3vmin,19px)}
+.rfx-error .rfx-pop {color:#ff6e84}
 @keyframes wireCharge {
   from {stroke-dasharray:100;stroke-dashoffset:100;stroke:#fff;stroke-width:11}
   to {stroke-dasharray:100;stroke-dashoffset:0}
@@ -467,9 +550,100 @@ dialog.trophies,dialog.archive,dialog.ending {width:min(94vw,640px)}
   to {box-shadow:0 0 0 16px transparent,0 0 0 transparent}
 }
 @keyframes packetArrival {
-  from {box-shadow:inset 0 0 0 4px white,0 0 22px #95e9ff}
-  to {box-shadow:inset 0 0 0 0 transparent,0 0 0 transparent}
+  from {transform:scale(.82);box-shadow:inset 0 0 0 4px white,0 0 24px #95e9ff}
+  to {transform:scale(1);box-shadow:inset 0 0 0 0 transparent,0 0 0 transparent}
 }
+@keyframes packetUrgent {
+  from {box-shadow:inset 0 0 0 2px #ffd957,0 0 10px #ff9b2655}
+  to {box-shadow:inset 0 0 0 4px #ff6b4a,0 0 22px #ff8a1fcc}
+}
+@keyframes virusPulse {
+  from {opacity:.35;transform:scale(.96)}
+  to {opacity:.95;transform:scale(1)}
+}
+@keyframes boardHit {
+  from {box-shadow:0 0 0 3px #00f58a,inset 0 0 34px #00f58a66}
+  to {box-shadow:0 0 0 0 transparent,inset 0 0 0 transparent}
+}
+@keyframes boardMiss {
+  from {box-shadow:0 0 0 3px #ffb020,inset 0 0 36px #ff8a1f66}
+  to {box-shadow:0 0 0 0 transparent,inset 0 0 0 transparent}
+}
+@keyframes boardError {
+  0% {transform:translate(0,0);box-shadow:0 0 0 4px #ff3b5c,inset 0 0 46px #ff3b5c88}
+  18% {transform:translate(-8px,2px)}
+  36% {transform:translate(8px,-2px);box-shadow:0 0 0 3px #c85cff,inset 0 0 34px #c85cff66}
+  54% {transform:translate(-5px,-1px)}
+  72% {transform:translate(4px,1px)}
+  100% {transform:translate(0,0);box-shadow:0 0 0 0 transparent,inset 0 0 0 transparent}
+}
+@keyframes boardAi {
+  from {box-shadow:0 0 0 3px #c884ff,inset 0 0 30px #c884ff55}
+  to {box-shadow:0 0 0 0 transparent,inset 0 0 0 transparent}
+}
+@keyframes rfxWave {
+  0% {transform:translate(-50%,-50%) scale(.35);opacity:1}
+  100% {transform:translate(-50%,-50%) scale(2.8);opacity:0}
+}
+@keyframes rfxEmptyWave {
+  0% {transform:translate(-50%,-50%) scale(.3);opacity:.85}
+  100% {transform:translate(-50%,-50%) scale(1.7);opacity:0}
+}
+@keyframes rfxImplode {
+  0% {transform:translate(-50%,-50%) scale(1.9) rotate(0deg);opacity:.95}
+  100% {transform:translate(-50%,-50%) scale(.15) rotate(-55deg);opacity:0}
+}
+@keyframes rfxErrWave {
+  0% {transform:translate(-50%,-50%) scale(.3);opacity:1}
+  100% {transform:translate(-50%,-50%) scale(3.1);opacity:0}
+}
+@keyframes rfxSlash {
+  0% {transform:translate(-50%,-50%) scale(.4) rotate(-18deg);opacity:1}
+  35% {transform:translate(-50%,-50%) scale(1.25) rotate(6deg);opacity:1}
+  100% {transform:translate(-50%,-50%) scale(1.6) rotate(0deg);opacity:0}
+}
+@keyframes rfxGhostHit {
+  0% {transform:translate(-50%,-50%) scale(.95);opacity:1}
+  100% {transform:translate(-50%,-50%) scale(2.15);opacity:0}
+}
+@keyframes rfxGhostMiss {
+  0% {transform:translate(-50%,-50%) scale(1.05) rotate(0deg);opacity:.95}
+  100% {transform:translate(-50%,-50%) scale(.22) rotate(28deg);opacity:0}
+}
+@keyframes rfxGhostErr {
+  0% {transform:translate(-50%,-50%) scale(1.1);opacity:1}
+  35% {transform:translate(-42%,-54%) scale(1.5);opacity:.9}
+  100% {transform:translate(-50%,-50%) scale(2.2);opacity:0}
+}
+@keyframes rfxSpark {
+  0% {transform:translate(-50%,-50%) rotate(var(--a)) translateX(8px) scaleX(1.3);opacity:1}
+  100% {transform:translate(-50%,-50%) rotate(var(--a)) translateX(var(--d)) scaleX(.2);opacity:0}
+}
+@keyframes rfxDrift {
+  0% {transform:translate(-50%,-50%) rotate(var(--a)) translateX(28px) scale(1);opacity:.95}
+  100% {transform:translate(-50%,-50%) rotate(var(--a)) translateX(6px) translateY(-18px) scale(.15);opacity:0}
+}
+@keyframes rfxSparkErr {
+  0% {transform:translate(-50%,-50%) rotate(var(--a)) translateX(6px) scale(1.4);opacity:1}
+  100% {transform:translate(-50%,-50%) rotate(var(--a)) translateX(calc(var(--d) * 1.2)) scale(.15);opacity:0}
+}
+@keyframes rfxPopUp {
+  0% {transform:translate(-50%,-40%) scale(.55);opacity:0}
+  24% {transform:translate(-50%,-75%) scale(1.22);opacity:1}
+  100% {transform:translate(-50%,-135%) scale(.98);opacity:0}
+}
+@keyframes rfxPopMiss {
+  0% {transform:translate(-50%,-45%) scale(.85);opacity:0}
+  20% {transform:translate(-50%,-60%) scale(1.06);opacity:1}
+  100% {transform:translate(-50%,-105%) scale(.9);opacity:0}
+}
+@keyframes rfxPopErr {
+  0% {transform:translate(-50%,-40%) scale(.7);opacity:0}
+  18% {transform:translate(-58%,-72%) scale(1.28);opacity:1}
+  36% {transform:translate(-42%,-82%) scale(1.18);opacity:1}
+  100% {transform:translate(-50%,-125%) scale(.95);opacity:0}
+}
+.rfx-top .rfx-pop {top:22px}
 @keyframes echoScan {
   from {top:8%;bottom:auto}
   to {top:90%;bottom:auto}

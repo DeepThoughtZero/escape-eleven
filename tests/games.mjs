@@ -151,3 +151,17 @@ for(const cue of ['pongServe','pongHit','pongAi','pongWall','pongScore'])assert.
 assert.ok(lossNames.has('pongMiss'),'missing pongMiss');
 const hitCues=pongWin.sfx.filter(c=>c.name==='pongHit');
 assert.ok(hitCues.some(c=>typeof c.param?.rally==='number'&&c.param?.edge>=0&&c.param?.edge<=1));
+
+// Reflex feedback cues: hit, empty tap, timeout miss, and virus/decoy error.
+const rf=reflex(4,random(7));
+rf.act(rf.target,true);
+assert.equal(rf.sfx.at(-1).name,'reflexHit');
+assert.equal(rf.sfx.at(-1).param.streak,1);
+const emptyIdx=Array.from({length:16},(_,i)=>i).find(i=>i!==rf.target&&i!==rf.virus&&i!==rf.decoy);
+rf.act(emptyIdx,true);
+assert.equal(rf.sfx.at(-1).name,'reflexEmpty');
+const wrongIdx=rf.virus>=0?rf.virus:rf.decoy;
+rf.act(wrongIdx,true);
+assert.equal(rf.sfx.at(-1).name,'reflexError');
+rf.step(3);
+assert.equal(rf.sfx.at(-1).name,'reflexMiss');
