@@ -14,7 +14,7 @@ export const games=[
   {id:'reflex',name:'Reaktion',icon:'✦',create:duel(reflex),
     help:l=>'Tippe schneller als Eleven auf die Pakete oder drücke die passende Feldtaste. Violette Viren kosten Punkte.'+(l>=4?' Triff nur die Form aus der Anzeige!':'')},
   {id:'echo',name:'Code-Echo',icon:'◉',create:echo,
-    help:l=>'Merke dir die leuchtenden Tasten. Tippe sie danach in Reihenfolge an (1–6). Folgen: '+lengths[l-1].join(' · ')+'. Drei Fehler beenden das Spiel.'+(l>=9?' Letzte Folge rückwärts!':'')},
+    help:l=>{const r=lengths[l-1];return `Merke dir die leuchtenden Felder und tippe sie danach in derselben Reihenfolge an (auch Tastatur 1–6). ${r.length} Runden mit ${r[0]} bis ${r.at(-1)} Lichtern. Drei Fehler beenden das Spiel.`+(l>=9?' Letzte Runde rückwärts!':'');}},
   {id:'energy',name:'Energie-Stopp',icon:'ϟ',create:duel(energy),
     help:()=> 'Halte die Leertaste oder den Knopf und lasse direkt im gestreiften Ziel los. Es bewegt sich! Drei Fehler beenden die Runde.'},
   {id:'quick',name:'Schnellzieher',icon:'✧',create:duel(quick),
