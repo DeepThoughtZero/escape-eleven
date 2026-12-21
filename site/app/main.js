@@ -9,7 +9,7 @@ import { rotation } from './rotation.js';
 import { exchange } from './dispatch.js';
 import { lines, chiefLines } from '../content/lines.js';
 
-const BUILD = 'v21 · 2026-12-21 14:20';
+const BUILD = 'v22 · 2026-12-21 14:32';
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), dialog = $('#modal');
 const teams = [
@@ -70,6 +70,7 @@ function activateUpdate(worker) {
 function markUpdateReady() {
   const coverBtn = $('#check-update');
   if (coverBtn) {
+    coverBtn.hidden = false;
     coverBtn.textContent = '↻ Neue Version laden';
     coverBtn.classList.add('update-ready');
   }
@@ -123,17 +124,16 @@ async function checkUpdate(btn, onStatus) {
       });
       return;
     }
-    report('✓ Aktuell');
+    report('✓ Bereits auf der neuesten Version.');
   } catch {
-    report('Offline');
+    report('Offline – Update-Prüfung nicht möglich.');
   }
   if (btn) {
     btn.disabled = false;
-    setTimeout(() => { if (btn.isConnected && !btn.disabled) btn.textContent = '↻ Update'; }, 3000);
   }
 }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js', { scope: './' }).then(reg => {
+  navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then(reg => {
     swReg = reg;
     if (reg.waiting) { waitingWorker = reg.waiting; showUpdatePrompt(); }
     reg.addEventListener('updatefound', () => {
@@ -298,7 +298,7 @@ function cover() {
     <div class="cover-actions">
       ${isNew && profile.sound ? '<button id="silent" class="ghost">Leise spielen</button>' : ''}
       <button id="slots">${symbols[slot]} Profil ${slot + 1} ⇄</button>
-      <button id="check-update" class="ghost${waitingWorker ? ' update-ready' : ''}" aria-label="Auf neue Version prüfen">${waitingWorker ? '↻ Neue Version laden' : '↻ Update'}</button>
+      <button id="check-update" class="update-ready" aria-label="Neue Version laden"${waitingWorker ? '' : ' hidden'}>↻ Neue Version laden</button>
     </div>
     <div class="build-tag">Version ${BUILD}${waitingWorker ? ' · Neue Version verfügbar!' : ''}</div></div>`;
   project($('.cinema'), { day: fx.day, lowData: !!profile.lowData });

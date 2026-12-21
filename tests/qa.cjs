@@ -327,7 +327,8 @@ module.exports = async function(browser, url, dir, hooks = {}) {
       await page.reload();
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
       assert.match(await page.textContent('.build-tag'), /Version v\d+ · \d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
-      assert.ok(await page.locator('#check-update').isVisible());
+      assert.equal(await page.locator('#check-update').isVisible(), false);
+      assert.equal(await page.locator('#sw-update').count(), 0);
       await page.click('#enter');
       assert.match(await page.textContent('.meter'), /1\/132 Siege/);
 
