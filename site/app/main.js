@@ -9,7 +9,7 @@ import { rotation } from './rotation.js';
 import { exchange } from './dispatch.js';
 import { lines, chiefLines } from '../content/lines.js';
 
-const BUILD = 'v23 · 2026-12-21 14:36';
+const BUILD = 'v24 · 2026-12-21 14:56';
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), dialog = $('#modal');
 const teams = [

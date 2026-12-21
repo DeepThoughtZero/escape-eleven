@@ -48,14 +48,14 @@ export function reflex(l,rng){
     const pick=()=>available.splice(Math.floor(rng()*available.length),1)[0];
     g.target=pick();
     g.virus=rng()<Math.min(.55,.3+g.you*.03)?pick():-1;
-    g.decoy=l>=4?pick():-1;
+    g.decoy=-1;
     g.symbol=shapes[round++%4];
     maxLife=life=Math.max(.8,1.7-g.you*.09)*(1-(l-1)*.03);
-    g.message=l>=4?'Nur '+g.symbol+' antippen! × kostet einen Punkt.':'Tippe das helle Paket an. Meide das violette ×.';
+    g.message='Tippe das grüne Paket an. Meide das violette ×.';
   }
   spawn();
   return Object.assign(g,{
-    score:()=>`Du ${g.you} : ${g.ai} KI · Ziel ${goal} · ${g.symbol}`,
+    score:()=>`Du ${g.you} : ${g.ai} KI · Ziel ${goal}`,
     release(){clearTimeout(boardTimer);},
     act(i,down){
       if(!down)return;
@@ -65,12 +65,10 @@ export function reflex(l,rng){
         cue('reflexHit',{streak},740);
         if(g.you===goal)g.outcome='win';
         spawn();
-      }else if(i===g.virus||i===g.decoy){
-        const isVirus=i===g.virus;
-        const wrongSym=isVirus?'×':shapes[round%4];
+      }else if(i===g.virus){
         streak=0;g.metrics.errors++;g.you=Math.max(0,g.you-1);g.note=140;
-        pushFx('error',i,wrongSym,isVirus?'VIRUS -1':'FALSCH -1');
-        cue('reflexError',{virus:isVirus},140);
+        pushFx('error',i,'×','VIRUS -1');
+        cue('reflexError',{virus:true},140);
         spawn();
       }else{
         streak=0;
@@ -106,9 +104,9 @@ export function reflex(l,rng){
       }
       const ratio=clamp(life/maxLife,0,1);
       cells.forEach((b,i)=>{
-        const isPacket=i===g.target||i===g.decoy;
+        const isPacket=i===g.target;
         const isVirus=i===g.virus;
-        const text=i===g.target?g.symbol:isVirus?'×':i===g.decoy?shapes[round%4]:keys[i].toUpperCase();
+        const text=isPacket?g.symbol:isVirus?'×':keys[i].toUpperCase();
         const sig=text+':'+(isPacket?1:isVirus?2:0)+':'+round;
         if(b.dataset.value!==sig){
           b.dataset.value=sig;

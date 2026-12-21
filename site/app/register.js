@@ -12,7 +12,7 @@ export const games=[
   {id:'data',name:'Datenjagd',icon:'◔',create:duel(maze),
     help:l=>'Bewege den Stick in vier Richtungen. Loslassen stoppt. Auch Pfeile oder WASD. Sammle alle Datenpunkte. Die Geister jagen dich, auch wenn du stehen bleibst. Große Punkte machen sie kurz blau und harmlos.'+(l>=4?' Laufe über das S-Feld im Labyrinth, um die Abkürzungen umzuschalten. Die Taste S lenkt nach unten.':'')},
   {id:'reflex',name:'Reaktion',icon:'✦',create:duel(reflex),
-    help:l=>'Tippe schneller als Eleven auf die Pakete oder drücke die passende Feldtaste. Violette Viren kosten Punkte.'+(l>=4?' Triff nur die Form aus der Anzeige!':'')},
+    help:()=>'Tippe schneller als Eleven auf die grünen Pakete oder drücke die passende Feldtaste. Violette Viren (×) kosten Punkte.'},
   {id:'echo',name:'Code-Echo',icon:'◉',create:echo,
     help:l=>{const r=lengths[l-1];return `Merke dir die leuchtenden Felder und tippe sie danach in derselben Reihenfolge an (auch Tastatur 1–6). ${r.length} Runden mit ${r[0]} bis ${r.at(-1)} Lichtern. Drei Fehler beenden das Spiel.`+(l>=9?' Letzte Runde rückwärts!':'');}},
   {id:'energy',name:'Energie-Stopp',icon:'ϟ',create:duel(energy),
