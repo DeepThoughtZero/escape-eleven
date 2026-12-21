@@ -8,7 +8,7 @@ import { reflex,energy,quick } from '../games/signals.js';
 export const levels=Array.from({length:12},(_,i)=>i+1);
 export const games=[
   {id:'pong',name:'Neon-Pong',icon:'◧',create:duel(pong),
-    help:l=>`Bewege den Stick hoch oder runter. Je weiter, desto schneller. Auch ↑ ↓, W/S oder Ziehen. Triff den Ball am Rand des Schlägers für einen Winkel. Wer zuerst ${l<7?5:7} Punkte hat, gewinnt.`},
+    help:l=>`Ziehe den Steuerpunkt links neben dem Feld hoch oder runter. Auch Stick, ↑ ↓, W/S oder direkt im Feld. Triff den Ball am Rand des Schlägers für einen Winkel. Wer zuerst ${l<7?5:7} Punkte hat, gewinnt.`},
   {id:'data',name:'Datenjagd',icon:'◔',create:duel(maze),
     help:l=>'Bewege den Stick in vier Richtungen. Loslassen stoppt. Auch Pfeile oder WASD. Sammle alle Datenpunkte. Die Geister jagen dich, auch wenn du stehen bleibst. Große Punkte machen sie kurz blau und harmlos.'+(l>=4?' Laufe über das S-Feld im Labyrinth, um die Abkürzungen umzuschalten. Die Taste S lenkt nach unten.':'')},
   {id:'reflex',name:'Reaktion',icon:'✦',create:duel(reflex),

@@ -106,6 +106,7 @@ assert.deepEqual(axes(1,1,25),{x:0,y:0});
 assert.deepEqual(axes(300,100,20,true),{x:0,y:1});
 assert.ok(Math.abs(Math.hypot(...Object.values(axes(500,-500,20)))-1)<1e-6);
 const paddle=pong(4,random(9));
+assert.equal(paddle.sideRail,true,'pong exposes left side rail');
 paddle.stick(0,.5);paddle.step(.1);
 assert.ok(paddle.y>230&&paddle.y<240);
 paddle.stick(0,0);
@@ -118,6 +119,19 @@ assert.equal(runner.pos,1);
 runner.stick(0,0);runner.step(.19);
 assert.equal(runner.pos,1);
 assert.notDeepEqual(runner.foes,initialFoes,'ghosts move even while player stands still');
+
+// Eaten ghosts stay banished for several seconds before respawning.
+const eater=maze(4,random(13));
+for(let i=0;i<15;i++)eater.step(eater.tick); // clear initial shield
+eater.power=30;
+eater.foes[0]=eater.pos;
+eater.step(eater.tick);
+assert.equal(eater.foes[0],-1,'eaten ghost leaves the maze');
+assert.ok(eater.respawn[0]>25,'eaten ghost has long respawn timer');
+for(let s=0;s<5;s+=eater.tick)eater.step(eater.tick);
+assert.equal(eater.foes[0],-1,'eaten ghost stays away for at least 5 seconds');
+for(let s=0;s<8;s+=eater.tick)eater.step(eater.tick);
+assert.ok(eater.foes[0]>=0,'eaten ghost eventually respawns');
 
 // Quickdraw feedback: late press ms, early false start ms, decoy, and win margin.
 const qSlow=quick(1,random(42));

@@ -40,6 +40,7 @@ export function pong(l,rng){
   serve(-1);
   return Object.assign(g,movement(g,true),{
     vertical:true,
+    sideRail:true,
     stick(x,y){g.aim=null;g.direction=y;},
     score:()=>`Du ${g.you} : ${g.ai} KI · Ziel ${goal}`,
     step(dt){

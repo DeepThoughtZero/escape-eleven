@@ -17,6 +17,7 @@ const walkable=[...flat].flatMap((c,i)=>c==='#'?[]:[i]);
 const walkableSet=new Set(walkable);
 const powers=walkable.filter(i=>flat[i]==='o');
 const powerSet=new Set(powers);
+const corners=[0,cols-1,(rows-1)*cols,rows*cols-1];
 const gates=[47,51];
 const gateSet=new Set(gates);
 const ghostColors=['#ff4fd8','#ff8a2b'];
@@ -28,13 +29,23 @@ const cy=i=>OY+Math.floor(i/cols)*CH+CH/2;
 const lerp=(a,b,p)=>a+(b-a)*p;
 
 export function maze(l,rng){
-  const g={pos:0,foes:[98,54],lives:3,items:new Set(walkable.slice(1)),power:0,gate:0,
+  const g={pos:0,foes:[98,54],respawn:[0,0],lives:3,items:new Set(walkable.slice(1)),power:0,gate:0,
     keys:{arrowleft:0,a:0,arrowright:1,d:1,arrowup:2,w:2,arrowdown:3,s:3},
     labels:['←','→','↑','↓'],metrics:{},
     message:'Sammle alle Datenpunkte. Große Punkte machen die Geister kurz harmlos.'+(l>=4?' S-Feld betreten zum Umschalten. Taste S = abwärts.':'')};
   const tick=(.18-(l-1)*.005);
+  const respawnTicks=Math.round((10-(l-1)*.2)/tick);
+  const warnTicks=Math.round(1.5/tick);
   let t=0,anim=0,steps=0,queued=-1,dir=-1,facing=1,shield=9;
-  let prevPos=0,prevFoes=[98,54],foeDir=[[-1,0],[0,-1]];
+  let prevPos=0,prevFoes=[98,54],spawnAt=[-1,-1],foeDir=[[-1,0],[0,-1]];
+  function farthestCorner(from){
+    let best=corners[0],bestDist=-1;
+    for(const c of corners){
+      const d=distance(c,from);
+      if(d>bestDist){bestDist=d;best=c;}
+    }
+    return best;
+  }
   function isWall(x,y){
     if(x<0||x>=cols||y<0||y>=rows)return false;
     const i=y*cols+x;
@@ -44,22 +55,26 @@ export function maze(l,rng){
     return moves.map(d=>pos+d).filter(i=>distance(pos,i)===1&&(walkableSet.has(i)||i===g.gate&&l>=4));
   }
   function collide(){
-    const k=g.foes.indexOf(g.pos);
-    if(k<0||shield>0)return false;
-    if(g.power){
-      const home=g.pos<49?98:0;
-      g.foes[k]=home;prevFoes[k]=home;
-      g.note=940;
-      return false;
+    if(shield>0)return false;
+    for(let k=0;k<g.foes.length;k++){
+      if(g.foes[k]!==g.pos)continue;
+      if(g.power){
+        g.foes[k]=-1;prevFoes[k]=-1;
+        g.respawn[k]=respawnTicks;spawnAt[k]=-1;
+        g.note=940;
+        continue;
+      }
+      g.note=115;g.lives--;
+      if(!g.lives)g.outcome='loss';
+      g.pos=prevPos=0;
+      g.foes=g.foes.map((_,i)=>i?54:98);
+      prevFoes=[...g.foes];
+      g.respawn=[0,0];spawnAt=[-1,-1];
+      foeDir=[[-1,0],[0,-1]];
+      shield=12;dir=queued=-1;facing=1;
+      return true;
     }
-    g.note=115;g.lives--;
-    if(!g.lives)g.outcome='loss';
-    g.pos=prevPos=0;
-    g.foes=g.foes.map((_,i)=>i?54:98);
-    prevFoes=[...g.foes];
-    foeDir=[[-1,0],[0,-1]];
-    shield=12;dir=queued=-1;facing=1;
-    return true;
+    return false;
   }
   return Object.assign(g,{
     tick,options,
@@ -74,6 +89,15 @@ export function maze(l,rng){
       anim+=dt;
       t+=dt;if(t<tick)return;t-=tick;
       steps++;shield=Math.max(0,shield-1);g.power=Math.max(0,g.power-1);
+      for(let k=0;k<g.foes.length;k++){
+        if(g.respawn[k]<=0)continue;
+        g.respawn[k]--;
+        if(g.respawn[k]===warnTicks)spawnAt[k]=farthestCorner(g.pos);
+        if(g.respawn[k]===0){
+          const home=spawnAt[k]>=0&&distance(spawnAt[k],g.pos)>1?spawnAt[k]:farthestCorner(g.pos);
+          g.foes[k]=home;prevFoes[k]=home;spawnAt[k]=-1;
+        }
+      }
       const exits=options(g.pos);
       if(queued>=0&&exits.includes(g.pos+moves[queued])){dir=queued;queued=-1;}
       prevPos=g.pos;
@@ -93,6 +117,7 @@ export function maze(l,rng){
       if(steps%2===0){
         prevFoes=[...g.foes];
         g.foes=g.foes.map((pos,k)=>{
+          if(pos<0)return -1;
           const list=options(pos);
           const aim=g.pos+(k===1&&l>=3&&dir>=0?moves[dir]*2:0);
           list.sort((a,b)=>distance(a,aim)-distance(b,aim));
@@ -189,6 +214,18 @@ export function maze(l,rng){
       // Smoothly interpolated ghosts (pink hunter & orange flanker)
       const gp=still?1:Math.min(1,((steps%2)*tick+t)/(tick*2));
       g.foes.forEach((pos,k)=>{
+        if(pos<0){
+          if(g.respawn[k]>0&&g.respawn[k]<=warnTicks&&spawnAt[k]>=0){
+            const sx=cx(spawnAt[k]),sy=cy(spawnAt[k]);
+            const col=ghostColors[k%ghostColors.length];
+            c.save();
+            c.strokeStyle=col;c.lineWidth=2.5;c.setLineDash([5,4]);
+            c.globalAlpha=still?.7:.35+.45*Math.abs(Math.sin(pulse*10));
+            c.beginPath();c.arc(sx,sy,15,0,Math.PI*2);c.stroke();
+            c.restore();
+          }
+          return;
+        }
         const x=lerp(cx(prevFoes[k]),cx(pos),gp);
         const y=lerp(cy(prevFoes[k]),cy(pos),gp);
         const [dx,dy]=foeDir[k];

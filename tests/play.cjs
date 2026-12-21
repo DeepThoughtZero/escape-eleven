@@ -205,6 +205,17 @@ module.exports = async function(browser, url, dir) {
       await finger(id==='pong'?'touchEnd':'touchCancel');
       await page.waitForSelector('.stick:not(.held)');
       assert.equal(await offset(),'');
+      if(id==='pong'){
+        const railBox=await page.locator('.paddle-rail').boundingBox();
+        const canvasBox=await page.locator('#field canvas').boundingBox();
+        assert.ok(railBox.x+railBox.width<=canvasBox.x+1,'paddle rail sits left of canvas');
+        await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:railBox.x+railBox.width/2,y:railBox.y+railBox.height*.2}]});
+        await page.waitForSelector('.paddle-rail.held');
+        await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:railBox.x+railBox.width/2,y:railBox.y+railBox.height*.8}]});
+        await shot('pong-rail');
+        await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await page.waitForSelector('.paddle-rail:not(.held)');
+      }
       await touch.detach();
 
     await page.click('#pause');

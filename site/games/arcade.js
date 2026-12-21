@@ -53,7 +53,7 @@ export function duel(factory) {
       }
     };
     const game=factory(level,random(seed));
-    let resetStick,countdown=0,lastTick=0;
+    let resetStick,resetRail,syncRail,countdown=0,lastTick=0;
     let frame,last=0,credit=0,active=false,held=new Set(),cells=[];
     const dt=1/120;
     // Only decorative motion uses the session clock. Never consume a game seed.
@@ -184,6 +184,7 @@ export function duel(factory) {
       }
       backdrop();
       game.render(pen,fx);
+      syncRail?.();
       effects();
       if(countdown>0){
         const n=Math.ceil(countdown/.38);
@@ -215,6 +216,7 @@ export function duel(factory) {
     function stop(){
       active=false;cancelAnimationFrame(frame);held.clear();
       resetStick?.();
+      resetRail?.();
       game.release?.();
     }
     function listen(el,name,fn){el.addEventListener(name,fn,{signal});}
@@ -240,7 +242,7 @@ export function duel(factory) {
           field.append(b);return b;
         });
       }else{
-        field.className=game.firePad?'target-zone':'screen';
+        field.className=game.firePad?'target-zone':game.sideRail?'screen has-rail':'screen';
         field.dataset.game=ctx.mission.name;
         if(game.firePad){
           const pad=document.createElement('button');
@@ -252,6 +254,56 @@ export function duel(factory) {
           bindPress(pad,0);
           // Keyboard and assistive activation without a pointer event.
           listen(pad,'click',e=>{if(!e.detail&&!held.has(0)){press(0,true);press(0,false);}});
+        }else if(game.sideRail){
+          const stageRow=document.createElement('div');
+          stageRow.className='rail-stage';
+          const rail=document.createElement('div');
+          rail.className='paddle-rail';
+          rail.setAttribute('role','slider');
+          rail.setAttribute('aria-label','Steuerpunkt links hoch und runter');
+          rail.setAttribute('aria-orientation','vertical');
+          rail.setAttribute('aria-valuemin','0');
+          rail.setAttribute('aria-valuemax','100');
+          rail.setAttribute('aria-valuenow','50');
+          rail.innerHTML='<span class="rail-track"></span><b class="rail-knob"></b>';
+          const knob=rail.querySelector('.rail-knob');
+          let railOwner=null;
+          const steerRail=e=>{
+            if(e.pointerId!==railOwner)return;
+            const r=rail.getBoundingClientRect();
+            const ratio=clamp((e.clientY-r.top)/Math.max(r.height,1),0,1);
+            input({x:0,y:ratio*420});
+          };
+          const releaseRail=e=>{
+            if(railOwner===null||e?.pointerId!=null&&e.pointerId!==railOwner)return;
+            const pointer=railOwner;
+            railOwner=null;
+            if(rail.hasPointerCapture(pointer))rail.releasePointerCapture(pointer);
+            rail.classList.remove('held');
+          };
+          listen(rail,'pointerdown',e=>{
+            if(railOwner!==null||e.button!==0)return;
+            e.preventDefault();
+            railOwner=e.pointerId;
+            rail.setPointerCapture(railOwner);
+            rail.classList.add('held');
+            steerRail(e);
+          });
+          listen(rail,'pointermove',steerRail);
+          for(const name of ['pointerup','pointercancel','lostpointercapture'])listen(rail,name,releaseRail);
+          listen(rail,'contextmenu',e=>e.preventDefault());
+          listen(window,'resize',releaseRail);
+          listen(window,'blur',releaseRail);
+          signal.addEventListener('abort',releaseRail,{once:true});
+          resetRail=releaseRail;
+          syncRail=()=>{
+            const pct=clamp(game.y/420,0,1)*100;
+            knob.style.top=pct.toFixed(2)+'%';
+            rail.setAttribute('aria-valuenow',String(Math.round(100-pct)));
+          };
+          stageRow.append(rail,canvas);
+          field.append(stageRow);
+          syncRail();
         }else field.append(canvas);
         canvas.ariaLabel=ctx.mission.name;
         if(game.pointer){
