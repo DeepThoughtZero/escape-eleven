@@ -360,6 +360,9 @@ dialog::backdrop {overflow:hidden;overscroll-behavior:contain}
 .cover-actions {display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;max-width:100%}
 .cover-actions #slots {display:inline-flex;align-items:center;margin:0}
 .cover-actions .ghost {background:#030914ce;color:#cde4ec;border-color:#445a68}
+.build-tag {margin-top:8px;font-size:12px;letter-spacing:.08em;color:#92b0be;opacity:.82}
+button.update-ready {color:#05140e;background:#00f58a;border-color:#9dffcf;font-weight:bold;box-shadow:0 0 18px #00f58a66}
+button.update-ready:hover {background:#6effbe;border-color:#fff}
 @media(max-width:720px){
   .cover-title small {letter-spacing:1.4px;font-size:13px}
   .cover-actions {gap:6px}

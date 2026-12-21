@@ -9,6 +9,7 @@ import { rotation } from './rotation.js';
 import { exchange } from './dispatch.js';
 import { lines, chiefLines } from '../content/lines.js';
 
+const BUILD = 'v21 · 2026-12-21 14:20';
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), dialog = $('#modal');
 const teams = [
@@ -58,18 +59,82 @@ function activeFx() {
 document.addEventListener('keydown', () => device = 'Tastatur', true);
 document.addEventListener('pointerdown', e => device = e.pointerType === 'mouse' ? 'Maus' : 'Touch', true);
 
-let current, game, context, roundSpoke = false, waitingWorker = null, updatingWorker = false;
+let current, game, context, roundSpoke = false, waitingWorker = null, updatingWorker = false, swReg = null;
+function activateUpdate(worker) {
+  if (!worker) return false;
+  waitingWorker = worker;
+  updatingWorker = true;
+  worker.postMessage({ type: 'SKIP_WAITING' });
+  return true;
+}
+function markUpdateReady() {
+  const coverBtn = $('#check-update');
+  if (coverBtn) {
+    coverBtn.textContent = '↻ Neue Version laden';
+    coverBtn.classList.add('update-ready');
+  }
+  const tag = $('.build-tag');
+  if (tag) tag.textContent = 'Version ' + BUILD + ' · Neue Version verfügbar!';
+}
 function showUpdatePrompt() {
-  if (!waitingWorker || game?.state === 'running' || $('#sw-update')) return;
+  if (!waitingWorker) return;
+  markUpdateReady();
+  if (game?.state === 'running' || $('#sw-update')) return;
   const b = document.createElement('button');
   b.id = 'sw-update';
+  b.className = 'update-ready';
   b.textContent = '↻ Update';
-  b.ariaLabel = 'Neue Version zwischen den Partien laden';
-  b.onclick = () => { updatingWorker = true; waitingWorker?.postMessage({ type: 'SKIP_WAITING' }); };
+  b.ariaLabel = 'Neue Version verfügbar – jetzt laden';
+  b.title = 'Neue Version verfügbar – jetzt laden';
+  b.onclick = () => activateUpdate(waitingWorker);
   $('#storage').after(b);
+}
+async function checkUpdate(btn, onStatus) {
+  const report = msg => {
+    if (btn) btn.textContent = msg;
+    onStatus?.(msg);
+  };
+  if (waitingWorker) {
+    report('Lade Update …');
+    activateUpdate(waitingWorker);
+    return;
+  }
+  if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) {
+    location.reload();
+    return;
+  }
+  if (btn) btn.disabled = true;
+  report('Prüfe …');
+  try {
+    const reg = swReg || await navigator.serviceWorker.getRegistration();
+    if (!reg) { location.reload(); return; }
+    swReg = reg;
+    await reg.update();
+    if (reg.waiting) {
+      report('Lade Update …');
+      activateUpdate(reg.waiting);
+      return;
+    }
+    const inst = reg.installing;
+    if (inst) {
+      report('Lade Update …');
+      inst.addEventListener('statechange', () => {
+        if (inst.state === 'installed') activateUpdate(inst);
+      });
+      return;
+    }
+    report('✓ Aktuell');
+  } catch {
+    report('Offline');
+  }
+  if (btn) {
+    btn.disabled = false;
+    setTimeout(() => { if (btn.isConnected && !btn.disabled) btn.textContent = '↻ Update'; }, 3000);
+  }
 }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js', { scope: './' }).then(reg => {
+    swReg = reg;
     if (reg.waiting) { waitingWorker = reg.waiting; showUpdatePrompt(); }
     reg.addEventListener('updatefound', () => {
       const next = reg.installing;
@@ -233,9 +298,12 @@ function cover() {
     <div class="cover-actions">
       ${isNew && profile.sound ? '<button id="silent" class="ghost">Leise spielen</button>' : ''}
       <button id="slots">${symbols[slot]} Profil ${slot + 1} ⇄</button>
-    </div></div>`;
+      <button id="check-update" class="ghost${waitingWorker ? ' update-ready' : ''}" aria-label="Auf neue Version prüfen">${waitingWorker ? '↻ Neue Version laden' : '↻ Update'}</button>
+    </div>
+    <div class="build-tag">Version ${BUILD}${waitingWorker ? ' · Neue Version verfügbar!' : ''}</div></div>`;
   project($('.cinema'), { day: fx.day, lowData: !!profile.lowData });
   $('#slots').onclick = () => profiles(cover);
+  $('#check-update').onclick = e => checkUpdate(e.currentTarget);
   const start = () => {
     if (profile.team == null) welcome();
     else {
@@ -641,15 +709,20 @@ $('#home').onclick = () => game?.state === 'running' ? pause() : hub();
 $('#pause').onclick = pause;
 window.addEventListener('blur', pause);
 window.addEventListener('pagehide', pause);
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+  else if (game?.state !== 'running') swReg?.update().catch(() => {});
+});
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !dialog.open) pause();
 });
 sound(); status(); cover();
 
-function menu() {
+function menu(note = '') {
   const stats = progress(profile);
-  modal('Einsatzzentrale', stats.total + '/132 Siege · ' + stats.gold + ' Gold · ' + stats.nets + '/36 Netze', [
+  const statusNote = note || (waitingWorker ? 'Neue Version verfügbar!' : '');
+  const info = stats.total + '/132 Siege · ' + stats.gold + ' Gold · ' + stats.nets + '/36 Netze\nVersion ' + BUILD + (statusNote ? ' · ' + statusNote : '');
+  modal('Einsatzzentrale', info, [
     ['Kampagne', campaign],
     ['Werkstatt', openWorkshop],
     ['Woche', () => weekly()],
@@ -661,6 +734,13 @@ function menu() {
     ['Audio & Anzeige', audioMenu],
     ['Profile', () => profiles(hub)],
     ['Kurze Revanche', orders],
+    [waitingWorker ? '↻ Neue Version laden' : '↻ Update prüfen', () => {
+      menu('Prüfe …');
+      checkUpdate(null, msg => {
+        const p = dialog.querySelector('p');
+        if (dialog.open && p) p.textContent = stats.total + '/132 Siege · ' + stats.gold + ' Gold · ' + stats.nets + '/36 Netze\nVersion ' + BUILD + ' · ' + msg;
+      });
+    }],
     ['Zurück', hub]
   ]);
 }

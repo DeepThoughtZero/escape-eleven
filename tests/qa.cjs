@@ -326,6 +326,8 @@ module.exports = async function(browser, url, dir, hooks = {}) {
       });
       await page.reload();
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      assert.match(await page.textContent('.build-tag'), /Version v\d+ · \d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
+      assert.ok(await page.locator('#check-update').isVisible());
       await page.click('#enter');
       assert.match(await page.textContent('.meter'), /1\/132 Siege/);
 
@@ -337,7 +339,7 @@ module.exports = async function(browser, url, dir, hooks = {}) {
         const reg = await navigator.serviceWorker.getRegistration();
         await reg.update();
       });
-      await page.waitForSelector('#sw-update');
+      await page.waitForSelector('#sw-update.update-ready');
       await Promise.all([
         page.waitForNavigation(),
         page.click('#sw-update')

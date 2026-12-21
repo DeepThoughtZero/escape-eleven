@@ -24,6 +24,18 @@ jobs:
           persist-credentials: false
       - run: test -f site/index.html && test -z "$(find site -type l -print -quit)"
       - run: python3 -B tools/release.py --ci
+      - name: Build-Zeitstempel setzen
+        run: |
+          python3 -c "
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          import re
+          ver = re.search(r\"VERSION = 'eleven-revanche-(v\d+)'\", Path('site/sw.js').read_text()).group(1)
+          stamp = datetime.now(ZoneInfo('Europe/Berlin')).strftime('%Y-%m-%d %H:%M')
+          p = Path('site/app/main.js')
+          p.write_text(re.sub(r\"const BUILD = '[^']+';\", f\"const BUILD = '{ver} · {stamp}';\", p.read_text(), count=1))
+          "
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
