@@ -130,6 +130,16 @@ module.exports = async function(browser, url, dir) {
     await tap('[data-id="'+id+'-12"]');
     await tap('dialog button');
     await shot(id);
+    if(id==='reflex'){
+      const sym=(await page.textContent('#hud')).trim().slice(-1);
+      const target=page.locator('#field.cells button.packet').filter({hasText:sym}).first();
+      const box=await target.boundingBox();
+      const touch=await page.context().newCDPSession(page);
+      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
+      assert.match(await page.textContent('#hud'),/^Du 1 :/,'reflex hits immediately on touchStart');
+      await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await touch.detach();
+    }
     await page.click('#pause');
     await page.click('dialog button:first-child');
     await tap('#pause');

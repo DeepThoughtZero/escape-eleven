@@ -238,7 +238,13 @@ export function duel(factory) {
         field.className='cells';
         cells=Array.from({length:16},(_,i)=>{
           const b=document.createElement('button');
-          b.onclick=()=>input({i,down:true});
+          listen(b,'pointerdown',e=>{
+            if(e.pointerType==='mouse'&&e.button!==0)return;
+            e.preventDefault();
+            input({i,down:true});
+          });
+          // Keyboard and programmatic activation without a preceding pointerdown.
+          listen(b,'click',e=>{if(!e.detail)input({i,down:true});});
           field.append(b);return b;
         });
       }else{

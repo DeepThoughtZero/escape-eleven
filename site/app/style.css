@@ -126,8 +126,8 @@ canvas {display:block;width:min(100cqw,171.42cqh);aspect-ratio:12/7;touch-action
 .viewport.zoom button {touch-action:pan-x pan-y}
 .grid button {width:min(90%,max(78%,48px))}
 .zoom-toggle {min-height:48px;font-size:16px}
-.cells button {position:relative}
-.cells small {position:absolute;right:4px;top:3px;color:#0a2335}
+.cells button {position:relative;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.cells small {position:absolute;right:4px;top:3px;color:#0a2335;pointer-events:none}
 #field.screen {background:linear-gradient(180deg,#07141c,transparent 35% 65%,#07141c),repeating-linear-gradient(45deg,#16233040 0 2px,transparent 2px 9px)}
 canvas {box-shadow:0 10px 24px #0009,0 0 30px var(--a)}
 @media(orientation:portrait) and (max-width:720px){
