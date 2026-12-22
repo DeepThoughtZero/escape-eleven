@@ -443,6 +443,48 @@ REVIEWED = {
         '5b7e4a6f97163c2636724d4de90304fc' '895653dcfe64c67a7a22f26331ca5c5f'),
     'site/assets/fonts/share-tech-mono.woff2': (
         '41e6b9f297f7d9a2df2aaa274092f76d' '2f72711a15ca455f7f4f4f92caf16b72'),
+    'site/assets/show/blue-go.mp4': (
+        '508298613143670ebb35e5e1e6eae188' 'ce7fb7b75714dd982ce6be5b13fa8520'),
+    'site/assets/show/blue.mp4': (
+        '420a81da86f2b25f8cd161831b1b96db' 'e558f63d0ea88117517935ec34ee1ef9'),
+    'site/assets/show/dawn.mp4': (
+        'ef2f40305251eab8e3a887352824b9b8' '1958f3541e9073f55af1983e95f9495e'),
+    'site/assets/show/day.mp4': (
+        'c07cd27fd05522709ba8cfe1b0918336' '15edf20a9120c1d7299e41e4a7002664'),
+    'site/assets/show/eye-loss.mp4': (
+        '368c6bdbfa09d9aa53da20295bb8f24e' '88f485f4497023754970f3e585836bc4'),
+    'site/assets/show/eye-win.mp4': (
+        'be581e59881e01f1dad091b1be1df6c9' '5783a5eeade9ce6ab2f152028dac4570'),
+    'site/assets/show/eye.mp4': (
+        'ba5927f65d86146c886540cee151a261' 'f12f0be4fa36d6596be97815170e30cb'),
+    'site/assets/show/eye.webp': (
+        '4b78d5aa257facd82136cb56b93e1f95' 'cfdb94b9ec93465791708a51ddba05f7'),
+    'site/assets/show/game0.mp4': (
+        '73bafa5f9ea1f109a159488a61959a35' 'd7ce409d1b43b8a1b0ba839760d7ae4d'),
+    'site/assets/show/game1.mp4': (
+        '706796c13029255cdeeb5e49a15bec79' '5c83ae082788c5c34fb8f1307670bac6'),
+    'site/assets/show/game2.mp4': (
+        '52b8d221ee7dfbafb9fb0660c96cc35b' '5498e3e492df33ae7d8929b55bfb1f25'),
+    'site/assets/show/game3.mp4': (
+        '01d08410909863b657db86064b5296d4' '6e7cf1933b02fb16f4de53af7456dc87'),
+    'site/assets/show/game4.mp4': (
+        '9c7cb1caeb99a33259ab6fa111f13e9c' 'c5375c91d1efe85dfc998d8cd9b18078'),
+    'site/assets/show/game5.mp4': (
+        '2287a38e497e45a247e682c5a531cc3c' 'ff756ad659e6ad99b3ce5c9bfc9d32f0'),
+    'site/assets/show/game6.mp4': (
+        '32804437ee8acef5c823e333fac2c81c' '679bf833cf3c22c9a7bb910427578233'),
+    'site/assets/show/game7.mp4': (
+        '452021763f8ad21fc1cae1dcbf0f7b89' '0e4e6cc84f55dc71eee2359712eb30a1'),
+    'site/assets/show/game8.mp4': (
+        'a2deba717be0702ce90b440b6d47e246' '78b1a6c2884053712f31f70590088ac0'),
+    'site/assets/show/green-go.mp4': (
+        'acead45d4691ba778dd05515b35da637' 'f04903c1ea8c890e5191e2f05a759973'),
+    'site/assets/show/green.mp4': (
+        '0d7abf84bbe0f3be4402821eae2f8745' 'ae2016a6c473bfeabfc3acfe33ee1938'),
+    'site/assets/show/red-go.mp4': (
+        '96c4abf144230ed698a1f6bfa1295e00' '13e83d7e1f5a392aa96cc1874ffde6a9'),
+    'site/assets/show/red.mp4': (
+        '1e7f35573c253b9a1ffa6fc9c93ed4f2' 'f43ff9afa5a9392b6e475f7974e8a38a'),
 }
 
 if __name__ == '__main__':

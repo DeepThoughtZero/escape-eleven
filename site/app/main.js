@@ -8,8 +8,9 @@ import { grid } from '../games/grid.js';
 import { rotation } from './rotation.js';
 import { exchange } from './dispatch.js';
 import { lines, chiefLines } from '../content/lines.js';
+import { film, swap, release, lowData, air, confetti, takeover, abort, rivals, buzz, heroes, calm } from './spectacle.js';
 
-const BUILD = 'v24 · 2026-12-21 14:56';
+const BUILD = 'v25 · 2026-12-22 10:23';
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), dialog = $('#modal');
 const teams = [
@@ -17,6 +18,9 @@ const teams = [
   ['SUBZERO','SZ-02','#00baff','Cryo-Spiegel'],
   ['MATRIX RUNNERS','MR-03','#00f58a','Matrix-Schieber']
 ];
+const mottos = ['Volle Kraft. Kein Zurück.', 'Eiskalt. Glasklar.', 'Wir lesen den Code.'];
+const ranks = ['Neuling', 'Kabelkenner', 'Lichtbringer', 'Codeknacker', 'Signaljäger', 'Nachtläufer',
+  'Netzmeister', 'Sturmbrecher', 'Schattenprofi', 'Kernhacker', 'Eleven-Schreck', 'Stadtlegende'];
 const symbols = ['⚡','◆','✦'];
 const slots = symbols.map((_, i) => openSlot(i));
 const radios = slots.map((_, i) => rotation(i));
@@ -252,6 +256,7 @@ function buttons(parent, items) {
 }
 
 function modal(title, text, items) {
+  release(dialog);
   dialog.className = '';
   dialog.innerHTML = '<h2></h2><p></p><nav></nav>';
   dialog.querySelector('h2').textContent = title;
@@ -265,14 +270,38 @@ function modal(title, text, items) {
       dispatch.querySelector('video')?.pause();
       dispatch.remove();
     }
+    release(dialog);
     dialog.close(); fn();
   }]));
   dialog.showModal();
 }
 dialog.oncancel = e => { e.preventDefault(); };
 
+// The team hologram has its own column on large screens and floats over the skyline elsewhere.
+const roomy = matchMedia('(min-width:1000px) and (min-height:600px)');
+function seatAgent() {
+  const agent = $('.hub .agent');
+  if (!agent) return;
+  const reel = agent.querySelector('video');
+  (roomy.matches ? stage : $('.hub .sky')).prepend(agent);
+  if (reel && !calm()) reel.play().catch(() => {});
+}
+roomy.addEventListener('change', seatAgent);
+
+function hero(name, { once = false, poster = '' } = {}) {
+  const box = document.createElement('div');
+  box.className = 'hero' + (poster ? '' : ' art');
+  if (poster) box.style.backgroundImage = `url('./assets/show/${poster}.webp')`;
+  dialog.prepend(box);
+  film(box, name, { once });
+  return box;
+}
+
 function cleanup() {
   silence();
+  abort();
+  release();
+  lowData(profile.lowData);
   game?.save(); game?.close(); game = null;
   dialog.close();
   mix();
@@ -291,9 +320,11 @@ function cover() {
   const fx = activeFx();
   stage.className = 'cover panel' + (fx.day ? ' daylight' : '');
   const isNew = profile.team == null;
-  stage.innerHTML = `<div class="cinema"></div><div class="cover-title">
+  theme(profile.team ?? 0);
+  air(profile.team ?? 0);
+  stage.innerHTML = `<div class="cinema"></div>${isNew ? '' : `<div class="holo"><img alt="" src="./assets/show/${heroes[profile.team]}.webp"></div>`}<div class="cover-title">
     <small>OPERATION // NACHSCHLAG${isNew ? ' · KUCHENVERLUST 12 %' : ''}</small>
-    <h1>Escape <i>Eleven</i></h1><h2>Die Revanche</h2>
+    <h1>Escape <i data-text="Eleven">Eleven</i></h1><h2>Die Revanche</h2>
     <button id="enter">${isNew ? 'Funk starten' : 'Weiterspielen'} <span>▶</span></button>
     <div class="cover-actions">
       ${isNew && profile.sound ? '<button id="silent" class="ghost">Leise spielen</button>' : ''}
@@ -302,6 +333,7 @@ function cover() {
     </div>
     <div class="build-tag">Version ${BUILD}${waitingWorker ? ' · Neue Version verfügbar!' : ''}</div></div>`;
   project($('.cinema'), { day: fx.day, lowData: !!profile.lowData });
+  if (!isNew && roomy.matches) film($('.holo'), heroes[profile.team], { after: $('.holo img') });
   $('#slots').onclick = () => profiles(cover);
   $('#check-update').onclick = e => checkUpdate(e.currentTarget);
   const start = () => {
@@ -339,7 +371,8 @@ function welcome() {
     <div class="brief"><small>FUNK // E.L.E.V.E.N.</small>
     <p data-clip="${hello}">${lines[hello]}</p>
     <strong data-clip="${chief}">${caption(chief)}</strong><h2>Wähle dein Team</h2></div><nav class="teams"></nav>`;
-  project($('.sky'), { day: false, lowData: !!profile.lowData });
+  project($('.sky'), { eye: true, lowData: !!profile.lowData });
+  air(0);
   voice(voiceOn(), [hello, chief], {
     onLine(id) {
       stage.querySelectorAll('[data-clip]').forEach(el => el.classList.toggle('speaking', el.dataset.clip === id));
@@ -351,9 +384,22 @@ function welcome() {
   teams.forEach(([name, token, color, tool], i) => {
     const b = document.createElement('button');
     b.style.setProperty('--accent', color);
-    b.innerHTML = `<img alt="" src="./assets/show/${['red','blue','green'][i]}.webp"><small>${token}</small><b>${name}</b><span>${tool}</span>`;
-    b.onclick = () => { setting('team', i); playSfx('click'); pending() ? guest(pending()) : orders(); };
+    b.innerHTML = `<img alt="" src="./assets/show/${['red','blue','green'][i]}.webp"><i class="scan"></i><small>${token}</small><b>${name}</b><span>${mottos[i]}</span><span class="tool">${tool}</span>`;
+    b.style.setProperty('--i', i);
+    b.onpointerenter = b.onfocus = () => air(i);
+    b.onclick = () => {
+      setting('team', i);
+      theme(i);
+      silence();
+      playSfx('slam');
+      buzz([30, 40, 90]);
+      takeover({
+        name: heroes[i] + '-go', poster: heroes[i], color, kicker: token + ' // Agent verbunden', title: name, line: mottos[i],
+        done: () => pending() ? guest(pending()) : orders()
+      });
+    };
     $('.teams').append(b);
+    film(b, heroes[i], { after: b.querySelector('img') });
   });
   $('.teams button').focus();
 }
@@ -423,7 +469,17 @@ function hub({ returning = false } = {}) {
     <div class="row"><button id="team">${teams[profile.team][0]} ⇄</button>
     <button id="map">▦ Karte</button><button id="menu">☰ Menü</button></div>
     <div class="row"><h2>${title} ${level}</h2><span class="rank">${rank}</span></div>
+    <div class="xp" aria-hidden="true">${Array.from({ length: workshop ? 3 : 11 }, (_, i) =>
+      `<i class="${i < n ? 'on' : ''}${i === goal - 1 ? ' gate' : ''}" style="--i:${i}"></i>`).join('')}</div>
     <nav class="missions"></nav>`;
+  const agent = document.createElement('div');
+  agent.className = 'agent';
+  agent.setAttribute('aria-hidden', 'true');
+  agent.innerHTML = `<img alt="" src="./assets/show/${heroes[profile.team]}.webp"><div><small>${teams[profile.team][1]}</small>
+    <b>${teams[profile.team][0]}</b><span>Rang: ${ranks[Math.min(12, stats.level) - 1]}</span></div>`;
+  stage.prepend(agent);
+  film(agent, heroes[profile.team], { after: agent.firstChild });
+  air(profile.team);
   const skyEl = $('.sky');
   project(skyEl, { day: fx.day, lowData: !!profile.lowData });
   if (fx.torch) {
@@ -434,6 +490,7 @@ function hub({ returning = false } = {}) {
     };
     skyEl.onpointermove = skyEl.onpointerdown = aim;
   }
+  seatAgent();
   $('#team').onclick = welcome;
   $('#map').onclick = () => map();
   $('#menu').onclick = menu;
@@ -447,7 +504,7 @@ function hub({ returning = false } = {}) {
     const label = grouped ? 'Schrauben&shy;brett' : t.name;
     const status = grouped ? solved + '/3' : won === 'help' ? '＋' : won ? '✓' : '›';
     if (grouped ? solved === plans.length : won) b.className = 'won';
-    b.innerHTML = `<em aria-hidden="true"></em>${label}<span>${profile.boards[t.id] ? '↻ ' : ''}${status}</span>`;
+    b.innerHTML = `<em aria-hidden="true" data-film="game${t.art}"></em>${label}<span>${profile.boards[t.id] ? '↻ ' : ''}${status}</span>`;
     if (grouped) {
       b.classList.add('team-board');
       const badge = document.createElement('small');
@@ -462,6 +519,7 @@ function hub({ returning = false } = {}) {
   else if (workshop) buttons($('.missions'), [['Zur Kampagne', campaign]]);
   else if (stats.level > 12) buttons($('.missions'), [['ϟ Finale', endgame]]);
 
+  spotlight();
   $('.missions button').focus({ preventScroll: true });
 
   // Chapter radio moment for Level 11 (once per session, never over existing voice)
@@ -469,6 +527,27 @@ function hub({ returning = false } = {}) {
     heard.add(slot);
     announce(pick('level11'));
   }
+}
+
+// One shared film visits the mission tiles in turn. Pointer and focus pick the tile directly.
+function spotlight() {
+  const tiles = [...stage.querySelectorAll('.missions em')];
+  let i = 0, held = false;
+  const reel = film(tiles[0], tiles[0].dataset.film);
+  const show = n => {
+    i = n;
+    swap(reel, tiles[n].dataset.film, tiles[n]);
+  };
+  tiles.forEach((em, n) => {
+    const b = em.parentNode;
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { held = true; show(n); } });
+    b.addEventListener('pointerleave', () => { held = false; });
+    b.addEventListener('focus', () => show(n));
+  });
+  const timer = setInterval(() => {
+    if (!reel.isConnected) clearInterval(timer);
+    else if (!held && !calm() && !document.hidden && !dialog.open) show((i + 1) % tiles.length);
+  }, 3400);
 }
 
 function go(l) { setting('level', l); hub(); }
@@ -509,7 +588,7 @@ function transmit(tracks) {
   function tune(id) {
     const flight = chiefLines.has(id);
     feed.classList.toggle('flight', flight);
-    project(feed, { flight, lowData: profile.lowData });
+    project(feed, { flight, eye: !flight, lowData: profile.lowData });
     rows.forEach((row, i) => row.classList.toggle('live', tracks[i] === id));
   }
   tune(tracks[0]);
@@ -533,6 +612,7 @@ function explain() {
     ['Zurück', hub]
   ]);
   dialog.className = 'briefing';
+  hero('game' + t.art);
   transmit([pick(t.clip)]);
   dialog.style.setProperty('--pos', (t.art % 3) * 50 + '% ' + Math.floor(t.art / 3) * 50 + '%');
 }
@@ -688,6 +768,8 @@ function launch() {
       dialog.className = win ? 'victory' : 'loss';
       if (win && t.kind && !clean) dialog.querySelector('p').prepend('Mit Hilfe · kein Rekord oder Vergleich\n');
       if (win && !t.kind) victoryPanel(t, stats, clean, detail);
+      hero(win ? 'eye-win' : 'eye-loss', { once: true, poster: 'eye' });
+      air(win ? profile.team ?? 0 : null);
       transmit((finishShort ? ['bravo', 'encore'] : tracks).map(pick));
       if (win && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (let i = 0; i < 32; i++) {
@@ -699,8 +781,23 @@ function launch() {
           spark.onanimationend = () => spark.remove();
         }
       }
+      if (!win) return;
+      const color = teams[profile.team ?? 0][2];
+      confetti([color, '#ffffff', '#ffdc55', color], stats.level > before.level ? 220 : 120);
+      buzz([40, 50, 40, 50, 120]);
+      if (stats.level > before.level && !t.kind && !workshop) {
+        playSfx('slam');
+        const name = heroes[profile.team ?? 0];
+        takeover({
+          host: dialog, name: name + '-go', poster: name, color, kicker: 'Bezirk ' + before.level + ' leuchtet wieder',
+          title: stats.level > 12 ? 'Finale!' : 'Level ' + stats.level,
+          line: stats.level > 12 ? 'Die ganze Stadt wartet auf euch' : 'Neuer Rang: ' + ranks[stats.level - 1]
+        });
+      }
     }
   });
+  air(null);
+  rivals(stage, $('#hud'), profile.team ?? 0);
   game.start(); mix();
   if (!rows) { stage.tabIndex = -1; stage.focus({ preventScroll: true }); }
 }
@@ -716,6 +813,13 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !dialog.open) pause();
 });
+// A mouse gently shifts the depth of the scene.
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || calm() || game?.state === 'running') return;
+  const root = document.documentElement.style;
+  root.setProperty('--px', (e.clientX / innerWidth - .5).toFixed(3));
+  root.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3));
+}, { passive: true });
 sound(); status(); cover();
 
 function menu(note = '') {
@@ -924,7 +1028,7 @@ function audioMenu() {
     ['Funk-Stimmen: ' + (profile.voice !== false ? 'AN' : 'AUS'), () => { setting('voice', profile.voice === false); if (profile.voice === false) silence(); audioMenu(); }],
     ['Musik: ' + (profile.music !== false ? 'AN' : 'AUS'), () => { setting('music', profile.music === false); mix(); audioMenu(); }],
     ['Effekte: ' + (profile.sfx !== false ? 'AN' : 'AUS'), () => { setting('sfx', profile.sfx === false); playSfx('click'); audioMenu(); }],
-    ['Datenarmer Modus: ' + (profile.lowData ? 'AN (Standbild)' : 'AUS'), () => { setting('lowData', !profile.lowData); audioMenu(); }],
+    ['Datenarmer Modus: ' + (profile.lowData ? 'AN (Standbild)' : 'AUS'), () => { setting('lowData', !profile.lowData); lowData(profile.lowData); audioMenu(); }],
     ...(hasTheme ? [['Teamthema (3-stimmig): ' + (profile.fx?.theme !== false ? 'AN' : 'AUS'), () => { toggleFx('theme'); mix(); audioMenu(); }]] : []),
     ['Zurück', menu]
   ];
@@ -996,6 +1100,9 @@ function ending() {
     addLine('encore', 'eleven-line');
   }
   dialog.querySelector('nav').before(hero, transcript);
+  const sunrise = film(hero, 'dawn', { once: true });
+  sunrise.onended = () => { sunrise.loop = true; swap(sunrise, 'day'); };
+  confetti(teams.map(t => t[2]).concat('#ffdc55'), 220);
   mix();
   playSfx('radio');
   voice(voiceOn(), seq, {

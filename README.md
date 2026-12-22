@@ -22,6 +22,7 @@ Schnapp dir dein Team, hol dir Bezirk für Bezirk zurück und zeig E.L.E.V.E.N.,
 - **36 knifflige Netzpläne:** Spanne auf dem digitalen Schraubenbrett Leitungen zwischen den Kontakten, jage Stromimpulse durch dein Netz und knacke die Schlösser.
 - **20 Begrüßungen zum Weiterspielen** und acht eigene Sprüche für offene Netze. Die Stimmen wechseln auch bei Briefings, Siegen und neuen Versuchen.
 - **Duellfunk mit zwei Stimmen** – der Crew-Chef gratuliert, E.L.E.V.E.N. sucht Ausreden. Beim Sprecherwechsel wechselt auch das Bild zwischen Neonflug und Maschinenauge.
+- **Lebendige Bühne:** Die drei Teamfiguren bewegen sich, erwachen bei der Auswahl und stehen dir auf großen Bildschirmen im Duell zur Seite. Jede Mission hat ihren eigenen Film, jeder Levelaufstieg seinen großen Moment.
 - **Wähle dein Team:** Tritt für **CODE RED**, **SUBZERO** oder **MATRIX RUNNERS** an – mit eigenen Farben, Symbolen, Funksprüchen und bis zu drei getrennten Profilen auf demselben Gerät.
 - **Immer wieder neu:** Knobel dich frei durch die **Netzwerkstatt**, hol dir Medaillen in den **Wochenaufträgen**, sammle **Trophäen**, stelle dich nach dem Finale den **Meisterserien** und fordere andere per **Challenge-Code** auf genau derselben Mission heraus.
 

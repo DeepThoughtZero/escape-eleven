@@ -14,14 +14,14 @@ reel.poster=path+'sky.webp';
 reel.setAttribute('aria-hidden','true');
 
 function syncVideo(){
-  reel.poster=path+(videoOpts.day||videoOpts.flight?'day.webp':'sky.webp');
-  if(videoOpts.day || videoOpts.lowData || motion.matches || navigator.connection?.saveData || document.hidden || !reel.isConnected){
+  reel.poster=path+(videoOpts.day||videoOpts.flight?'day':videoOpts.eye?'eye':'sky')+'.webp';
+  if(videoOpts.lowData || motion.matches || navigator.connection?.saveData || document.hidden || !reel.isConnected){
     reel.pause();
     reel.hidden=true;
     return;
   }
   reel.hidden=false;
-  const src=path+(videoOpts.flight?'flight':'sky')+'.mp4';
+  const src=path+(videoOpts.flight?'flight':videoOpts.day?'day':videoOpts.eye?'eye':'sky')+'.mp4';
   if(reel.getAttribute('src')!==src)reel.src=src;
   reel.play().catch(()=>{if(reel.error)reel.hidden=true;});
 }
@@ -32,7 +32,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 export function project(node,opts={}){
-  videoOpts={day:!!opts.day,lowData:!!opts.lowData,flight:!!opts.flight};
+  videoOpts={day:!!opts.day,lowData:!!opts.lowData,flight:!!opts.flight,eye:!!opts.eye};
   node.classList.toggle('daylight',videoOpts.day);
   if(reel.parentNode!==node)node.prepend(reel);
   syncVideo();
@@ -187,6 +187,12 @@ export function sfx(context,enabled,name,param){
     case 'reveal':
       tone(context,out,73.4,t,.95,.11,'sawtooth',146.8);
       [293.7,349.2,440,587.3,880].forEach((hz,i)=>tone(context,out,hz,t+.15+i*.14,.65,.055,'triangle'));
+      break;
+    case 'slam':
+      tone(context,out,110,t,.75,.2,'sine',34);
+      burstNoise(context,out,t,.24,.16,620,.8);
+      burstNoise(context,out,t+.05,.25,.06,5200,1);
+      [220,330,440,660].forEach((hz,i)=>tone(context,out,hz,t+.12+i*.07,.55,.05,'sawtooth',hz*1.01));
       break;
     case 'countdown':
       tone(context,out,param===0?987.8:523.3,t,param===0?.18:.09,.07,'triangle');

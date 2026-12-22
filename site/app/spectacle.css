@@ -1,0 +1,216 @@
+/* Stagecraft: films, holograms and big moments. Loaded last. */
+:root {--px:0;--py:0;--gold:#ffdc55}
+.film {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .35s}
+.film.on {opacity:1}
+/* Line-art portraits blend with their backdrop, so only one layer may show. */
+img:has(+.film.on) {opacity:0;transition:opacity .35s}
+#air {position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;opacity:.62}
+#air[hidden] {display:none}
+.confetti {position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:30}
+
+/* Primary actions */
+#enter,.briefing nav button:first-child,.victory nav button:first-child,.orders nav button:first-child {
+  position:relative;overflow:clip;font:700 clamp(20px,2.4vw,26px)/1 Rajdhani,sans-serif;text-transform:uppercase;letter-spacing:.05em
+}
+#enter {background:var(--accent);box-shadow:none;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--accent) 60%,transparent))}
+#enter::after,.briefing nav button:first-child::after,.victory nav button:first-child::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 42%,#ffffffa8 50%,transparent 58%) 130% 0/260% 100% no-repeat
+}
+
+/* Title */
+.cinema video {transform:scale(1.05) translate(calc(var(--px) * -18px),calc(var(--py) * -12px));transition:transform .25s ease-out}
+.cover {overflow:clip}
+.cover h1 {text-shadow:0 0 2px #fff8,0 4px 30px #020510}
+.cover i {position:relative;display:inline-block}
+.cover i::before,.cover i::after {content:attr(data-text);position:absolute;inset:0;pointer-events:none;opacity:0}
+.cover i::before {color:#00e5ff}
+.cover i::after {color:#fff}
+.holo {position:absolute;left:0;bottom:0;width:min(31%,380px);aspect-ratio:2/3;z-index:-1;mix-blend-mode:screen;overflow:hidden;
+  mask-image:linear-gradient(#000 62%,transparent 98%);transform:translate(calc(var(--px) * 26px),calc(var(--py) * 14px));transition:transform .25s ease-out}
+.holo img {width:100%;height:100%;object-fit:cover}
+@media not all and (min-width:1000px) and (min-height:600px) {.holo {display:none}}
+
+/* Team choice */
+.welcome {width:min(100%,1250px);height:min(100%,900px);isolation:isolate;overflow:clip}
+.welcome .sky {position:absolute;inset:0;height:62%;z-index:-1;mask-image:linear-gradient(#000 35%,transparent)}
+.welcome .sky::after {content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#040810d9,#04081073 70%)}
+.welcome .brief {max-width:820px;text-shadow:0 2px 8px #000,0 0 2px #000}
+.welcome .brief h2 {font-size:clamp(25px,4.4vw,54px);letter-spacing:.03em;color:#fff}
+.welcome .teams {flex:1;min-height:0;gap:clamp(5px,1.2vw,16px)}
+.teams button {
+  height:auto;border:0;padding:clamp(8px,1.6vw,22px);transition:flex-grow .35s cubic-bezier(.2,.8,.2,1),filter .3s;
+  background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 30%,#03050a),#03050a 75%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent),inset 0 -5px 0 var(--accent)
+}
+.teams img,.teams .film {z-index:-2;object-position:50% 22%;mix-blend-mode:screen}
+.teams b {font-size:clamp(17px,3vw,42px);color:#fff;text-shadow:0 0 22px var(--accent),0 2px 5px #000}
+.teams small {color:var(--accent);letter-spacing:.14em}
+.teams span {font-size:clamp(15px,1.35vw,19px);color:#e3f2f5}
+.teams .tool {color:var(--accent);font-size:16px}
+.teams button:hover img,.teams button:focus-visible img {transform:none}
+.teams .scan {position:absolute;inset:0;z-index:-1;opacity:0;pointer-events:none;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--accent) 45%,transparent) 97%,#fff) 0 -60%/100% 34% no-repeat}
+@media(hover:hover) {
+  .teams:hover button:not(:hover) {filter:saturate(.45) brightness(.55)}
+  .teams button:hover {flex-grow:1.4;background-color:#03050a}
+}
+.teams button:focus-visible {box-shadow:inset 0 0 0 4px #fff;outline-offset:-4px}
+
+/* Headquarters */
+.agent {position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--accent) 34%,#04070d),#04070d 78%)}
+.agent img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.agent .film {object-position:50% 20%}
+.agent div {position:absolute;inset:auto 0 0;padding:60px 16px 16px;display:grid;gap:4px;background:linear-gradient(transparent,#04070df2 62%)}
+.agent small {letter-spacing:.14em}
+.agent b {font-size:34px;color:#fff;text-shadow:0 0 20px var(--accent)}
+.agent span {font-size:16px;color:var(--gold)}
+.sky .agent {position:absolute;left:0;bottom:0;height:150%;aspect-ratio:2/3;background:none;mix-blend-mode:screen;z-index:1;mask-image:linear-gradient(90deg,#000 65%,transparent)}
+.sky .agent div {display:none}
+.sky:has(.agent) .stamp {left:auto;right:10px}
+.xp {display:flex;gap:4px;height:10px;flex:none;transform:skewX(-18deg);margin-inline:4px}
+.xp i {flex:1;background:#223440}
+.xp .on {background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 70%,transparent)}
+.xp .gate {box-shadow:0 0 0 2px var(--gold)}
+.hub h2 {font-size:clamp(24px,3.4vw,42px)}
+
+.missions button {position:relative;isolation:isolate;overflow:clip;background:#0b1420;padding:0 12px;text-shadow:0 2px 5px #000,0 0 3px #000}
+.missions button:not([data-id]) {background:linear-gradient(110deg,var(--a),#0c1624)}
+.missions em,.missions button[data-id] em {
+  position:absolute;right:0;top:50%;z-index:-1;width:62%;height:auto;aspect-ratio:1;transform:translateY(-50%);
+  mask-image:linear-gradient(90deg,transparent 4%,#000 72%);opacity:.85;transition:opacity .25s
+}
+.missions button:hover em,.missions button:focus-visible em {opacity:1}
+.missions button:hover {background:#0b1420}
+.missions .won {background:linear-gradient(100deg,#0c3a35,#0b1420 60%)}
+.missions .won em {opacity:.62}
+.missions span {text-shadow:0 0 8px #000,0 0 3px #000;color:#5dffba}
+.missions .team-board {background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 42%,#0b1420),#0b1420 60%)}
+@media (min-width:1000px) and (min-height:600px) {
+  .hub {width:min(100%,1380px);height:min(100%,900px);padding:18px;display:grid;
+    grid-template-columns:clamp(230px,24vw,350px) minmax(0,1fr);grid-template-rows:minmax(90px,1fr) auto auto auto minmax(0,2.5fr);gap:12px 20px}
+  .hub>.agent {grid-row:1/-1}
+  .hub .sky {height:auto}
+  .hub .missions {align-items:stretch;gap:10px;grid-auto-rows:minmax(48px,1fr)}
+  .missions button {font-size:clamp(21px,2vw,31px);padding:0 16px;min-height:48px}
+  .missions button:not([data-id]) {max-height:64px;align-self:end;width:100%}
+  .missions em,.missions button[data-id] em {width:72%}
+}
+
+/* Briefings and results open with a film */
+.hero {position:absolute;inset:0 0 auto;height:var(--hero,150px);overflow:hidden;z-index:0;pointer-events:none;
+  background:center 35%/cover;mask-image:linear-gradient(#000 45%,transparent)}
+.hero.art {background:url('../assets/show/arcade.webp') var(--pos)/300% auto}
+.hero .film {object-position:50% 45%}
+dialog:has(.hero) {--hero:clamp(90px,27dvh,250px)}
+dialog:has(.hero)>:not(.hero,.shard) {position:relative;z-index:1}
+dialog:has(.hero)>.shard {z-index:2}
+dialog:has(.hero) h2 {display:flex;align-items:end;gap:12px;min-height:calc(var(--hero) * .62);
+  font-size:clamp(32px,6vw,58px);color:#fff;text-shadow:0 0 24px var(--accent),0 3px 8px #000,0 0 3px #000}
+.briefing h2::before {content:none}
+dialog.victory h2 {text-shadow:0 0 26px #00f58a,0 3px 8px #000}
+dialog.victory h2,dialog.loss h2 {letter-spacing:.02em}
+dialog.loss {border-color:#ff3b5c;box-shadow:0 0 54px #ff3b5c40}
+dialog.loss h2 {color:#ff7a8d}
+@media(max-height:740px) {dialog:has(.hero) {--hero:clamp(70px,20dvh,130px)} dialog:has(.hero) h2 {font-size:32px}}
+@media(max-height:520px) and (min-width:620px) {dialog:has(.hero) h2 {min-height:44px}}
+
+/* Full-screen moments */
+button.takeover.takeover {
+  position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;
+  display:grid;place-items:center;overflow:hidden;isolation:isolate;z-index:40;color:#fff;outline:0;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 34%,#03050a),#03050a 70%)
+}
+.takeover .reel {position:absolute;inset:0;z-index:-1;overflow:hidden}
+.takeover img,.takeover .film {position:absolute;inset:0;margin:auto;width:min(100%,72dvh);height:100%;object-fit:cover;object-position:50% 30%;mix-blend-mode:screen;
+  mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent)}
+.takeover .beam {position:absolute;inset:-40%;opacity:.3;
+  background:repeating-conic-gradient(var(--accent) 0 5deg,transparent 5deg 15deg);mask-image:radial-gradient(circle,#000,transparent 62%)}
+.takeover::after {content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.slam {position:absolute;inset:auto 0 clamp(60px,13dvh,150px);display:grid;gap:8px;justify-items:center;padding:16px 10px;
+  background:linear-gradient(90deg,transparent,#03050ad9 18% 82%,transparent)}
+.slam small {font-size:clamp(16px,2vw,24px);letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.slam b {font-size:min(150vw/var(--len),27dvh,200px);line-height:.88;transform:skewX(-8deg);text-shadow:0 0 44px var(--accent),0 5px 0 #0009}
+.slam em {font-size:clamp(20px,3vw,38px);color:#fff}
+.skip {position:absolute;bottom:22px;font-size:16px;color:#b9cdd3}
+
+/* Rivals beside a duel */
+.rival {--w:min(330px,calc((100vw - 1040px)/2));position:fixed;top:50%;width:var(--w);height:min(72dvh,620px);margin:0;transform:translateY(-46%);
+  overflow:hidden;isolation:isolate;opacity:.8;pointer-events:none;background:#04070d}
+.rival.you {left:12px;box-shadow:inset 0 -5px 0 var(--accent)}
+.rival.foe {right:12px;box-shadow:inset 0 -5px 0 #ff393f}
+.rival img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rival figcaption {position:absolute;inset:auto 0 0;padding:40px 8px 14px;text-align:center;font:700 clamp(18px,1.7vw,30px)/1 Rajdhani,sans-serif;text-transform:uppercase;background:linear-gradient(transparent,#04070d)}
+.rival::after {content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(circle,#fff,var(--accent) 45%,transparent)}
+.rival.foe::after {background:radial-gradient(circle,#fff,#ff393f 45%,transparent)}
+
+/* City map and ending */
+.districts button {position:relative;overflow:clip}
+.districts b {font-size:clamp(24px,4vw,34px)}
+.districts .online b,.districts .gold b {text-shadow:0 0 16px currentColor}
+.ending-hero {position:relative}
+
+/* Small screens: keep the cards tall and the words short */
+@media(max-width:720px) {
+  .missions button,.missions button[data-id] {padding:0 6px}
+  .xp {height:7px}
+  .hub h2 {font-size:22px}
+}
+@media(max-width:720px) and (orientation:portrait) {
+  .welcome .teams {display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(84px,1fr);gap:8px}
+  .welcome .teams button {min-height:84px;align-items:start;padding:8px 14px 12px}
+  .teams b {min-height:0;font-size:clamp(25px,8vw,38px)}
+  .teams span:not(.tool) {display:block}
+  .teams .tool {display:none}
+  .teams img,.teams .film {object-position:50% 30%}
+  .teams button::before {background:linear-gradient(90deg,#040810a0,transparent 55%),linear-gradient(transparent 35%,#040810b0)}
+  .missions .team-board small {display:none}
+}
+@media(max-width:720px) and (min-height:760px) and (orientation:portrait) {
+  .hub {height:100%}
+  .hub .sky {height:clamp(150px,27dvh,300px);flex:none}
+  .hub .missions {align-items:stretch;flex:1;grid-auto-rows:1fr;min-height:0}
+  .missions em,.missions button[data-id] em {width:100%;mask-image:linear-gradient(90deg,#0003,#000 60%)}
+}
+@media(orientation:landscape) and (max-height:560px) {
+  .teams .tool {display:none}
+  .xp {height:4px}
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  #enter::after,.briefing nav button:first-child::after,.victory nav button:first-child::after {animation:sheen 2.6s ease-in-out infinite}
+  .cover h1 {animation:titleSlam .6s cubic-bezier(.15,.9,.25,1.15) both}
+  .cover i::before {animation:glitchA 5s steps(1) infinite}
+  .cover i::after {animation:glitchB 5s steps(1) infinite}
+  .teams button {animation:deal .55s cubic-bezier(.15,.85,.25,1.1) both;animation-delay:calc(var(--i) * 110ms)}
+  .teams button:hover .scan,.teams button:focus-visible .scan {animation:scan 1.4s linear infinite}
+  .agent::after {content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#fff0 0 3px,#0004 4px)}
+  .xp .on {animation:charge .3s ease-out backwards;animation-delay:calc(var(--i) * 45ms)}
+  .hub .missions button {animation:tileIn .32s ease-out backwards}
+  .hub .missions button:nth-child(3n+2) {animation-delay:50ms}
+  .hub .missions button:nth-child(3n) {animation-delay:100ms}
+  .play {animation:playIn .32s ease-out}
+  dialog.victory[open] {animation:winIn .45s cubic-bezier(.15,.9,.25,1.2)}
+  dialog.loss[open] {animation:lossIn .4s linear}
+  .takeover::after {animation:flash .55s ease-out}
+  .takeover .beam {animation:spin 24s linear infinite}
+  .takeover img,.takeover .film {animation:heroZoom 2.7s ease-out both}
+  .slam b {animation:slam .5s .22s cubic-bezier(.1,.9,.2,1.1) both}
+  .slam small,.slam em,.skip {animation:arrive .4s .6s ease-out both}
+  .rival.scored {animation:rivalHit .5s ease-out}
+  .rival.scored::after {animation:flash .5s ease-out}
+}
+@keyframes sheen {0%,45%{background-position:130% 0}85%,100%{background-position:-30% 0}}
+@keyframes titleSlam {from{opacity:0;transform:skew(-7deg) scale(1.35);filter:blur(8px)}to{opacity:1;transform:skew(-7deg)}}
+@keyframes glitchA {0%,91%,97%,100%{opacity:0}92%{opacity:.8;transform:translate(-7px,2px);clip-path:inset(12% 0 55%)}94%{opacity:.8;transform:translate(6px,-2px);clip-path:inset(62% 0 8%)}}
+@keyframes glitchB {0%,92%,98%,100%{opacity:0}93%{opacity:.7;transform:translate(8px,0);clip-path:inset(40% 0 38%)}95%{opacity:.7;transform:translate(-5px,2px);clip-path:inset(5% 0 78%)}}
+@keyframes deal {from{opacity:0;transform:translateY(60px) rotate(2deg)}}
+@keyframes scan {from{background-position:0 -60%;opacity:.8}to{background-position:0 160%;opacity:.8}}
+@keyframes tileIn {from{opacity:0;transform:translateX(18px)}}
+@keyframes playIn {from{opacity:0;transform:scale(.96)}}
+@keyframes winIn {from{opacity:0;transform:scale(.7)}}
+@keyframes lossIn {0%{opacity:0;transform:translateX(-14px)}25%{opacity:1;transform:translateX(12px)}50%{transform:translateX(-8px)}75%{transform:translateX(4px)}}
+@keyframes flash {from{opacity:.75}to{opacity:0}}
+@keyframes heroZoom {from{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes slam {from{opacity:0;transform:skewX(-8deg) scale(2.4);filter:blur(10px)}to{opacity:1;transform:skewX(-8deg)}}
+@keyframes rivalHit {25%{transform:translateY(-46%) scale(1.07)}}

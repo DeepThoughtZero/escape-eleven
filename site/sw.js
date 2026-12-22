@@ -1,9 +1,11 @@
-const VERSION = 'eleven-revanche-v24';
+const VERSION = 'eleven-revanche-v25';
 const PREFIX = 'eleven-revanche-';
 const CORE = [
   './',
   './index.html',
   './app/style.css',
+  './app/spectacle.css',
+  './app/spectacle.js',
   './app/main.js',
   './app/media.js',
   './app/dispatch.js',
@@ -32,7 +34,8 @@ const CORE = [
   './assets/show/arcade.webp',
   './assets/show/red.webp',
   './assets/show/blue.webp',
-  './assets/show/green.webp'
+  './assets/show/green.webp',
+  './assets/show/eye.webp'
 ];
 
 const cacheName = () => VERSION + ':' + self.registration.scope;

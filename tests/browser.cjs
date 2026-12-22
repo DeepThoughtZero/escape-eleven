@@ -24,9 +24,14 @@ async function check() {
   const browser = await chromium.launch(options);
   try {
     const errors = [];
-    await require('./entry.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
-    await require('./play.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
-    await require('./qa.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots,{setSwNext:v=>{swNext=v;}});
+    // Optional part names (entry show play qa probe) let the parts run side by side.
+    const only = process.argv.slice(2);
+    const runs = part => !only.length || only.includes(part);
+    if (runs('entry')) await require('./entry.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
+    if (runs('show')) await require('./show.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
+    if (runs('play')) await require('./play.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots);
+    if (runs('qa')) await require('./qa.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/revanche/',screenshots,{setSwNext:v=>{swNext=v;}});
+    if (!runs('probe')) return;
     const page = await browser.newPage({reducedMotion:'reduce'});
     page.setDefaultTimeout(3000);
     page.on('pageerror', e => errors.push(e.message));

@@ -14,7 +14,7 @@ Das Repository enthält ausschließlich öffentliche, datenschutzgeprüfte Inhal
 - `site/content/` — 37 geprüfte Netzpläne (`plans.js`), Sprecherbuch (`lines.js`) und 7×7-Referenz (`master.json`).
 - `site/games/` — Alle acht Duelle, das Schraubenbrett und der Signaltest.
 - `site/assets/fonts/` — Lokale Schriftarten (`Rajdhani`, `Share Tech Mono`) samt vollständigen SIL-OFL-Lizenztexten.
-- `site/assets/show/` — 6 geprüfte Grafiken, 2 stumme Stadtfilme (`sky.mp4`, `flight.mp4`) und 150 vorproduzierte Sprachclips (`*.mp3`), alle einzeln mit SHA-256 in `tools/privacy.py` (`REVIEWED`) freigegeben.
+- `site/assets/show/` — 7 geprüfte Grafiken, 22 stumme Filme (Stadt, Maschinenauge, Teamfiguren, Spielmotive, Sonnenaufgang) und 150 vorproduzierte Sprachclips (`*.mp3`), alle einzeln mit SHA-256 in `tools/privacy.py` (`REVIEWED`) freigegeben.
 
 Nicht Bestandteil des Webpakets sind Dokumentation (`*.md`), Werkzeuge (`tools/`), Tests (`tests/`) und Git-Konfiguration. Private Druckdaten, Rohmedien und Sperrlisten liegen vollständig außerhalb dieses Repositorys.
 
@@ -36,6 +36,8 @@ python3 -B tools/boards.py
 python3 -B tools/verify.py
 bash tests/browser.sh
 ```
+
+Die Browserprüfung lässt sich aufteilen und parallel starten: `bash tests/browser.sh entry` sowie `show`, `play`, `qa` und `probe`.
 
 `tools/release.py` prüft dabei automatisch:
 
