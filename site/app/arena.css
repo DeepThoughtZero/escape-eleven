@@ -1,0 +1,113 @@
+/* The room around every game */
+.play[data-arena] {background:linear-gradient(#040912d9,#040912a6 35%,#040912d9),var(--arena) center/cover}
+.play[data-arena=pong] {--arena:url(../assets/show/arena-pong.webp)}
+.play[data-arena=data] {--arena:url(../assets/show/arena-data.webp)}
+.play[data-arena=reflex] {--arena:url(../assets/show/arena-reflex.webp)}
+.play[data-arena=echo] {--arena:url(../assets/show/arena-echo.webp)}
+.play[data-arena=energy] {--arena:url(../assets/show/arena-energy.webp)}
+.play[data-arena=quick] {--arena:url(../assets/show/arena-quick.webp)}
+.play[data-arena=catch] {--arena:url(../assets/show/arena-catch.webp)}
+.play[data-arena=balance] {--arena:url(../assets/show/arena-balance.webp)}
+.play[data-arena=net] {--arena:url(../assets/show/arena-net.webp)}
+.play #hud {text-shadow:0 0 14px var(--accent),0 2px 3px #000}
+.play #field.screen {background:none}
+.play canvas {border-color:color-mix(in srgb,var(--accent) 70%,#fff0);box-shadow:0 0 0 1px #000,0 0 44px color-mix(in srgb,var(--accent) 45%,#0000),0 18px 40px #000c}
+
+/* A mouse needs no big thumb stick: give the arena that room. */
+@media(min-width:1000px) and (min-height:600px) and (pointer:fine) {.play .stick {--diam:92px}}
+
+/* Reaktion */
+#field.cells {gap:clamp(5px,1.2cqmin,12px);padding:clamp(4px,1cqmin,12px);border-radius:14px;background:#030a12a8;
+  box-shadow:inset 0 0 40px #000,0 0 calc(12px + var(--heat,0) * 14px) var(--glow,#1de9b655);transition:box-shadow .25s}
+#field.cells[data-heat="1"] {--heat:1;--glow:#1de9b688}
+#field.cells[data-heat="2"] {--heat:2;--glow:#ffd04a99}
+#field.cells[data-heat="3"] {--heat:3;--glow:#ff9a3cbb}
+#field.cells[data-heat="4"] {--heat:4;--glow:#ff5a2cdd}
+.cells button {border-radius:12px;border:1px solid #5d87a044;color:#7f9cab;
+  background:linear-gradient(160deg,#1d3344cc,#07111ae6 70%);box-shadow:inset 0 1px 0 #ffffff24,inset 0 -6px 0 #0007}
+.cells .packet,.cells .virus {border-width:2px;overflow:visible;z-index:1;text-shadow:0 2px 0 #ffffff66;font-size:clamp(28px,12cqmin,72px)}
+.cells .packet {background:radial-gradient(circle at 38% 28%,#fff,#7dffd8 18%,#0fd8a5 58%,#006c5f);
+  box-shadow:0 0 36px #19ffbf,inset 0 -8px 0 #004e4577,inset 0 0 22px #fff8}
+@supports (mask-composite:exclude) {
+.cells .packet::before {content:"";position:absolute;inset:0;border-radius:9px;padding:5px;pointer-events:none;
+  background:conic-gradient(#fff,#69f9ff calc(var(--life,1) * 360deg),#0000 0);
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.cells .packet.urgent {background:radial-gradient(circle at 38% 28%,#fff,#fff3a8 18%,#8be05a 58%,#3d6a00)}
+.cells .packet.urgent::before {background:conic-gradient(#fff,#ff5a2c calc(var(--life,1) * 360deg),#0000 0)}
+}
+.cells .virus {background:radial-gradient(circle at 38% 28%,#fff,#eba6ff 18%,#a63cf0 58%,#3d0c70);
+  box-shadow:0 0 30px #b84dff,inset 0 -8px 0 #2c065577,inset 0 0 20px #fff6}
+.cells .virus::after {border-radius:9px}
+
+/* Code-Echo */
+#field.echo {isolation:isolate;gap:clamp(4px,1.2cqmin,12px)}
+#field.echo::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s;
+  -webkit-mask-image:radial-gradient(closest-side,#000 55%,#0000);mask-image:radial-gradient(closest-side,#000 55%,#0000);
+  background:radial-gradient(circle at var(--px,50%) var(--py,50%),var(--flood,#fff),color-mix(in srgb,var(--flood,#fff) 40%,#0000) 32%,#0000 68%)}
+#field.echo:has(.lit)::before {opacity:.75;transition-duration:.04s}
+.play:has(.echo button:nth-child(1).lit) {--flood:#ff5159;--px:17%;--py:25%}
+.play:has(.echo button:nth-child(2).lit) {--flood:#ff9640;--px:50%;--py:25%}
+.play:has(.echo button:nth-child(3).lit) {--flood:#ffe061;--px:83%;--py:25%}
+.play:has(.echo button:nth-child(4).lit) {--flood:#00f58a;--px:17%;--py:75%}
+.play:has(.echo button:nth-child(5).lit) {--flood:#00baff;--px:50%;--py:75%}
+.play:has(.echo button:nth-child(6).lit) {--flood:#c884ff;--px:83%;--py:75%}
+.echo button {width:94%;height:92%;text-shadow:0 0 22px var(--pad);
+  background:
+    linear-gradient(#fff0 60%,color-mix(in srgb,var(--pad) 45%,#0000)),
+    repeating-linear-gradient(90deg,#0000 0 9%,#0006 9% 11%),
+    linear-gradient(150deg,color-mix(in srgb,var(--pad) 42%,#050b14),#050a13 75%)}
+.echo button.lit {background:radial-gradient(circle,#fff 12%,var(--pad) 58%,color-mix(in srgb,var(--pad) 55%,#000));text-shadow:0 0 14px #fff;color:#05070c;filter:brightness(1.15)}
+#field.echo:has(.lit) button:not(.lit) {filter:brightness(.62)}
+
+.play[data-arena=echo] {transition:box-shadow .4s}
+.play[data-arena=echo]:has(.lit) {box-shadow:inset 0 0 130px color-mix(in srgb,var(--flood) 65%,#0000),0 0 60px color-mix(in srgb,var(--flood) 45%,#0000);transition-duration:.04s}
+
+/* Schraubenbrett */
+#field.grid {background:
+    radial-gradient(circle at 50% 45%,#0000 40%,#0009),
+    repeating-linear-gradient(88deg,#ffffff0a 1px,#0000 3px 7px),linear-gradient(120deg,#4a3424,#2a1c13);
+  border:3px solid #9a7048;border-radius:8px;box-shadow:inset 0 0 50px #000b,0 0 40px #ffb04a33,0 18px 44px #000c}
+.grid svg {stroke-width:8;filter:drop-shadow(0 0 5px #ffb52e) drop-shadow(1px 4px 2px #000b)}
+.grid path.live {stroke:#5dffb8;filter:drop-shadow(0 0 8px #00f58a)}
+.grid button {background:
+    linear-gradient(45deg,#0000 46%,#0005 47% 53%,#0000 54%),
+    conic-gradient(from 40deg,#f6fbff,#8c989c,#eef3f5,#7a868a,#f6fbff,#8c989c,#f6fbff);
+  text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 3px #fff}
+.grid button.full {background:radial-gradient(circle at 35% 28%,#fff,#8affc8 35%,#19c986 75%,#0b7c52);box-shadow:0 4px 0 #0a5a3c,0 0 24px #00f58aaa}
+.grid button.pick {background:radial-gradient(circle at 35% 28%,#fff,#ffe488 40%,#ffb52e);transform:scale(1.1)}
+
+@media(prefers-reduced-motion:no-preference) {
+  .cells .packet {animation:packetSlam .3s cubic-bezier(.15,1.4,.4,1)}
+  .cells .virus {animation:packetSlam .3s cubic-bezier(.15,1.4,.4,1),virusShiver .16s .3s linear infinite alternate}
+  .cells .packet.urgent {animation:packetPanic .16s linear infinite alternate}
+  #field.cells.fx-hit {animation:boardPunch .3s ease-out}
+  .echo button:not(.lit) {animation:padIdle 2.6s ease-in-out infinite alternate}
+  .echo button:nth-child(2n) {animation-delay:-.9s}.echo button:nth-child(3n) {animation-delay:-1.7s}
+  .echo button.lit {animation:padHit .34s cubic-bezier(.1,.9,.3,1)}
+  .echo-result:not(.retry) strong {animation:titlePunch .5s cubic-bezier(.1,.9,.2,1.1)}
+  .echo-result.retry {animation:boardError .4s}
+  .grid button.pick {animation:screwPick .8s ease-in-out infinite alternate}
+  .grid button.full {animation:screwLock .55s cubic-bezier(.2,1.4,.4,1)}
+  .grid path.surge {animation:wireSurge .5s cubic-bezier(.2,.8,.3,1)}
+  .grid path.live {stroke-dasharray:22 9;animation:wireRun .7s linear infinite}
+  .grid.online path {animation:wireOnline .9s ease-in-out infinite alternate}
+  .grid.online button {animation:screwOnline .7s var(--wait,0ms) cubic-bezier(.2,1.4,.4,1) backwards}
+  /* Let the last blow of a duel land before the result covers it. */
+  .play:not([data-arena=echo],[data-arena=reflex])~dialog:is(.victory,.loss)[open] {
+    animation:resultIn .4s .75s backwards}
+  .play:not([data-arena=echo],[data-arena=reflex])~dialog:is(.victory,.loss)[open]::backdrop {animation:resultIn .4s .6s backwards}
+}
+@keyframes packetSlam {from{transform:scale(1.7) rotate(-9deg);opacity:0;filter:brightness(2.6)}}
+@keyframes virusShiver {from{transform:translate(-1px,1px) rotate(-1.4deg)}to{transform:translate(1px,-1px) rotate(1.4deg)}}
+@keyframes packetPanic {from{transform:scale(1) rotate(-1.5deg)}to{transform:scale(1.07) rotate(1.5deg)}}
+@keyframes boardPunch {from{transform:scale(1.035)}}
+@keyframes padIdle {from{filter:brightness(.85)}to{filter:brightness(1.18)}}
+@keyframes padHit {from{transform:scale(.9);filter:brightness(2.4)}45%{transform:scale(1.1)}}
+@keyframes titlePunch {from{transform:scale(2.2);opacity:0;filter:blur(8px)}}
+@keyframes screwPick {from{transform:scale(1.04)}to{transform:scale(1.16)}}
+@keyframes screwLock {from{transform:scale(1.4) rotate(-150deg);filter:brightness(1.9)}}
+@keyframes wireSurge {0%{stroke-dasharray:100;stroke-dashoffset:100;stroke:#fff;stroke-width:20}70%{stroke-dasharray:100;stroke-dashoffset:0;stroke:#fff;stroke-width:14}100%{stroke-dasharray:100;stroke-dashoffset:0}}
+@keyframes wireRun {to{stroke-dashoffset:-31}}
+@keyframes wireOnline {from{stroke:#5dffb8;stroke-width:8}to{stroke:#eafff5;stroke-width:12}}
+@keyframes screwOnline {from{transform:scale(.7) rotate(-180deg);filter:brightness(3)}50%{transform:scale(1.25)}}
+@keyframes resultIn {from{opacity:0;transform:scale(.7);pointer-events:none}}

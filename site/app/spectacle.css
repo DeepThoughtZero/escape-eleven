@@ -207,7 +207,8 @@ button.takeover.takeover {
 @keyframes deal {from{opacity:0;transform:translateY(60px) rotate(2deg)}}
 @keyframes scan {from{background-position:0 -60%;opacity:.8}to{background-position:0 160%;opacity:.8}}
 @keyframes tileIn {from{opacity:0;transform:translateX(18px)}}
-@keyframes playIn {from{opacity:0;transform:scale(.96)}}
+/* No transform here: it would pull the fixed rivals over the playfield. */
+@keyframes playIn {from{opacity:0}}
 @keyframes winIn {from{opacity:0;transform:scale(.7)}}
 @keyframes lossIn {0%{opacity:0;transform:translateX(-14px)}25%{opacity:1;transform:translateX(12px)}50%{transform:translateX(-8px)}75%{transform:translateX(4px)}}
 @keyframes flash {from{opacity:.75}to{opacity:0}}

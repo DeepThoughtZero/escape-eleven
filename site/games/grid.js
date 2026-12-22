@@ -193,6 +193,9 @@ export function grid({mission,field,controls,buttons,hud,say,beep,playSfx,event,
     phase='lock';zoom.hidden=true;viewport.classList.remove('zoom');save();cue('lock');
     controls.replaceChildren();
     hud.textContent='Stromkreis geschlossen';
+    // Light races from the first screw through the whole finished net.
+    field.classList.add('online');
+    nodes.forEach(({x,y},i)=>field.querySelector('[data-node="'+i+'"]').style.setProperty('--wait',(x+y)*55+'ms'));
     if(!original) return done();
     field.inert=true;
     controls.className='lock';

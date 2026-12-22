@@ -457,6 +457,26 @@ REVIEWED = {
         'be581e59881e01f1dad091b1be1df6c9' '5783a5eeade9ce6ab2f152028dac4570'),
     'site/assets/show/eye.mp4': (
         'ba5927f65d86146c886540cee151a261' 'f12f0be4fa36d6596be97815170e30cb'),
+    'site/assets/show/arena-balance.webp': (
+        '08535b3e20872cdb79ed8e8a0c2d9e00' 'f001f1d4990570f751f74813d26100c0'),
+    'site/assets/show/arena-catch.webp': (
+        'f105bcd734c27cddf54c48026a251da9' '416931250ffda15d04503797ee0ea640'),
+    'site/assets/show/arena-data.webp': (
+        '933bd45c970f9e44877660d9b3511eea' '59fd8350165bd95ba23b15ecc4915517'),
+    'site/assets/show/arena-echo.webp': (
+        '63b7e55b11f6a82d7e365bb94b39eb25' 'ad99d0b862ab6a3c63aa9bcd9429bcf9'),
+    'site/assets/show/arena-energy.webp': (
+        'bd74ffcf4135e2ab9ca1c2579bb56fb6' 'edee6d494e536967782ea32e26e916d0'),
+    'site/assets/show/arena-net.webp': (
+        '312a6f86d8fb8f431dfbce737cbbd242' 'fa80a3731e38a60af3116f464809a20a'),
+    'site/assets/show/arena-pong.webp': (
+        'b1b5bb9818b7c157dbb0a3a804196802' '8544ab2b9bae7ee4771e89f14889c817'),
+    'site/assets/show/arena-quick.webp': (
+        '864ed52db5c9d10010fd26d0e81b5556' 'c2623c3a5166786a99ce923a7e4045d4'),
+    'site/assets/show/arena-reflex.webp': (
+        '84595761c41dd81fee1489c88fb31389' '01507b5d2ce2704e6038de778ceaa806'),
+    'site/assets/show/broccoli.webp': (
+        '288f32c4ad06744508b55937f0936bd4' '8b8a09bbbc2d6b94b74e34b4fe91cf8a'),
     'site/assets/show/eye.webp': (
         '4b78d5aa257facd82136cb56b93e1f95' 'cfdb94b9ec93465791708a51ddba05f7'),
     'site/assets/show/game0.mp4': (

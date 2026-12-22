@@ -74,6 +74,35 @@ module.exports = async function(browser, url, dir) {
   assert.deepEqual(films, []);
   await saver.context().close();
 
+  // Every duel gets its arena, a sharp canvas and a finale before the result appears.
+  const arena = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+  const duel = await arena.newPage();
+  duel.on('pageerror', e => errors.push(e.message));
+  duel.on('response', r => { if (r.status() >= 400) missing.push(r.url()); });
+  await duel.route('**/games/arcade.js', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace('const game=factory(', 'const game=window.duelUnderTest=factory(') });
+  });
+  await duel.goto(url);
+  await duel.evaluate(async () => {
+    const { fresh } = await import('./app/campaign.js');
+    localStorage.setItem('escape-eleven:slot-0', JSON.stringify({ ...fresh(), team: 1, sound: false }));
+  });
+  for (const id of ['pong', 'data', 'energy', 'quick', 'catch', 'balance']) {
+    await duel.reload();
+    await duel.click('#enter');
+    await duel.click(`[data-id="${id}-1"]`);
+    await duel.click('dialog nav button');
+    await duel.waitForSelector('#field canvas');
+    assert.equal(await duel.locator('#stage').getAttribute('data-arena'), id);
+    const size = await duel.locator('#field canvas').evaluate(c => c.width / c.height);
+    assert.ok(Math.abs(size - 12 / 7) < .01, id + ' keeps its shape');
+    await duel.evaluate(() => { window.duelUnderTest.outcome = 'loss'; });
+    await duel.waitForSelector('dialog.loss[open]', { state: 'attached' });
+    assert.ok(await duel.locator('dialog').evaluate(d => Number(getComputedStyle(d).opacity)) < .5, id + ' shows its finale first');
+    await duel.waitForFunction(() => getComputedStyle(document.querySelector('dialog')).opacity === '1');
+  }
+  await arena.close();
   assert.deepEqual(errors, []);
   assert.deepEqual(missing, []);
   console.log('Show checks passed: avatars, takeover, mission films, still and low-data fallbacks');

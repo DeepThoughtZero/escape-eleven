@@ -10,7 +10,7 @@ import { exchange } from './dispatch.js';
 import { lines, chiefLines } from '../content/lines.js';
 import { film, swap, release, lowData, air, confetti, takeover, abort, rivals, buzz, heroes, calm } from './spectacle.js';
 
-const BUILD = 'v25 · 2026-12-22 10:23';
+const BUILD = 'v26 · 2026-12-22 10:55';
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), dialog = $('#modal');
 const teams = [
@@ -692,6 +692,7 @@ function launch() {
   roundSpoke = false;
   const { id, level, rows, name } = current;
   stage.className = 'play panel';
+  stage.dataset.arena = rows ? 'net' : current.clip;
   stage.innerHTML = `<div class="row"><h2>${name}</h2><small>${current.short ? current.short + '/3' : 'LV ' + level}</small></div>
     <output id="hud"></output><div id="field"></div><nav id="controls"></nav><p id="radio" aria-live="polite"></p>`;
   $('#pause').hidden = false;

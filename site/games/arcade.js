@@ -1,4 +1,5 @@
 import {joystick} from './stick.js';
+import {vfx} from './vfx.js';
 // Fixed steps keep physics independent of the display refresh rate.
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 export function random(seed){
@@ -11,40 +12,10 @@ export function duel(factory) {
     canvas.width=720;canvas.height=420;
     const c=canvas.getContext('2d');
     const still=matchMedia('(prefers-reduced-motion: reduce)');
-    const art=new Image();
-    art.src='./assets/show/arcade.webp';
-    const sparks=[],waves=[];
-    let flashUntil=0, flashColor;
     const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent');
-    const haze=c.createRadialGradient(360,200,5,360,200,430);
-    haze.addColorStop(0,'#14283a');haze.addColorStop(1,'#040a0f');
+    const v=vfx({canvas,c,clip:ctx.mission.clip,still,accent});
     const pen={
-      c,accent,
-      reactor(color){
-        c.save();
-        c.translate(360,190);
-        c.strokeStyle=color;
-        c.shadowColor=color;c.shadowBlur=14;
-        c.lineWidth=4;
-        c.beginPath();c.arc(0,0,140,0,Math.PI*2);c.stroke();
-        c.shadowBlur=0;
-        c.rotate(still.matches?0:clock()*.0006);
-        for(let i=0;i<48;i++){
-          pen.rect(152,-2,i%4?7:19,4,color);
-          c.rotate(Math.PI/24);
-        }
-        c.restore();
-        for(const side of [-1,1]){
-          c.save();c.translate(360,190);c.scale(side,1);
-          for(let i=0;i<3;i++){
-            const x=185+i*39;
-            c.globalAlpha=still.matches?.8:.6+.4*Math.cos(clock()*.005+i);
-            c.beginPath();c.moveTo(x+28,-45);c.lineTo(x,0);c.lineTo(x+28,45);
-            c.lineWidth=10;c.strokeStyle=color;c.stroke();
-          }
-          c.restore();
-        }
-      },
+      c,accent,v,
       rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);},
       circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();},
       label(text,x,y,size,color='#e9f2ee'){
@@ -57,99 +28,54 @@ export function duel(factory) {
     let frame,last=0,credit=0,active=false,held=new Set(),cells=[];
     const dt=1/120;
     // Only decorative motion uses the session clock. Never consume a game seed.
-    function backdrop(){
-      if(still.matches)return;
-      const t=clock()/1000;
-      c.save();
-      switch(ctx.mission.clip){
-        case 'pong':
-          // Two banks of moving floor lights converge at the net.
-          for(const side of [-1,1]){
-            for(let i=0;i<12;i++){
-              const u=(i+t*2)%12/12;
-              c.globalAlpha=.32*(1-u);
-              for(const y of [5,408])pen.rect(360+side*360*(1-u),y,side*19,7,side<0?accent:'#da84ff');
-            }
-          }
-          break;
-        case 'balance':
-          if(!game.wind)break;
-          for(let i=0;i<32;i++){
-            const x=(t*(440+i*11)+i*227)%900-90;
-            const y=70+i*73%340;
-            c.globalAlpha=.13+i%5*.055;
-            pen.rect(game.wind>0?x:720-x,y,game.wind*(24+i%6*11),2,'#b4efff');
-          }
-          break;
-        case 'catch':
-          for(const item of game.items){
-            if(item.bad)continue;
-            const color=item.gold?'#ffcd42':'#38dafa';
-            for(let j=1;j<=6;j++){
-              c.globalAlpha=.32*(1-j/7);
-              const w=20-2*j;
-              pen.rect(item.x-item.wind*j*.04-w,item.y-16-j*8,w*2,5,color);
-            }
-            if(item.gold){
-              c.globalAlpha=.85;
-              for(let j=0;j<4;j++){
-                const a=t*3+j*Math.PI/2;
-                pen.circle(item.x+31*Math.cos(a),item.y+26*Math.sin(a),3,color);
-              }
-            }
-          }
-          break;
-        case 'energy':
-          if(!game.hold)break;
-          for(const side of [-1,1]){
-            c.beginPath();
-            for(let j=0;j<=42;j++){
-              const x=45+game.value*630*j/42;
-              const ripple=Math.sin(j*2.7+t*23)*Math.sin(j*.63-t*14);
-              c.lineTo(x,210+side*(72+ripple*game.value*30));
-            }
-            c.strokeStyle='#87efff';c.shadowColor='#16bbff';c.shadowBlur=10;c.lineWidth=3;c.stroke();
-          }
-          break;
-      }
-      while(waves.length&&t-waves[0].start>.55)waves.shift();
-      for(const wave of waves){
-        const u=(t-wave.start)/.55;
-        c.globalAlpha=(1-u)*.85;c.strokeStyle=wave.color;c.lineWidth=2+6*(1-u);
-        c.beginPath();c.arc(wave.x,wave.y,wave.radius+180*u*(2-u),0,Math.PI*2);c.stroke();
-      }
-      c.restore();
+    let points=[0,0],pressure='';
+    function mood(){
+      if(!game.goal)return;
+      const {you,ai,goal}=game;
+      const now=you===goal-1?'you':ai===goal-1?'ai':'';
+      v.tension=now?1:0;
+      if((you!==points[0]||ai!==points[1])&&now&&now!==pressure&&!game.firePad&&!game.outcome)
+        v.banner(now==='you'?'MATCHBALL!':'LETZTE CHANCE!',now==='you'?'#ffc933':'#ff4d5e',1.15);
+      points=[you,ai];pressure=now;
     }
-    function effects(){
-      if(still.matches)return;
-      const t=clock();
-      if(t<flashUntil){
-        c.save();c.strokeStyle=flashColor;c.shadowColor=flashColor;c.shadowBlur=22;
-        c.lineWidth=7;c.globalAlpha=(flashUntil-t)/270;c.strokeRect(1,1,718,418);c.restore();
-      }
-      while(sparks.length&&t-sparks[0].t>380)sparks.shift();
-      for(const p of sparks){
-        const age=(t-p.t)/380;
-        pen.circle(p.x+p.vx*age,p.y+p.vy*age+36*age*age,3*(1-age),p.color);
-      }
+    // The last blow plays out behind the opening result. The result itself is already saved.
+    function finale(){
+      if(still.matches||game.cells)return;
+      const [x,y]=game.focus?.()??[360,200];
+      v.tension=0;v.finale(game.outcome==='win',x,y);
+      const began=performance.now();
+      let before=began/1000;
+      const base=clock()/1000;
+      const roll=()=>{
+        const now=performance.now()/1000;
+        if(!canvas.isConnected||now-began/1000>1.7)return;
+        before=now;
+        paint(base+before-began/1000);
+        requestAnimationFrame(roll);
+      };
+      requestAnimationFrame(roll);
     }
-    function burst(note){
-      if(still.matches||game.cells||game.firePad&&note===1040)return;
-      const t=clock();
-      flashColor=note<180?'#ff5362':'#69f9ff';flashUntil=t+270;
-      const id=ctx.mission.clip;
-      const x=id==='pong'||id==='catch'?game.x:id==='data'?60+(game.pos%11)*60:id==='energy'?45+630*game.value:360;
-      const y=id==='pong'?game.by:id==='catch'?372:id==='data'?27+Math.floor(game.pos/11)*46:game.firePad?190:208;
-      if(note!==540)waves.push({x,y,start:t/1000,radius:game.firePad?140:12,color:flashColor});
-      if(game.firePad)return;
-      for(let j=0;j<12;j++){
-        const angle=j*Math.PI/6;
-        sparks.push({x,y,vx:Math.cos(angle)*(40+j*4),vy:Math.sin(angle)*63-19,t,color:flashColor});
+    function paint(time){
+      v.begin(time);
+      game.render(pen,fx);
+      v.effects();
+      if(countdown>0){
+        const left=countdown/.38,n=Math.ceil(left),u=n-left;
+        c.save();
+        c.fillStyle='#040812b0';c.fillRect(0,0,720,420);
+        v.glow(360,210,210*(1-u*.4),accent,.6*(1-u));
+        c.strokeStyle=accent;c.lineWidth=8;c.globalAlpha=1-u*.6;
+        c.beginPath();c.arc(360,210,96+40*u,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-u));c.stroke();
+        c.globalAlpha=1;c.translate(360,210);
+        const z=1+(1-Math.min(1,u*3.5))*1.3;c.scale(z,z);
+        pen.label(String(n),0,0,130,'#ffffff');
+        c.restore();
       }
     }
     function draw(){
       if(game.outcome){
         active=false;
+        finale();
         return finish(game.outcome,{...game.metrics,summary:game.score(),against:game.ai,lives:game.lives,
           hits:game.hits,falls:game.falls,tries:game.you+game.errors});
       }
@@ -165,7 +91,6 @@ export function duel(factory) {
         game.sfx=null;
       }
       if(game.note){
-        burst(game.note);
         if(!hadSfx){
           if(playSfx)playSfx(game.note<180?'bad':game.note>=940?'gold':'good',game.note);
           else beep(game.note,.15);
@@ -173,27 +98,9 @@ export function duel(factory) {
         game.note=0;
       }
       if(game.cells) return game.render(cells);
-      pen.rect(0,0,720,420,haze);
-      for(let x=0;x<720;x+=40)pen.rect(x,0,1,420,'#38516a52');
-      for(let y=10;y<420;y+=40)pen.rect(0,y,720,1,'#38516a52');
-      if(art.naturalWidth){
-        const n=ctx.mission.art;
-        c.save();c.globalAlpha=.115;
-        c.drawImage(art,n%3*300+3,Math.floor(n/3)*300+65,294,171,0,0,720,420);
-        c.restore();
-      }
-      backdrop();
-      game.render(pen,fx);
+      mood();
+      paint(clock()/1000);
       syncRail?.();
-      effects();
-      if(countdown>0){
-        const n=Math.ceil(countdown/.38);
-        pen.rect(0,0,720,420,'#040812aa');
-        pen.label(String(n),360,210,120,accent);
-      }
-      for(const x of [0,714])for(const y of [0,414]){
-        pen.rect(x,y,6,6,accent);
-      }
     }
     function loop(){
       if(!active)return;
@@ -341,7 +248,17 @@ export function duel(factory) {
       });
     }
     return {
-      start(){bind();last=clock();active=true;loop();},
+      start(){
+        bind();
+        if(!game.cells){
+          v.fit();
+          const watch=new ResizeObserver(()=>v.fit());
+          watch.observe(canvas);
+          signal.addEventListener('abort',()=>watch.disconnect(),{once:true});
+          if(!game.firePad)v.banner('LOS!',accent,.8);
+        }
+        last=clock();active=true;loop();
+      },
       input({i,down,x,y,stick}){
         if(!active||countdown>0&&game.firePad)return;
         if(stick)game.stick(x,y);

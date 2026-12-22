@@ -32,6 +32,7 @@ Die Bilder und gesprochenen Rollen sind fiktiv. Die Dateien in `site/assets/show
 | `sky.webp` und `sky.mp4` | Generierte Stadtszene mit schwebendem Maschinenauge, daraus animierter viersekündiger Film ohne Ton. Standbild und Bildfolge auf Personen, Schrift und Orte gesichtet. |
 | `eye.webp`, `eye.mp4`, `eye-win.mp4`, `eye-loss.mp4` | Ausschnitt der Stadtszene mit dem Maschinenauge und drei daraus generierte Filme (Leerlauf, Kurzschluss, Spott). Ohne Ton, Schrift oder Personen. |
 | `red.mp4`, `blue.mp4`, `green.mp4` und `*-go.mp4` | Aus den drei Teamillustrationen generierte Filme: je eine Schleife und eine Aktivierung. Fiktive Figuren mit verdeckten Gesichtern, ohne Ton. |
+| `arena-*.webp`, `broccoli.webp` | Neun generierte Kulissen für Duelle und Schraubenbrett und eine freigestellte Brokkoli-Figur. Fantasieorte ohne Personen und Marken; Ladenschilder ohne lesbare Namen. |
 | `game0.mp4` bis `game8.mp4` | Neun aus den Motiven von `arcade.webp` generierte Schleifen für Missionen und Briefings. Ohne Ton oder Personen. |
 | `dawn.mp4`, `day.mp4` | Übergang von der Nacht zum Sonnenaufgang und Tagesschleife, generiert aus `sky.webp` und `day.webp`. Ohne Ton, Schrift oder Personen. |
 | `flight.mp4` | Vier Sekunden Flug über eine fiktive Neonstadt. Eigene perspektivisch berechnete Grafik, ohne Ton, Schrift oder Personen. |

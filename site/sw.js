@@ -1,10 +1,11 @@
-const VERSION = 'eleven-revanche-v25';
+const VERSION = 'eleven-revanche-v26';
 const PREFIX = 'eleven-revanche-';
 const CORE = [
   './',
   './index.html',
   './app/style.css',
   './app/spectacle.css',
+  './app/arena.css',
   './app/spectacle.js',
   './app/main.js',
   './app/media.js',
@@ -25,6 +26,7 @@ const CORE = [
   './games/motion.js',
   './games/signals.js',
   './games/stick.js',
+  './games/vfx.js',
   './assets/fonts/fonts.css',
   './assets/fonts/rajdhani-500.woff2',
   './assets/fonts/rajdhani-600.woff2',
@@ -35,7 +37,17 @@ const CORE = [
   './assets/show/red.webp',
   './assets/show/blue.webp',
   './assets/show/green.webp',
-  './assets/show/eye.webp'
+  './assets/show/eye.webp',
+  './assets/show/broccoli.webp',
+  './assets/show/arena-pong.webp',
+  './assets/show/arena-data.webp',
+  './assets/show/arena-reflex.webp',
+  './assets/show/arena-echo.webp',
+  './assets/show/arena-energy.webp',
+  './assets/show/arena-quick.webp',
+  './assets/show/arena-catch.webp',
+  './assets/show/arena-balance.webp',
+  './assets/show/arena-net.webp'
 ];
 
 const cacheName = () => VERSION + ':' + self.registration.scope;

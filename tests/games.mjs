@@ -141,7 +141,13 @@ qSlow.step(.05);
 qSlow.act(0,true);
 assert.match(qSlow.message,/^\d+ ms zu langsam! \(Du \d+ ms · Eleven \d+ ms\)$/);
 const lateLabels=[];
-qSlow.render({circle(){},label(text){lateLabels.push(text);}});
+// A canvas that swallows every drawing call, so scenes can run without a browser.
+const sink=()=>new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=>1:sink(),set:()=>true,apply:()=>sink()});
+const effects=()=>new Proxy({t:0,dt:1/60,still:false,quality:1,scale:1,lean:0,neonOn(c,path){path(c);},neon(path){path(sink());}},
+  {get:(o,k)=>k in o?o[k]:()=>{}});
+globalThis.document.createElement=()=>({getContext:()=>sink(),style:{}});
+globalThis.Image=class{naturalWidth=1;complete=true;};
+qSlow.render({c:sink(),v:effects(),label(text){lateLabels.push(text);}});
 assert.ok(lateLabels.some(t=>/^\+\d+ ms$/.test(t)),'canvas shows late ms');
 assert.equal(qSlow.ai,1,'late press does not award extra point');
 
@@ -180,3 +186,20 @@ rf.act(rf.virus,true);
 assert.equal(rf.sfx.at(-1).name,'reflexError');
 rf.step(3);
 assert.equal(rf.sfx.at(-1).name,'reflexMiss');
+
+// Drawing is decoration: with or without it, every duel ends exactly the same way.
+for(const type of [quick,energy,balance,pong,catcher,maze])for(const level of [1,4,8,12])for(const still of [false,true]){
+  const run=draw=>{
+    const g=type(level,random(level*101+11)),v=effects();v.still=still;
+    const pen={c:sink(),v,accent:'#00f58a',label(){}};
+    for(let i=0;!g.outcome&&i<120*60;i++){
+      if(i%90===0)g.act?.(i/90%2,i%180===0);
+      if(i%37===0)g.pointer?.(i%720,i%420);
+      g.step(1/120);
+      if(draw&&i%2===0){v.t=i/120;g.render(pen,{comet:true,ice:true,chip:true});const [x,y]=g.focus();assert.ok(Number.isFinite(x+y));}
+    }
+    return JSON.stringify([g.outcome,g.score(),g.metrics]);
+  };
+  assert.equal(run(true),run(false),type.name+' '+level+' is not changed by drawing');
+}
+console.log('scenes draw without touching the rules');
